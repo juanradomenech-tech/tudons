@@ -1,7 +1,7 @@
 import { base } from './nativo';
 import { aUtc, desempaquetarRecorrido, empaquetar, type Posicion, type PuntoRecorrido, type Recorrido } from '@tudons/core';
 import { t } from '../i18n/es';
-import { nuevoId, type Evento } from './eventos';
+import { conTipo, nuevoId, type Evento } from './eventos';
 import type { Nube } from './nube';
 
 /** `datos`: cuándo aceptó guardar sus eventos, salidas y perfil en la cuenta. */
@@ -18,7 +18,7 @@ const ficha = (e: Evento, uid: string, yo: Yo): EventoNube => {
   const inicio = aUtc(e.fecha, e.salida, e.zona), dura = (e.objetivoMin ?? Math.ceil((e.recorrido.distanciaKm / 15) * 60)) * 60_000;
   return { dueno: uid, ciclista: yo.nombre, nombre: e.nombre, fecha: e.fecha, salida: e.salida, zona: e.zona, inicio, chatHasta: inicio + dura + DIA, ...(e.objetivoMin ? { objetivoMin: e.objetivoMin } : {}), recorrido: empaquetar(e.recorrido), puntos: JSON.stringify(e.puntos) };
 };
-export const abrir = (e: EventoNube): EventoVivo => ({ ...e, recorrido: desempaquetarRecorrido(e.recorrido), puntos: JSON.parse(e.puntos) });
+export const abrir = (e: EventoNube): EventoVivo => ({ ...e, recorrido: desempaquetarRecorrido(e.recorrido), puntos: conTipo(JSON.parse(e.puntos)) });
 
 export async function publicar(n: Nube, e: Evento, uid: string, yo: Yo): Promise<string> {
   if (e.nube) { await n.poner({ [`eventos/${e.nube}`]: ficha(e, uid, yo) }); return e.nube; }

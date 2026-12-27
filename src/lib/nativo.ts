@@ -18,6 +18,21 @@ export async function compartir(text: string, url: string) {
   if (ES_APP) { const { Share } = await import('@capacitor/share'); try { await Share.share({ text, url }); } catch { /* canceló */ } return true; }
   if (!navigator.share) return false; try { await navigator.share({ text, url }); } catch { /* canceló */ } return true;
 }
+type ConAgenda = Navigator & { contacts?: { select(p: string[]): Promise<{ tel?: string[]; name?: string[] }[]> } };
+/** Agenda: la del iPhone en la app; en la web, solo donde el navegador la ofrece (Android). */
+export const HAY_AGENDA = ES_APP || !!(navigator as ConAgenda).contacts?.select;
+export async function elegirContacto(): Promise<{ numero?: string; nombre?: string } | null> {
+  if (ES_APP) return (await import('@tudons/gps')).Contacto.elegir();
+  const [c] = await (navigator as ConAgenda).contacts!.select(['name', 'tel']); return c ? { numero: c.tel?.[0], nombre: c.name?.[0] } : null;
+}
+/** Pide permiso para avisar. En la web los avisos se ven en la propia pantalla. */
+export async function pedirAvisos() { if (!ES_APP) return; try { const { LocalNotifications: L } = await import('@capacitor/local-notifications'); await L.requestPermissions(); } catch { /* sin avisos: queda el de la pantalla */ } }
+let nAviso = Math.floor(Date.now() / 1000) % 1e8;
+/** Suena también con la pantalla apagada y, con el iPhone bloqueado, pasa al Apple Watch. */
+export async function avisar(title: string, body: string) {
+  if (!ES_APP) { navigator.vibrate?.([200, 100, 200]); return; }
+  try { const { LocalNotifications: L } = await import('@capacitor/local-notifications'); await L.schedule({ notifications: [{ id: ++nAviso, title, body, sound: 'default' }] }); } catch { /* queda el de la pantalla */ }
+}
 /** Abre una página externa sin salir de la app. */
 export async function abrir(url: string) { if (!ES_APP) return location.assign(url); const { Browser } = await import('@capacitor/browser'); await Browser.open({ url }); }
 /** Enlaces tudons:// que abren la app: la vuelta de WHOOP. */

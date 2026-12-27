@@ -9,6 +9,7 @@ const config: CapacitorConfig = {
   plugins: {
     SplashScreen: { launchShowDuration: 400, backgroundColor: '#000000', showSpinner: false, launchAutoHide: true },
     FirebaseAuthentication: { skipNativeAuth: true, providers: ['apple.com', 'google.com', 'phone'] },
+    LocalNotifications: { presentationOptions: ['sound', 'banner', 'list'] },
   },
   experimental: { ios: { spm: { swiftToolsVersion: '6.1', packageTraits: { '@capacitor-firebase/authentication': ['Google'] } } } },
 };

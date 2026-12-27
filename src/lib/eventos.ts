@@ -1,6 +1,6 @@
 import { clear, createStore, del, get, set, values } from 'idb-keyval';
 import { apuntarBorrado, haCambiado } from './cambios';
-import type { MarcaGpx, PuntoRecorrido, Recorrido } from '@tudons/core';
+import { tipoDeNombre, type MarcaGpx, type PuntoRecorrido, type Recorrido } from '@tudons/core';
 
 export type Modalidad = 'marcha' | 'competicion' | 'entrenamiento';
 export interface Evento {
@@ -16,8 +16,11 @@ export type Marcas = MarcaGpx[];
 // Se guarda en el dispositivo y, si hay cuenta, `cuenta.ts` lo lleva a ella.
 const almacen = createStore('tudons', 'eventos');
 export const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''));
-export const leerEventos = async () => ((await values(almacen)) as Evento[]).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.nombre.localeCompare(b.nombre));
-export const leerEvento = (id: string) => get<Evento>(id, almacen);
+/** Los puntos importados antes de deducir su tipo se quedaron como «Otro»: se corrigen al leerlos. */
+export const conTipo = (l: PuntoRecorrido[]) => l.map((p) => (p.tipo === 'otro' ? { ...p, tipo: tipoDeNombre(p.nombre) } : p));
+const alDia = (e: Evento): Evento => ({ ...e, puntos: conTipo(e.puntos) });
+export const leerEventos = async () => ((await values(almacen)) as Evento[]).map(alDia).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.nombre.localeCompare(b.nombre));
+export const leerEvento = async (id: string) => { const e = await get<Evento>(id, almacen); return e && alDia(e); };
 /** `mod` solo se indica al traerlo de la cuenta. */
 export const guardarEvento = async (e: Evento, mod?: number) => { await set(e.id, { ...e, mod: mod ?? Date.now() }, almacen); if (!mod && !e.ejemplo) haCambiado(); };
 export const borrarEvento = async (id: string, deCuenta = false) => { await del(id, almacen); if (!deCuenta) apuntarBorrado('eventos', id); };

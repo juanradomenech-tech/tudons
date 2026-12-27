@@ -9,3 +9,6 @@ export interface Gps {
   addListener(suceso: 'fallo', f: (e: { codigo: 'DENEGADO' | 'SIN_SENAL' }) => void): Promise<PluginListenerHandle>;
 }
 export const Gps = registerPlugin<Gps>('TudonsGps');
+/** Agenda del iPhone: devuelve solo el teléfono elegido, o nada si se cancela. */
+export interface Contacto { elegir(): Promise<{ numero?: string; nombre?: string }> }
+export const Contacto = registerPlugin<Contacto>('TudonsContacto');

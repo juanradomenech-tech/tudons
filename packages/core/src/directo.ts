@@ -55,6 +55,10 @@ export function desempaquetarRecorrido(t: string): Recorrido {
 export function movilEspanol(x: string): string | null {
   const d = x.replace(/[\s().-]/g, '').replace(/^(\+34|0034)/, ''); return /^[67]\d{8}$/.test(d) ? `+34${d}` : null;
 }
+/** Teléfono para invitar: español de 9 cifras o de cualquier país con su prefijo (+ o 00). */
+export function telefono(x: string): string | null {
+  const d = x.replace(/[^\d+]/g, '').replace(/^00/, '+'); if (/^[6-9]\d{8}$/.test(d)) return `+34${d}`; return /^\+[1-9]\d{7,14}$/.test(d) ? d : null;
+}
 /** Hora local de una zona → milisegundos UTC, con el cambio de hora incluido. */
 export function aUtc(fecha: string, hora: string, zona: string): number {
   const base = Date.parse(`${fecha}T${hora}:00Z`);

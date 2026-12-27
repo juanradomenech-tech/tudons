@@ -1,26 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
-import { crearSeguidor, enKm, simular, type Posicion } from '@tudons/core';
+import { crearPasos, crearSeguidor, enKm, simular, type Memoria, type Paso, type Posicion } from '@tudons/core';
 import { t } from '../i18n/es';
 import { emitir, escribir, type EventoVivo, type Yo } from './directo';
-import { ES_APP } from './nativo';
+import { avisar, ES_APP, pedirAvisos } from './nativo';
+import { textoPaso } from './pasos';
 import type { Nube } from './nube';
 
 export type Modo = 'gps' | 'sim';
 const CADA_MS = 10_000;
+interface Guardado { mem: Memoria; pasos: Paso[] }
+const K = 'tudons-pasos-', leeG = (id: string): Guardado | null => { try { return JSON.parse(localStorage.getItem(K + id) ?? 'null'); } catch { return null; } }, ponG = (id: string, g: Guardado | null) => { try { if (g) localStorage.setItem(K + id, JSON.stringify(g)); else localStorage.removeItem(K + id); } catch { /* sin almacén */ } };
 /** Publica la posición del ciclista: la del GPS o, para probar, una inventada. */
 export function useEmision(n: Nube, id: string, ev: EventoVivo, uid: string, yo: Yo, previa: Posicion | null) {
-  const [modo, setModo] = useState<Modo | null>(null), [aviso, setAviso] = useState<keyof typeof t.directo.gps | null>(null), ult = useRef<Posicion | null>(null), datos = useRef({ ev, yo, previa }); datos.current = { ev, yo, previa };
+  const [modo, setModo] = useState<Modo | null>(null), [aviso, setAviso] = useState<keyof typeof t.directo.gps | null>(null), [pasos, setPasos] = useState<Paso[]>(() => leeG(id)?.pasos ?? []), [dif, setDif] = useState<number | null>(null), ult = useRef<Posicion | null>(null), datos = useRef({ ev, yo, previa }); datos.current = { ev, yo, previa };
   useEffect(() => {
     if (!modo) return;
     const { ev, yo, previa } = datos.current, r = ev.recorrido, ahora = () => Date.now() + n.desfase();
     // Si la página se recargó a mitad, se sigue donde estaba.
     const cont = modo === 'gps' && previa && (previa.estado === 'marcha' || previa.estado === 'parado') && ahora() - previa.t < 6 * 3600_000 ? previa : null;
-    const sigue = crearSeguidor(r, cont), dichos = new Set(ev.puntos.filter((p) => cont && p.km <= cont.km).map((p) => p.id)); let env = 0, vivo = true;
+    const g = cont ? leeG(id) : null, hechos: Paso[] = g?.pasos ?? []; setPasos(hechos); setDif(null); if (!cont) ponG(id, null);
+    const sigue = crearSeguidor(r, cont), vigia = crearPasos(r, ev.puntos, ev.objetivoMin ? ev.objetivoMin * 60 : null, ev.inicio, ev.salida, g?.mem ?? (cont ? { salio: cont.ini, hechos: ev.puntos.filter((p) => p.km <= cont.km).map((p) => p.id) } : null)); let env = 0, vivo = true;
     const auto = (x: string) => escribir(n, id, uid, yo, x, 'auto').catch(() => {});
     const publica = (p: Posicion) => {
       const nuevo = ult.current?.estado !== p.estado; ult.current = p;
+      // En la prueba, como si se hubiera salido a la hora oficial.
+      const q = modo === 'sim' ? { ...p, t: ev.inicio + (p.t - p.ini), ini: ev.inicio } : p, cruza = vigia.lee(q); setDif(vigia.ahora(q));
+      for (const x of cruza) { const tx = textoPaso(x, ev.zona); avisar(tx.titulo, tx.texto); if (!x.meta) auto(tx.chat); hechos.push(x); }
+      if (cruza.length) { setPasos([...hechos]); if (modo === 'gps') ponG(id, { mem: vigia.memoria, pasos: hechos }); }
       if (!nuevo && Date.now() - env < (modo === 'sim' ? 0 : CADA_MS)) return; env = Date.now(); emitir(n, id, p).catch(() => {});
-      for (const q of ev.puntos) if (!dichos.has(q.id) && q.tipo !== 'otro' && p.km >= q.km) { dichos.add(q.id); auto(t.directo.auto.punto(q.nombre)); }
       if (p.estado === 'meta') { auto(t.directo.auto.meta); vivo = false; setModo(null); }
     };
     if (!cont) { ult.current = null; auto(modo === 'sim' ? t.directo.auto.prueba : t.directo.auto.salida); }
@@ -43,5 +50,5 @@ export function useEmision(n: Nube, id: string, ev: EventoVivo, uid: string, yo:
     return () => { vivo = false; navigator.geolocation.clearWatch(w); document.removeEventListener('visibilitychange', pantalla); bloqueo?.release().catch(() => {}); };
   }, [modo, id, n, uid]);
   const terminar = async () => { setModo(null); const p = ult.current ?? datos.current.previa; if (p && p.estado !== 'meta') { const q = enKm(ev.recorrido, p.km); await emitir(n, id, { ...p, lat: p.lat ?? q.lat, estado: 'fin' }).catch(() => {}); } escribir(n, id, uid, yo, t.directo.auto.fin, 'auto').catch(() => {}); };
-  return { modo, aviso, empezar: setModo, terminar };
+  return { modo, aviso, pasos, dif, empezar: (m: Modo) => { pedirAvisos(); setModo(m); }, terminar };
 }

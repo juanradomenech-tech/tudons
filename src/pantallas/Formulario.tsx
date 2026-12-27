@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { crearRecorrido, ErrorGpx, leerGpx, situar, type PuntoRecorrido, type Recorrido } from '@tudons/core';
+import { crearRecorrido, ErrorGpx, leerGpx, situar, type PuntoRecorrido, type Recorrido, tipoDeNombre } from '@tudons/core';
 import { t } from '../i18n/es';
 import { ent, km1 } from '../lib/formato';
 import { guardarEvento, leerEvento, nuevoId, zonaLocal, type Evento, type Modalidad } from '../lib/eventos';
@@ -24,7 +24,7 @@ export function Formulario() {
     try {
       const g = leerGpx(await file.text()), r = crearRecorrido(g.puntos);
       setRec(r); setArchivo(file.name);
-      setMarcas(g.marcas.flatMap((w) => { const a = situar(r, w.lat, w.lon); return a.distanciaM < 300 ? [{ id: nuevoId(), km: a.km, tipo: 'otro' as const, nombre: w.nombre || t.punto.tipos.otro }] : []; }));
+      setMarcas(g.marcas.flatMap((w) => { const a = situar(r, w.lat, w.lon); return a.distanciaM < 300 ? [{ id: nuevoId(), km: a.km, tipo: tipoDeNombre(w.nombre ?? ''), nombre: w.nombre || t.punto.tipos.otro }] : []; }));
       if (g.nombre) { setF((s) => (s.nombre ? s : { ...s, nombre: g.nombre!.slice(0, 80) })); setE((s) => ({ ...s, nombre: undefined })); }
     } catch (x) { setE((s) => ({ ...s, gpx: t.form.e[x instanceof ErrorGpx ? x.codigo : 'no-es-gpx'] })); }
     setLeyendo(false);

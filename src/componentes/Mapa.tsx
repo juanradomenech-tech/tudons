@@ -36,7 +36,7 @@ export default function Mapa({ r, puntos, km, marcha }: Props) {
       const linea = { 'line-join': 'round', 'line-cap': 'round' } as const;
       const completo: StyleSpecification = {
         ...s,
-        sources: { ...s.sources, ruta: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords } } }, puntos: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+        sources: { ...s.sources, ruta: { type: 'geojson', tolerance: 1.2, data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords } } }, puntos: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
         layers: [...s.layers,
           { id: 'ruta-borde', type: 'line', source: 'ruta', layout: linea, paint: { 'line-color': '#ff671f', 'line-opacity': 0.25, 'line-width': 12 } },
           { id: 'ruta', type: 'line', source: 'ruta', layout: linea, paint: { 'line-color': '#ff671f', 'line-width': 3.5 } },

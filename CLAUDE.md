@@ -32,6 +32,9 @@
 - Entrar en un evento: la persona escribe el código en `entradas/` (nadie puede leerlo) y su ficha en `miembros/`; las reglas lo comparan con `invitaciones/`. Quitar a alguien lo veta.
 - Se guarda solo la última posición, sin historial. Sin datos en 2 minutos = «Sin señal». El teléfono nunca se copia a la base de datos.
 - Chat: identificador creado en el móvil, para que no llegue dos veces. Se cierra 24 h después del evento y las reglas dejan de mostrarlo a los 30 días; **el borrado automático en el servidor está pendiente**.
+- Invitar (`Invitar.tsx`): el mensaje sale del móvil del ciclista por WhatsApp o SMS (`wa.me`, `sms:`), sin coste ni servidor. El número no se guarda. En el iPhone, `Contacto` (packages/gps) abre la agenda del sistema sin pedir permiso.
+- El tipo de los puntos de un GPX se deduce del nombre (`tipoDeNombre`), también al leer los ya guardados o compartidos.
+- Avisos de paso (`core/pasos.ts`, `lib/pasos.ts`): al cruzar cada punto se dice la diferencia con el objetivo en pantalla, por aviso local (con `sound: 'default'`; sin él iOS lo da mudo) y en el chat. Si se sale a menos de 1 h de la hora oficial, cuentan las horas de la lista; si no, es un entrenamiento y se cuenta desde que echa a rodar. Puntos a menos de 150 m: un solo aviso. Los pasos se guardan solo en el dispositivo.
 - En la web, el GPS exige pantalla encendida. El segundo plano llega con la app de iPhone.
 - La clave web va en la variable `VITE_FIREBASE_API_KEY` del repositorio, nunca en el código.
 
