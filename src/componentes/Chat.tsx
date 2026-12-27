@@ -12,8 +12,9 @@ export function Chat({ n, id, uid, yo, dueno, zona, abierto, enMarcha, pos }: Pr
   useEffect(() => n.oir<Record<string, Mensaje>>(`chat/${id}`, (v) => setMs(v ?? {}), () => {}, 200), [n, id]);
   useEffect(() => n.oir<Record<string, true>>(`bloqueados/${uid}`, (v) => setOcultos(v ?? {}), () => {}), [n, uid]);
   useEffect(() => oirPendientes(() => setPend(pendientes())), []);
-  const faltan = pend.filter((p) => p.ev === id && !ms[p.id]), hayOcultos = Object.values(ms).some((m) => ocultos[m.uid]);
-  const lista = [...Object.entries(ms).filter(([, m]) => !ocultos[m.uid]).map(([k, m]) => ({ k, m, pend: false })), ...faltan.map((p) => ({ k: p.id, m: { ...p, env: 0 } as Mensaje, pend: true }))].sort((a, b) => (a.pend !== b.pend ? (a.pend ? 1 : -1) : a.m.env - b.m.env || (a.k < b.k ? -1 : 1)));
+  // Firebase enseña lo escrito antes de que llegue al servidor: mientras siga en la lista de pendientes, no se da por enviado.
+  const faltan = pend.filter((p) => p.ev === id), espera = new Set(faltan.map((p) => p.id)), hayOcultos = Object.values(ms).some((m) => ocultos[m.uid]);
+  const lista = [...Object.entries(ms).filter(([k, m]) => !ocultos[m.uid] && !espera.has(k)).map(([k, m]) => ({ k, m, pend: false })), ...faltan.map((p) => ({ k: p.id, m: { ...p, env: 0 } as Mensaje, pend: true }))].sort((a, b) => (a.pend !== b.pend ? (a.pend ? 1 : -1) : a.m.env - b.m.env || (a.k < b.k ? -1 : 1)));
   const cuantos = lista.length; useEffect(() => { const c = caja.current; if (c) c.scrollTop = c.scrollHeight; }, [cuantos]);
   const manda = (x: string, tipo: TipoMensaje = 'texto', donde?: { lat: number; lon: number }) => { setE(''); escribir(n, id, uid, yo, x, tipo, donde).catch((y) => setE(textoError(y))); };
   const enviar = (x: FormEvent) => { x.preventDefault(); if (!txt.trim()) return; manda(txt); setTxt(''); };
