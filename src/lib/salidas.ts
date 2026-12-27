@@ -48,6 +48,16 @@ export async function leerSalidas(): Promise<Salida[]> {
   const v = (await values(salidas)) as Salida[];
   return (await Promise.all(v.map((s) => (s.resumen.version === VERSION_CALCULO ? s : rehacer(s))))).sort((a, b) => b.inicio - a.inicio);
 }
+export const leerOriginal = async (id: string) => { const o = await get<Blob>(id, originales); return o ? new Uint8Array(await o.arrayBuffer()) : null; };
+/** Recupera una salida de una copia, a partir de sus archivos originales. Devuelve false si ya estaba. */
+export async function restaurarSalida(s: Salida, original: (id: string) => Uint8Array | undefined): Promise<boolean> {
+  const ids = new Set(s.grabaciones.map((g) => g.id)), ya = (await leerSalidas()).some((x) => x.id === s.id || x.grabaciones.some((g) => ids.has(g.id)));
+  if (ya) return false;
+  // Se lee todo antes de guardar nada: una copia incompleta no deja una salida a medias.
+  const l = s.grabaciones.map((g) => { const b = original(g.id); if (!b) throw new ErrorSalida('dañado'); return { g, b, a: leerSalida({ archivo: g.archivo, bytes: b }) }; });
+  for (const { g, b, a } of l) { await set(g.id, a.series, series); await set(g.id, new Blob([b as BlobPart]), originales); }
+  await guardarSalida({ ...s, grabaciones: l.map(({ g, a }) => ({ ...a.grabacion, id: g.id, importado: g.importado })) }); return true;
+}
 export async function borrarSalida(s: Salida) { await del(s.id, salidas); for (const g of s.grabaciones) { await del(g.id, series); await del(g.id, originales); } }
 
 const nombreAuto = (inicio: number) => { const d = new Date(inicio * 1000), dia = new Intl.DateTimeFormat(t.local, { weekday: 'long' }).format(d); return t.salidas.momento(dia[0].toUpperCase() + dia.slice(1), d.getHours()); };

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Ciclista } from '@tudons/core';
+import { Copias } from '../componentes/Copias';
 import { Cuenta } from '../componentes/Cuenta';
 import { HAY_NUBE } from '../lib/nube';
 import { ConSesion } from '../lib/sesion';
@@ -11,7 +12,8 @@ const LIM = { peso: [30, 200], fcMax: [120, 230], ftp: [50, 600] } as const;
 type K = keyof typeof LIM;
 export function Perfil() {
   const [f, setF] = useState<Record<K, string> | null>(null), [e, setE] = useState<Partial<Record<K | 'guardar', string>>>({}), [ok, setOk] = useState(false), [d, setD] = useState<ReturnType<typeof deducir>>({ fcMax: null, ftp: null, aparato: { ftp: null, fcMax: null, peso: null } });
-  useEffect(() => { document.title = `${t.perfil.titulo} · ${t.app}`; const s = (x: number | null) => (x === null ? '' : String(x).replace('.', ',')); leerCiclista().then((c) => setF({ peso: s(c.peso), fcMax: s(c.fcMax), ftp: s(c.ftp) }), () => setF({ peso: '', fcMax: '', ftp: '' })); leerSalidas().then((x) => setD(deducir(x)), () => {}); }, []);
+  const cargar = () => { const s = (x: number | null) => (x === null ? '' : String(x).replace('.', ',')); leerCiclista().then((c) => setF({ peso: s(c.peso), fcMax: s(c.fcMax), ftp: s(c.ftp) }), () => setF({ peso: '', fcMax: '', ftp: '' })); leerSalidas().then((x) => setD(deducir(x)), () => {}); };
+  useEffect(() => { document.title = `${t.perfil.titulo} · ${t.app}`; cargar(); }, []);
   if (!f) return null;
   const pon = (k: K, v: string) => { setF({ ...f, [k]: v }); setE((x) => ({ ...x, [k]: undefined })); setOk(false); };
   const enviar = async (x: FormEvent) => {
@@ -30,6 +32,7 @@ export function Perfil() {
       <form onSubmit={enviar} noValidate>{campo('peso')}{campo('fcMax')}{campo('ftp', t.perfil.ayudaFtp)}
         {e.guardar && <span className="error" role="alert">{e.guardar}</span>}
         <div className="acciones"><span role="status">{ok && t.perfil.guardado}</span><button className="b">{t.comun.guardar}</button></div></form>
+      <Copias alRecuperar={cargar} />
       {HAY_NUBE && <ConSesion><Cuenta /></ConSesion>}
     </main>);
 }

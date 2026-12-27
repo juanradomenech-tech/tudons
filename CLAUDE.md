@@ -34,6 +34,10 @@
 - En la web, el GPS exige pantalla encendida. El segundo plano llega con la app de iPhone.
 - La clave web va en la variable `VITE_FIREBASE_API_KEY` del repositorio, nunca en el código.
 
+## Copia de datos
+- Perfil → «Guardar copia» crea un ZIP con eventos, salidas (con sus originales) y perfil; «Recuperar copia» añade lo que falte, sin cambiar lo que hay. Prueba: `pruebas/web/copia.py`.
+- Los datos van ligados a la dirección de la web: cambiar de dominio exige guardar la copia antes.
+
 ## Publicación
 - Web: https://juanradomenech-tech.github.io/tudons/ (cada push a `main`; origen de Pages: GitHub Actions; `noindex`).
 
