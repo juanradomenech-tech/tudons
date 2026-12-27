@@ -1,20 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n/es';
-import { horaLocal } from '../lib/formato';
-import { cargarGarmin, type EstadoGarmin, type FichaGarmin } from '../lib/garmin';
+import { ent, horaLocal } from '../lib/formato';
+import { cargarGarmin, recuento, reintentarMalas, type EstadoGarmin, type FichaGarmin } from '../lib/garmin';
 import { enCola } from '../lib/cuenta';
 import { useSesion } from '../lib/sesion';
 const T = t.salidas.garmin;
-/** Solo aparece si la cuenta tiene Garmin conectado. Carga las salidas que falten del periodo elegido. */
-export function Garmin({ alCambiar, desde, hasta }: { alCambiar: () => void; desde: number; hasta: number }) {
-  const { n, uid } = useSesion(), [est, setEst] = useState<EstadoGarmin | null>(null), [fichas, setFichas] = useState<Record<string, FichaGarmin> | null>(null), [va, setVa] = useState<[number, number] | null>(null), [mal, setMal] = useState(false), cambio = useRef(alCambiar); cambio.current = alCambiar;
+type Cuenta = Awaited<ReturnType<typeof recuento>>;
+/** Solo aparece si la cuenta tiene Garmin conectado. Carga las salidas del periodo elegido y dice cuántas faltan en total. */
+export function Garmin({ alCambiar, desde, hasta, breve }: { alCambiar: () => void; desde: number; hasta: number; breve?: boolean }) {
+  const { n, uid } = useSesion(), [est, setEst] = useState<EstadoGarmin | null>(null), [fichas, setFichas] = useState<Record<string, FichaGarmin> | null>(null), [todas, setTodas] = useState(0), [va, setVa] = useState<[number, number] | null>(null), [mal, setMal] = useState(false), [c, setC] = useState<Cuenta | null>(null), cambio = useRef(alCambiar); cambio.current = alCambiar;
   useEffect(() => { if (!n || !uid) return; const a = n.oir<EstadoGarmin>(`garmin/${uid}/estado`, setEst, () => {}), b = n.oir<Record<string, FichaGarmin>>(`garmin/${uid}/salidas`, setFichas, () => {}); return () => { a(); b(); }; }, [n, uid]);
   useEffect(() => {
-    if (!n || !uid || !fichas) return; let vivo = true;
+    if (!n || !uid || !fichas) return; let vivo = true; const cuenta = async () => { const r = await recuento(n, uid, fichas); if (vivo) setC(r); }; cuenta().catch(() => {});
     // Una sola carga a la vez, aunque lleguen avisos seguidos mientras el servidor trae el historial.
-    const h = setTimeout(() => { enCola(async () => { if (!vivo) return; setMal(false); try { const c = await cargarGarmin(n, uid, fichas, desde, hasta, (i, m) => { if (vivo) setVa([i + 1, m]); if (i && i % 5 === 0) cambio.current(); }, () => vivo); if (c) cambio.current(); } catch { if (vivo) setMal(true); } if (vivo) setVa(null); }); }, 800);
+    const h = setTimeout(() => { enCola(async () => { if (!vivo) return; setMal(false); try { const k = await cargarGarmin(n, uid, fichas, todas ? 0 : desde, todas ? Infinity : hasta, (i, m) => { if (vivo) setVa([i + 1, m]); if (i && i % 5 === 0) cambio.current(); }, () => vivo); if (k) cambio.current(); await cuenta(); } catch { if (vivo) setMal(true); } if (vivo) setVa(null); }); }, 800);
     return () => { vivo = false; clearTimeout(h); };
-  }, [n, uid, fichas, desde, hasta]);
+  }, [n, uid, fichas, desde, hasta, todas]);
   if (!est && !fichas) return null;
-   return <div className="garmin"><span role="status">{va ? T.trae(va[0], va[1]) : est?.error ? T.e[est.error] : est && !est.completo ? T.preparando : est ? T.alDia(horaLocal(est.ultima / 1000)) : ''}</span>{mal && <span className="error" role="alert">{T.sinRed}</span>}</div>;
+  const estado = va ? T.trae(va[0], va[1]) : est?.error ? T.e[est.error] : est && !est.completo ? T.preparando : est ? T.alDia(horaLocal(est.ultima / 1000)) : '';
+  if (breve) return va ? <div className="garmin"><span role="status">{estado}</span></div> : null;
+  const total = est?.total ?? 0, llegan = Object.keys(fichas ?? {}).length, otras = c ? [c.borradas && T.borradas(c.borradas), c.sinArchivo && T.sinArchivo(c.sinArchivo), c.mal && T.mal(c.mal)].filter(Boolean).join(' ') : '';
+  return <div className="garmin"><div>{c && <b>{total ? T.de(ent(c.aqui), ent(Math.max(total, llegan))) : T.hay(ent(c.aqui))}</b>}{c && total > 0 && <progress max={Math.max(total, llegan)} value={llegan - c.faltan} aria-label={T.barra} />}<span role="status">{estado}{!va && total > llegan && ` ${T.porLlegar(ent(total - llegan))}`}</span>{otras && <small>{otras}</small>}{mal && <span className="error" role="alert">{T.sinRed}</span>}</div>
+    {c && !va && (c.faltan > 0 || c.mal > 0) && <button className="b sec" onClick={() => { reintentarMalas(); setTodas(todas + 1); }}>{c.faltan > 0 ? T.todas(ent(c.faltan)) : T.reintentar}</button>}</div>;
 }

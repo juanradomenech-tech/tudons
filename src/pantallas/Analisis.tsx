@@ -8,7 +8,7 @@ import { alLlegar } from '../lib/cambios';
 import { Dato } from '../componentes/Dato';
 import { Dialogo } from '../componentes/Dialogo';
 import { Grafica } from '../componentes/Grafica';
-import { ZonasWhoop } from '../componentes/Whoop';
+import { SalidaWhoop } from '../componentes/Whoop';
 import { diaDe, entrenoDe, useWhoop } from '../lib/whoop';
 import { Perfil } from '../componentes/Perfil';
 const Mapa = lazy(() => import('../componentes/Mapa'));
@@ -92,6 +92,7 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
         {frases.length > 0 && <ul className="frases">{frases.map((f) => <li key={f}>{f}</li>)}</ul>}
       </header>
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
+      {wh && <SalidaWhoop w={wh} e={we} d={wd} inicio={s.inicio} />}
       <section className="banda" aria-label={T.graficas}>
         {conPerfil ? <Perfil r={rec!.r} puntos={[]} km={cur} onKm={setCur} onPunto={() => {}} /> : <p className="lectura"><span>{T.ayuda}</span></p>}
         <div className="graficas">{gs.map((g, i) => <Grafica key={g.k} titulo={g.titulo} unidad={g.unidad} x={x} v={g.v} media={g.m} desdeCero={g.cero} cur={cur} onCur={setCur} teclado={!conPerfil && i === 0} ejeX={i === gs.length - 1 ? (rec ? 'km' : T.min) : undefined} />)}</div>
@@ -106,7 +107,6 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
               <span className="r-hora"><b>{crono(p.seg)}</b></span></button></li>))}</ul><p className="ayuda">{t.evento.notaPuertos}</p></section>}
           {zW && <Zonas titulo={T.zonasW} seg={zW} nombres={T.nW} limites={LIMITES_W} refe={ftp!} unidad="W" nota={T.notaW(ent(ftp!), ftpDe)} />}
           {zFc && <Zonas titulo={T.zonasFc} seg={zFc} nombres={T.nFc} limites={LIMITES_FC} refe={fcMax!} unidad="lpm" nota={`${T.notaFc(ent(fcMax!), !(usaYo && yo.fcMax))} ${T.nota}`} />}
-          {(we || wd) && <ZonasWhoop e={we} d={wd} conZonas={!zFc} />}
           {Object.keys(r.mejores).length > 0 && <section><h2>{T.mejores}</h2><table className="tabla"><thead><tr><th scope="col">{T.tiempo}</th><th scope="col">W</th>{peso && <th scope="col">W/kg</th>}<th scope="col">{T.deMarca}</th></tr></thead><tbody>
             {DURACIONES.filter((x) => r.mejores[x]).map((x) => { const m = r.mejores[x], ant = Math.max(0, ...otras.map((o) => o.resumen.mejores[x] ?? 0)), rec = m >= ant; return <tr key={x}><td>{T.dur(x)}</td><td>{ent(m)}</td>{peso && <td>{km1(m / peso)}</td>}<td>{rec ? <span className="marca">{ant > 0 ? T.record : T.primeraMarca}</span> : ent(ant)}</td></tr>; })}</tbody></table>{!peso && usaYo && <p className="ayuda">{T.notaPeso}</p>}</section>}
           {uso && uso.pinones.length > 0 && <section><h2>{T.cambio}</h2>{([[T.platos, uso.platos], [T.pinones, uso.pinones]] as const).map(([n, l]) => { const tot = l.reduce((a, b) => a + b.seg, 0), tope = Math.max(...l.map((q) => q.seg)); return <div key={n} className="marchas"><h3>{n}</h3><ul className="zonas">{l.map((q) => <li key={q.dientes}><span>{T.dientes(q.dientes)}</span><b>{crono(q.seg)}<small>{Math.round((q.seg / tot) * 100)} %</small></b><i style={{ ['--v' as string]: `${(q.seg / tope) * 100}%` }} /></li>)}</ul></div>; })}{ex.cambiosPinon !== undefined && <p className="ayuda">{T.cambios(ent(ex.cambiosPinon), ent(ex.cambiosPlato ?? 0))}</p>}</section>}

@@ -19,7 +19,7 @@ const texto = (s: Senal) => { const n = s.normal ?? 0; return s.k === 'rec' ? T.
 export function Forma({ w }: { w: DatosWhoop }) {
   const { ss, cs, cargar } = useCargas(), [ahora] = useState(Date.now), f = useMemo(() => forma(cs, w, ahora), [cs, w, ahora]), sem = useMemo(() => semanas(cs, ss ?? [], w, N, ahora), [cs, ss, w, ahora]), des = useMemo(() => diaDespues(cs, w), [cs, w]);
   if (!ss) return null; const tope = Math.max(1, ...sem.map((s) => s.carga)), hayEst = cs.some((c) => c.estimada && c.t >= sem[sem.length - 1].ini);
-  return <><Garmin alCambiar={cargar} desde={sem[sem.length - 1].ini} hasta={ahora + 864e5} />
+  return <><Garmin alCambiar={cargar} desde={sem[sem.length - 1].ini} hasta={ahora + 864e5} breve />
     {f && <section className="bloque consejo" data-nivel={f.nivel}><h2>{T.t[f.nivel]}</h2><p>{T.txt[f.nivel]}</p><ul>{[...f.senales].sort((a, b) => Number(b.mal) - Number(a.mal)).map((s) => <li key={s.k} className={s.mal ? 'mal' : ''}><b>{s.mal ? T.ojo : T.bien}</b><span>{texto(s)}</span></li>)}</ul><p className="ayuda">{T.nota}</p></section>}
     {cs.length > 0 && <section className="bloque semanas"><h2>{T.semanas}</h2><p className="ayuda">{T.queEs}{hayEst && ` ${T.estimada}`}</p>
       <ol>{[...sem].reverse().map((s) => { const [, m, d] = diaLocal(s.ini / 1000).split('-'), x = `${Number(d)}/${Number(m)}`; return <li key={s.ini}><div role="img" aria-label={T.barra(x, ent(s.carga))}><b>{s.carga ? ent(s.carga) : ''}</b><span style={{ ['--v' as string]: `${(s.carga / tope) * 100}%` }} /><small>{x}</small></div></li>; })}</ol>

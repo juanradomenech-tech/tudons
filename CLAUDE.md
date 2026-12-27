@@ -48,6 +48,7 @@
 - `servidor/garmin/uid` dice de quién es. El servicio guarda `garmin/{uid}` (índice y estado) y `garminFit/{uid}` (ZIP original en base64). Solo los lee su dueño.
 - La app carga las salidas del periodo elegido en Mis salidas (semana, mes, año, todo o fechas; `src/lib/periodo.ts`), y totales, barras y lista siguen esa selección. Lo borrado se apunta en `garminOmitidas` y no vuelve.
 - Despliegue: `firebase deploy --only functions` desde Cloud Shell; sin claves en GitHub.
+- El servicio cuenta primero todas las actividades en bici (`estado.total`) y luego baja las que falten, hasta 400 por consulta o 7 minutos. Un fallo suelto se intenta tres veces. Mis salidas enseña «X de Y», las que faltan y por qué, y «Cargar todas».
 - Comprobado el 27-12-2026 con datos reales: 48 salidas en la primera consulta; después Garmin respondió 429 (límite) y el historial sigue en la consulta de cada hora.
 - La cuenta interna `…-compute@` necesita dos papeles que Google ya no da por defecto: `cloudbuild.builds.builder` (construir) y `firebasedatabase.admin` (leer y escribir). Estado: `functions/estado.sh`.
 

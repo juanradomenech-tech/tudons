@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n/es';
-import { crono, ent, horaLocal, horasMin, km1 } from '../lib/formato';
+import { crono, diaLocal, ent, fechaCorta, horaLocal, horasMin, km1 } from '../lib/formato';
 import { useSesion } from '../lib/sesion';
-import { cogerVuelta, desconectar, empezar, hayVuelta, terminar, useWhoop, type DiaWhoop, type EntrenoWhoop } from '../lib/whoop';
+import { cogerVuelta, desconectar, diasOrdenados, empezar, hayVuelta, terminar, useWhoop, type DatosWhoop, type DiaWhoop, type EntrenoWhoop } from '../lib/whoop';
+import { Dato } from './Dato';
 import { Dialogo } from './Dialogo';
 const T = t.whoop;
 
@@ -22,9 +23,15 @@ export function ConexionWhoop() {
   </section>;
 }
 
-export function ZonasWhoop({ e, d, conZonas }: { e: EntrenoWhoop | null; d: DiaWhoop | null; conZonas: boolean }) {
-  const z = conZonas ? e?.z : undefined, tot = z?.reduce((a, b) => a + b, 0) ?? 0, tope = Math.max(1, ...(z ?? []));
-  const f = ([[T.pulso, e?.med && `${ent(e.med)} lpm`], [T.pulsoMax, e?.max && `${ent(e.max)} lpm`], [T.esfuerzo, e?.esf !== undefined && `${km1(e.esf)} de 21`], [T.recDia, d?.r?.p !== undefined && `${ent(d.r.p)} %`], [T.suenoAntes, d?.s?.dur !== undefined && `${horasMin(d.s.dur * 60)} h`]] as [string, string | false | undefined][]).filter((x) => x[1]);
-  return <>{z && tot > 0 && <section><h2>{T.zonas}</h2><ul className="zonas">{z.map((s, i) => <li key={i}><span>{T.nz[i]}</span><b>{crono(s)}<small>{Math.round((s / tot) * 100)} %</small></b><i style={{ ['--v' as string]: `${(s / tope) * 100}%` }} /></li>)}</ul><p className="ayuda">{T.notaZ}</p></section>}
-    {f.length > 0 && <section><h2>{T.enSalida}</h2><table className="tabla sueltos"><tbody>{f.map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody></table>{e?.ini && e.fin && <p className="ayuda">{T.horario(horaLocal(e.ini / 1000), horaLocal(e.fin / 1000))}</p>}</section>}</>;
+/** Todo lo que WHOOP sabe de una salida: el entreno, cómo llegaba y cómo amaneció al día siguiente. */
+export function SalidaWhoop({ w, e, d, inicio }: { w: DatosWhoop; e: EntrenoWhoop | null; d: DiaWhoop | null; inicio: number }) {
+  const l = diasOrdenados(w).filter((x) => x.r || x.s), primero = l[l.length - 1]; if (!primero) return null;
+  if (!d && !e) return inicio * 1000 < primero.c!.ini! ? <section className="wh-salida"><h2>{T.enSalida}</h2><p className="ayuda">{T.antesDe(fechaCorta(diaLocal((primero.s?.fin ?? primero.c!.ini!) / 1000)))}</p></section> : null;
+  const i = d ? l.indexOf(d) : -1, sig = i > 0 && l[i - 1].c!.ini! - d!.c!.ini! < 1.6 * 864e5 ? l[i - 1] : null;
+  const antes = ([[T.vfc, d?.r?.vfc !== undefined && `${ent(d.r.vfc)} ms`], [T.rep, d?.r?.rep !== undefined && `${ent(d.r.rep)} lpm`], [T.suenoAntes, d?.s?.dur !== undefined && `${horasMin(d.s.dur * 60)} h`], [t.cuerpo.fases[1], d?.s?.prof !== undefined && `${horasMin(d.s.prof * 60)} h`], [t.cuerpo.fases[2], d?.s?.rem !== undefined && `${horasMin(d.s.rem * 60)} h`], [t.cuerpo.rend, d?.s?.rend !== undefined && `${ent(d.s.rend)} %`], [t.cuerpo.resp, d?.s?.resp !== undefined && km1(d.s.resp)], [t.cuerpo.o2, d?.r?.o2 !== undefined && `${km1(d.r.o2)} %`], [t.cuerpo.piel, d?.r?.piel !== undefined && `${km1(d.r.piel)} °C`], [T.esfDia, d?.c?.esf !== undefined && km1(d.c.esf)], [T.pasosDia, d?.c?.pas !== undefined && ent(d.c.pas)], [T.manana, sig?.r?.p !== undefined && `${ent(sig.r.p)} %`]] as [string, string | false][]).filter((x) => x[1]);
+  const z = e?.z, tot = z?.reduce((a, b) => a + b, 0) ?? 0, tope = Math.max(1, ...(z ?? []));
+  return <section className="wh-salida"><h2>{T.enSalida}</h2><dl className="datos">{e?.med && <Dato n={T.pulso} v={ent(e.med)} u="lpm" />}{e?.max && <Dato n={T.pulsoMax} v={ent(e.max)} u="lpm" />}{e?.esf !== undefined && <Dato n={T.esfuerzo} v={km1(e.esf)} />}{e?.kj !== undefined && <Dato n={T.kcal} v={ent(e.kj / 4.184)} u="kcal" />}{d?.r?.p !== undefined && <Dato n={T.recDia} v={ent(d.r.p)} u="%" />}</dl>
+    <div className="dos-col">{z && tot > 0 && <div><h3>{T.zonas}</h3><ul className="zonas">{z.map((s, k) => <li key={k}><span>{T.nz[k]}</span><b>{crono(s)}<small>{Math.round((s / tot) * 100)} %</small></b><i style={{ ['--v' as string]: `${(s / tope) * 100}%` }} /></li>)}</ul><p className="ayuda">{T.notaZ}</p></div>}
+      {antes.length > 0 && <div><h3>{T.antesS}</h3><table className="tabla sueltos"><tbody>{antes.map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody></table></div>}</div>
+    <p className="ayuda">{e?.ini && e.fin ? T.horario(horaLocal(e.ini / 1000), horaLocal(e.fin / 1000)) : T.noEntreno}</p></section>;
 }
