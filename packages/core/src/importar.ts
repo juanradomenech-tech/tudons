@@ -2,7 +2,7 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { gunzipSync, unzipSync } from 'fflate';
 import { decodificarFit, type MensajeFit } from './fit';
 import { distanciaM } from './geo';
-import { ErrorSalida, type Actividad, type Series } from './salida';
+import { ErrorSalida, type Actividad, type Extra, type Series } from './salida';
 
 const num = (x: unknown): number => (typeof x === 'number' && Number.isFinite(x) ? x : typeof x === 'string' && x.trim() !== '' && Number.isFinite(Number(x)) ? Number(x) : NaN);
 const algo = (a: number[]) => a.some((x) => !Number.isNaN(x));
@@ -24,7 +24,7 @@ function completar(s: Series): Series {
   if (!algo(s.vel)) for (let i = 0; i < n; i++) { const a = Math.max(0, i - 2), b = Math.min(n - 1, i + 2), dt = s.t[b] - s.t[a]; s.vel[i] = dt > 0 ? ((s.km[b] - s.km[a]) / dt) * 3600 : 0; }
   return s;
 }
-function cerrar(s: Series, datos: Pick<Actividad['grabacion'], 'inicio' | 'formato' | 'archivo' | 'marca' | 'dispositivo' | 'deporte' | 'nombre' | 'propio' | 'ajustes'>): Actividad {
+function cerrar(s: Series, datos: Pick<Actividad['grabacion'], 'inicio' | 'formato' | 'archivo' | 'marca' | 'dispositivo' | 'deporte' | 'nombre' | 'propio' | 'ajustes' | 'extra'>): Actividad {
   if (datos.deporte && /run|walk|hik|swim/i.test(datos.deporte)) throw new ErrorSalida('otro-deporte');
   if (s.t.length < 10) throw new ErrorSalida('sin-datos');
   return { series: completar(s), grabacion: { ...datos, duracion: s.t[s.t.length - 1], tiene: { gps: algo(s.lat), alt: algo(s.alt), fc: algo(s.fc), w: algo(s.w), cad: algo(s.cad) } } };
@@ -64,12 +64,24 @@ export function leerFit(bytes: Uint8Array, archivo: string): Actividad {
     s.w.push(num(c[7])); acum.push(num(c[29])); s.cad.push(num(c[4])); s.temp.push(num(c[13]));
   }
   s.ene = energia(s, acum);
+  const med = (f: (c: MensajeFit['c']) => number) => { let a = 0, n = 0; for (const { c } of rec) { const v = f(c); if (!Number.isNaN(v)) { a += v; n++; } } return n ? a / n : undefined; };
   const ses = m.filter((x) => x.tipo === 18), id = m.find((x) => x.tipo === 0)?.c ?? {}, suma = (k: number) => { const v = ses.map((x) => num(x.c[k])).filter((x) => !Number.isNaN(x)); return v.length ? v.reduce((a, b) => a + b, 0) : undefined; };
   const z = m.find((x) => x.tipo === 7)?.c ?? {}, u = m.find((x) => x.tipo === 3)?.c ?? {}, entre = (x: number, a: number, b: number) => (x >= a && x <= b ? x : undefined);
   const ajustes = { ftp: entre(num(z[3]), 50, 600), fcMax: entre(num(z[1] ?? u[10] ?? u[11]), 120, 230), peso: entre(num(u[4]) / 10, 30, 200) };
+  // Sucesos 42 (plato) y 43 (piñón): los cuatro bytes son nº de piñón, dientes del piñón, nº de plato y dientes del plato.
+  const marchas = m.filter((x) => x.tipo === 21 && (x.c[0] === 42 || x.c[0] === 43) && typeof x.c[3] === 'number').map(({ c }) => { const v = c[3] as number; return { t: Math.max(0, num(c[253]) + EPOCA - inicio), plato: (v >>> 24) & 255, pinon: (v >>> 8) & 255 }; }).filter((x) => x.pinon >= 7 && x.pinon <= 60 && x.plato >= 15 && x.plato <= 70).sort((a, b) => a.t - b.t);
+  const bat = m.filter((x) => x.tipo === 104).map((x) => num(x.c[2])).filter((x) => x >= 0 && x <= 100), temps = s.temp.filter((x) => !Number.isNaN(x));
+  const extra: Extra = {
+    kcal: suma(11) || undefined, bajada: suma(23), cambiosPlato: suma(107), cambiosPinon: suma(108), ...(marchas.length ? { marchas } : {}), ...(bat.length > 1 ? { bateria: [bat[0], bat[bat.length - 1]] } : {}),
+    ...(temps.length ? { tempMin: temps.reduce((a, b) => Math.min(a, b)), tempMax: temps.reduce((a, b) => Math.max(a, b)) } : {}),
+    respiracion: med((c) => (c[108] !== undefined ? num(c[108]) / 100 : num(c[99]))),
+    // El bit alto dice que el porcentaje es el de la pierna derecha.
+    pedalDerecha: med((c) => { const v = num(c[30]); return v >= 128 && num(c[7]) > 0 ? v - 128 : NaN; }),
+    eficacia: med((c) => { const a = num(c[43]) / 2, b = num(c[44]) / 2; return Number.isNaN(a) ? b : Number.isNaN(b) ? a : (a + b) / 2; }), suavidad: med((c) => { const a = num(c[45]) / 2, b = num(c[46]) / 2; return c[47] !== undefined ? num(c[47]) / 2 : Number.isNaN(a) ? b : Number.isNaN(b) ? a : (a + b) / 2; }),
+  };
   const dist = suma(9), sube = suma(22), marca = MARCAS[num(id[1])] ?? null;
   return cerrar(s, {
-    inicio, formato: 'fit', archivo, marca, dispositivo: palabra(id[8]) ?? (marca === 'Garmin' ? GARMIN[num(id[2])] ?? null : null), deporte: DEPORTES[num(ses[0]?.c[5])] ?? null, nombre: null, ajustes,
+    inicio, formato: 'fit', archivo, marca, dispositivo: palabra(id[8]) ?? (marca === 'Garmin' ? GARMIN[num(id[2])] ?? null : null), deporte: DEPORTES[num(ses[0]?.c[5])] ?? null, nombre: null, ajustes, extra,
     propio: { ...(dist ? { distanciaKm: dist / 100000 } : {}), ...(sube !== undefined ? { desnivel: sube } : {}) },
   });
 }

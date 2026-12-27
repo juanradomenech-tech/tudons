@@ -28,7 +28,7 @@ function valor(v: DataView, p: number, { tam, base }: Campo, le: boolean): numbe
   }
 }
 
-/** Devuelve los mensajes 0 (archivo), 3 (usuario), 7 (zonas), 18 (sesión) y 20 (registro). Si el archivo está cortado, conserva lo leído. */
+/** Devuelve los mensajes 0 (archivo), 3 (usuario), 7 (zonas), 18 (sesión), 20 (registro), 21 (sucesos) y 104 (batería). Si el archivo está cortado, conserva lo leído. */
 export function decodificarFit(bytes: Uint8Array): MensajeFit[] {
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), res: MensajeFit[] = [];
   let p = 0;
@@ -52,7 +52,7 @@ export function decodificarFit(bytes: Uint8Array): MensajeFit[] {
         }
         const d = defs.get(local);
         if (!d) throw new Error('sin-definicion');
-        const quiero = d.tipo === 0 || d.tipo === 3 || d.tipo === 7 || d.tipo === 18 || d.tipo === 20, c: MensajeFit['c'] = {};
+        const quiero = d.tipo === 0 || d.tipo === 3 || d.tipo === 7 || d.tipo === 18 || d.tipo === 20 || d.tipo === 21 || d.tipo === 104, c: MensajeFit['c'] = {};
         if (q + d.campos.reduce((a, x) => a + x.tam, 0) + d.extra > fin) break;
         for (const f of d.campos) { if (quiero || f.n === 253) c[f.n] = valor(v, q, f, d.le); q += f.tam; }
         q += d.extra;

@@ -4,7 +4,7 @@ import type { Puerto, Recorrido } from './tipos';
 import type { Grabacion, Series } from './salida';
 
 /** Al cambiar un cálculo se sube este número y los resúmenes guardados se rehacen solos. */
-export const VERSION_CALCULO = 2;
+export const VERSION_CALCULO = 3;
 /** Un hueco de más de 10 s sin registros es una pausa del dispositivo. */
 const PAUSA = 10;
 /** Por debajo de 3 km/h se considera parado. */
@@ -119,6 +119,19 @@ export function resumir(g: Grabacion, s: Series): Resumen {
     cadMedia: media(s.cad.map((x) => (x > 0 ? x : NaN))), kj: e1.reduce((a, x) => a + (ok(x) ? x : 0), 0) / 1000, tempMedia: media(s.temp),
     mejores: w1.length ? mejoresPotencias(w1, e1) : {}, deriva: g.tiene.w ? deriva(w1, fc1) : NaN, puertos,
   };
+}
+
+/** Segundos pedaleando o rodando con cada plato y cada piñón. */
+export function usoMarchas(s: Series, marchas: { t: number; plato: number; pinon: number }[]) {
+  const platos = new Map<number, number>(), pinones = new Map<number, number>(); let j = 0;
+  for (let i = 1; i < s.t.length; i++) {
+    while (j < marchas.length - 1 && marchas[j + 1].t <= s.t[i]) j++;
+    const dt = s.t[i] - s.t[i - 1], m = marchas[j];
+    if (dt > PAUSA || !(s.vel[i] >= VEL_PARADO) || m.t > s.t[i]) continue;
+    platos.set(m.plato, (platos.get(m.plato) ?? 0) + dt); pinones.set(m.pinon, (pinones.get(m.pinon) ?? 0) + dt);
+  }
+  const orden = (x: Map<number, number>) => [...x].sort((a, b) => a[0] - b[0]).map(([dientes, seg]) => ({ dientes, seg }));
+  return { platos: orden(platos), pinones: orden(pinones) };
 }
 
 /** Intensidad = normalizada / FTP. Carga = 100 por cada hora al FTP. */

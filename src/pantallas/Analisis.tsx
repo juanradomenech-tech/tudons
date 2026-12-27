@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { carga, derivaFiable, DURACIONES, LIMITES_FC, LIMITES_W, media, mismoPuerto, porSegundo, recorridoDe, tiempoEnZonas, type Ciclista, type Grabacion, type PuertoSubido, type Series } from '@tudons/core';
+import { carga, derivaFiable, DURACIONES, LIMITES_FC, LIMITES_W, media, mismoPuerto, porSegundo, recorridoDe, tiempoEnZonas, usoMarchas, type Ciclista, type Grabacion, type PuertoSubido, type Series } from '@tudons/core';
 import { t } from '../i18n/es';
 import { crono, diaLocal, duracion, ent, fechaCorta, fechaLarga, horaLocal, horasMin, km1, pct } from '../lib/formato';
 import { borrarSalida, deducir, diferenciaPulso, guardarSalida, leerCiclista, leerSalidas, leerSeries, type Salida } from '../lib/salidas';
@@ -50,9 +50,16 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
   else if (zFc && usaYo && yo.fcMax) { const tot = zFc.reduce((a, b) => a + b, 0); frases.push(T.fuerte(`${ent(((zFc[3] + zFc[4]) / tot) * 100)} %`)); }
   if (derivaFiable(r)) frases.push(r.deriva >= 5 ? T.sube(pct(r.deriva)) : T.estable);
   if (hay(r.wNorm)) { const v = r.wNorm / r.wMedia; if (v > 1.2) frases.push(T.irregular); else if (v < 1.05) frases.push(T.parejo); }
-  if (!hay(r.fcMedia) && !hay(r.wMedia)) frases.push(T.faltan);
+  const falta = T.sensores.filter((_, i) => ![r.fcMedia, r.wMedia, r.cadMedia].map(hay)[i]);
+  if (falta.length && principal.formato === 'fit') frases.push(T.noGrabo(falta.length > 1 ? `${falta.slice(0, -1).join(', ')} ni ${falta[falta.length - 1]}` : falta[0], principal.marca ? `tu ${principal.marca}` : T.elAparato));
+  else if (falta.includes(T.sensores[0]) && falta.includes(T.sensores[1])) frases.push(T.faltan);
 
-  else if (!hay(r.fcMedia)) frases.push(T.sinPulso);
+  const ex = principal.extra ?? {}, uso = useMemo(() => (ex.marchas ? usoMarchas(d, ex.marchas) : null), [d, ex.marchas]);
+  const mas: [string, string][] = ([
+    [T.velMax, r.velMax >= 1 && `${km1(r.velMax)} km/h`], [T.wMax, hay(r.wMax) && `${ent(r.wMax)} W`], [T.bajada, ex.bajada !== undefined && `${ent(ex.bajada)} m`], [T.total, `${horasMin(r.total)} h`], [T.parado, r.total - r.marcha >= 60 && `${horasMin(r.total - r.marcha)} h`],
+    [T.kcal, ex.kcal !== undefined && `${ent(ex.kcal)} kcal`], [T.temp, ex.tempMin !== undefined && T.deA(`${ent(ex.tempMin)}`, `${ent(ex.tempMax!)} °C`)], [T.bateria, !!ex.bateria && T.deA(`${ent(ex.bateria[0])}`, `${ent(ex.bateria[1])} %`)],
+    [T.respiracion, ex.respiracion !== undefined && `${ent(ex.respiracion)} por minuto`], [T.pedal, ex.pedalDerecha !== undefined && `${ent(100 - ex.pedalDerecha)} % y ${ent(ex.pedalDerecha)} %`], [T.eficacia, ex.eficacia !== undefined && `${ent(ex.eficacia)} %`], [T.suavidad, ex.suavidad !== undefined && `${ent(ex.suavidad)} %`],
+  ] as [string, string | false][]).filter((x): x is [string, string] => !!x[1]);
 
   const cambia = async (c: Partial<Salida>) => { try { await guardarSalida({ ...s, ...c }); await recargar(); setFallo(false); } catch { setFallo(true); } };
   const ficha = (g: Grabacion) => [g.dispositivo ?? g.marca ?? g.archivo, g.dispositivo && g.marca].filter(Boolean).reverse().join(' ');
@@ -61,7 +68,8 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
   const gs = [
     { k: 'fc', titulo: T.gPulso, unidad: 'lpm', v: d.fc, m: r.fcMedia, cero: false }, { k: 'w', titulo: T.gVatios, unidad: 'W', v: d.w, m: r.wMedia, cero: true },
     { k: 'vel', titulo: T.gVel, unidad: 'km/h', v: d.vel, m: r.velMedia, cero: true }, { k: 'cad', titulo: T.gCad, unidad: 'rpm', v: d.cad, m: r.cadMedia, cero: true },
-  ].filter((g) => media(g.v) > 0);
+    { k: 'temp', titulo: T.gTemp, unidad: '°C', v: d.temp, m: r.tempMedia, cero: false },
+  ].filter((g) => (g.k === 'temp' ? hay(media(g.v)) : media(g.v) > 0));
 
   return (
     <main className="evento">
@@ -95,6 +103,8 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
           {zFc && <Zonas titulo={T.zonasFc} seg={zFc} nombres={T.nFc} limites={LIMITES_FC} refe={fcMax!} unidad="lpm" nota={`${T.notaFc(ent(fcMax!), !(usaYo && yo.fcMax))} ${T.nota}`} />}
           {Object.keys(r.mejores).length > 0 && <section><h2>{T.mejores}</h2><table className="tabla"><thead><tr><th scope="col">{T.tiempo}</th><th scope="col">W</th>{peso && <th scope="col">W/kg</th>}<th scope="col">{T.deMarca}</th></tr></thead><tbody>
             {DURACIONES.filter((x) => r.mejores[x]).map((x) => { const m = r.mejores[x], ant = Math.max(0, ...otras.map((o) => o.resumen.mejores[x] ?? 0)), rec = m >= ant; return <tr key={x}><td>{T.dur(x)}</td><td>{ent(m)}</td>{peso && <td>{km1(m / peso)}</td>}<td>{rec ? <span className="marca">{ant > 0 ? T.record : T.primeraMarca}</span> : ent(ant)}</td></tr>; })}</tbody></table>{!peso && usaYo && <p className="ayuda">{T.notaPeso}</p>}</section>}
+          {uso && uso.pinones.length > 0 && <section><h2>{T.cambio}</h2>{([[T.platos, uso.platos], [T.pinones, uso.pinones]] as const).map(([n, l]) => { const tot = l.reduce((a, b) => a + b.seg, 0), tope = Math.max(...l.map((q) => q.seg)); return <div key={n} className="marchas"><h3>{n}</h3><ul className="zonas">{l.map((q) => <li key={q.dientes}><span>{T.dientes(q.dientes)}</span><b>{crono(q.seg)}<small>{Math.round((q.seg / tot) * 100)} %</small></b><i style={{ ['--v' as string]: `${(q.seg / tope) * 100}%` }} /></li>)}</ul></div>; })}{ex.cambiosPinon !== undefined && <p className="ayuda">{T.cambios(ent(ex.cambiosPinon), ent(ex.cambiosPlato ?? 0))}</p>}</section>}
+          <section><h2>{T.mas}</h2><table className="tabla sueltos"><tbody>{mas.map(([n, v]) => <tr key={n}><td>{n}</td><td>{v}</td></tr>)}</tbody></table></section>
           {!s.ejemplo && <section><h2>{T.fuentes}</h2><ul className="fuentes">{s.grabaciones.map((g) => <li key={g.id}><b>{ficha(g)}</b><small>{T.trae}: {trae(g)}</small><small>{g.formato.toUpperCase()}, {duracion(g.duracion)}</small>{s.grabaciones.length > 1 && g.id === s.pulso && g.tiene.fc && <small className="bien">{T.deAqui}</small>}</li>)}</ul>
             {s.grabaciones.length > 1 && <label className="campo">{T.fuentePral}<select value={s.principal} onChange={(e) => cambia({ principal: e.target.value, pulso: s.pulso === s.principal && s.grabaciones.find((g) => g.id === e.target.value)!.tiene.fc ? e.target.value : s.pulso, elegida: true })}>{s.grabaciones.map((g) => <option key={g.id} value={g.id}>{ficha(g)} ({g.formato.toUpperCase()})</option>)}</select></label>}
             {conPulso.length > 1 && <label className="campo">{T.fuentePulso}<select value={s.pulso} onChange={(e) => cambia({ pulso: e.target.value, elegida: true })}>{conPulso.map((g) => <option key={g.id} value={g.id}>{ficha(g)} ({g.formato.toUpperCase()})</option>)}</select></label>}

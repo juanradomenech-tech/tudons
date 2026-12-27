@@ -1,5 +1,5 @@
 import { en } from './generar';
-export interface OpcFit { seg?: number; w?: (s: number) => number | undefined; fc?: (s: number) => number | undefined; pausa?: [number, number]; sinGps?: [number, number]; alt?: (m: number) => number; vel?: number; inicio?: number; marca?: number; gps?: boolean; bigEndian?: boolean; comprimido?: boolean; extra?: boolean; pierde?: number; ftp?: number }
+export interface OpcFit { seg?: number; w?: (s: number) => number | undefined; fc?: (s: number) => number | undefined; pausa?: [number, number]; sinGps?: [number, number]; alt?: (m: number) => number; vel?: number; inicio?: number; marca?: number; gps?: boolean; bigEndian?: boolean; comprimido?: boolean; extra?: boolean; pierde?: number; ftp?: number; marchas?: [t: number, plato: number, pinon: number][] }
 type C = [n: number, tam: 1 | 2 | 4, base: number];
 /** Escribe un FIT inventado, un registro por segundo. Solo para pruebas. */
 export function crearFit(o: OpcFit = {}): Uint8Array {
@@ -23,6 +23,7 @@ export function crearFit(o: OpcFit = {}): Uint8Array {
     pon(w === undefined ? 0xffff : antes, 2); pon(w === undefined ? 0xffffffff : ac, 4); b.push(o.fc?.(s) ?? 0xff, 85, 15); if (o.extra) b.push(7, 7);
     m += vel;
   }
+  if (o.marchas) { def(5, 21, [[253, 4, 0x86], [0, 1, 0], [3, 4, 0x86]]); for (const [t, pl, pi] of o.marchas) { b.push(5); pon(f0 + t, 4); b.push(43); pon(pl * 2 ** 24 + 2 ** 16 + pi * 256 + 4, 4); } def(6, 104, [[253, 4, 0x86], [2, 1, 2]]); for (const v of [73, 55]) { b.push(6); pon(f0, 4); b.push(v); } }
   def(3, 18, [[253, 4, 0x86], [5, 1, 0], [9, 4, 0x86], [22, 2, 0x84]]); b.push(3); pon(f0 + seg, 4); b.push(2); pon((m - vel) * 100, 4); pon(o.alt ? 321 : 0, 2);
   const cab = [14, 0x20, 0, 0, b.length & 255, (b.length >> 8) & 255, (b.length >> 16) & 255, (b.length >>> 24) & 255, 0x2e, 0x46, 0x49, 0x54, 0, 0];
   return Uint8Array.from([...cab, ...b, 0, 0]);

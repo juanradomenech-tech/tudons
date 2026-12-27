@@ -23,6 +23,7 @@
 - Pausa = hueco de más de 10 s. En marcha = más de 3 km/h. Distancia y desnivel: los del dispositivo si los trae.
 - FTP estimado = 95 % de los mejores 20 min de 90 días. Lo estimado siempre se rotula. Deriva solo con 40 min y esfuerzo parejo (normalizada/media ≤ 1,15).
 - Mismo puerto = inicio y final a menos de 300 m y largo parecido (12 %).
+- Se enseña todo lo que traiga el FIT: también temperatura, cambio electrónico (sucesos 42 y 43), calorías, bajada, batería y, si hay, respiración y pedaleo (estos dos, sin probar con un archivo real). Lo que falte se nombra: «no trae pulso, vatios ni cadencia».
 - No usar los nombres registrados NP, IF y TSS. Los ejemplos nunca se mezclan con los datos reales.
 
 ## Directo (seguidores y chat)

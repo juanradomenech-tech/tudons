@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { gzipSync, zipSync } from 'fflate';
-import { carga, deriva, desempaquetar, leerSalida, mejoresPotencias, mismaSalida, mismoPuerto, ponerPulso, porSegundo, potenciaNormalizada, resumir, tiempoEnZonas, LIMITES_FC, type Actividad, type Grabacion } from '@tudons/core';
+import { carga, deriva, desempaquetar, leerSalida, mejoresPotencias, mismaSalida, mismoPuerto, ponerPulso, porSegundo, potenciaNormalizada, resumir, tiempoEnZonas, usoMarchas, LIMITES_FC, type Actividad, type Grabacion } from '@tudons/core';
 import { crearFit } from './fit';
 
 const lee = (b: Uint8Array, n = 'a.fit') => leerSalida({ archivo: n, bytes: b });
@@ -27,6 +27,10 @@ describe('leer FIT', () => {
     const w = (s: number) => (s % 4 === 0 ? 400 : 100), a = lee(crearFit({ w, pierde: 4, ftp: 240 })), r = res(a);
     expect(a.grabacion.ajustes?.ftp).toBe(240); expect(r.wMedia).toBeLessThan(110); // descuadre del 75 %: se descarta la energía
     const v = (s: number) => (s % 10 === 0 ? 200 : 100), q = res(lee(crearFit({ w: v, pierde: 10 }))); expect(q.wMedia).toBeCloseTo(110, 0); expect(q.mejores[300]).toBeCloseTo(110, 0); expect(q.mejores[5]).toBeLessThanOrEqual(200);
+  });
+  it('cambio electrónico: tiempo con cada plato y piñón, y batería', () => {
+    const a = lee(crearFit({ marchas: [[0, 37, 21], [1000, 50, 15], [3000, 50, 13]] })), u = usoMarchas(a.series, a.grabacion.extra!.marchas!);
+    expect(u.platos).toEqual([{ dientes: 37, seg: 999 }, { dientes: 50, seg: 2601 }]); expect(u.pinones).toEqual([{ dientes: 13, seg: 601 }, { dientes: 15, seg: 2000 }, { dientes: 21, seg: 999 }]); expect(a.grabacion.extra).toMatchObject({ bateria: [73, 55], tempMin: 15, tempMax: 15 });
   });
   it('un pulso a 0 es un sensor sin señal', () => { const x = lee(crearFit({ fc: () => 0 })); expect(x.grabacion.tiene.fc).toBe(false); });
   it('la pausa no cuenta como tiempo en marcha', () => { const r = res(lee(crearFit({ pausa: [1000, 1600], w: () => 200 }))); expect(r.marcha).toBeCloseTo(3000, -1); expect(r.wMedia).toBeCloseTo(200, 5); expect(r.total).toBe(3600); });

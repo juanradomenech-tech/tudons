@@ -10,6 +10,14 @@ export interface Series {
   ene?: number[];
 }
 export type FormatoOrigen = 'fit' | 'gpx';
+export interface Extra {
+  kcal?: number; bajada?: number; tempMin?: number; tempMax?: number; bateria?: [number, number];
+  cambiosPlato?: number; cambiosPinon?: number;
+  /** Cambio electrónico: desde el segundo `t` se lleva ese plato y ese piñón (dientes). */
+  marchas?: { t: number; plato: number; pinon: number }[];
+  /** Medias de sensores menos habituales. */
+  respiracion?: number; pedalDerecha?: number; eficacia?: number; suavidad?: number;
+}
 export interface Grabacion {
   id: string;
   /** Inicio en segundos UTC desde 1970. */
@@ -21,6 +29,8 @@ export interface Grabacion {
   propio: { distanciaKm?: number; desnivel?: number };
   /** Lo que el ciclista tiene puesto en su aparato. Solo se ofrece como sugerencia o a falta de perfil. */
   ajustes?: { ftp?: number; fcMax?: number; peso?: number };
+  /** Lo demás que trae el archivo. Solo aparece lo que el aparato grabó. */
+  extra?: Extra;
   tiene: { gps: boolean; alt: boolean; fc: boolean; w: boolean; cad: boolean };
 }
 export interface Actividad { grabacion: Omit<Grabacion, 'id' | 'importado'>; series: Series }
