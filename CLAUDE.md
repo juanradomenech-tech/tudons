@@ -35,6 +35,13 @@
 - En la web, el GPS exige pantalla encendida. El segundo plano llega con la app de iPhone.
 - La clave web va en la variable `VITE_FIREBASE_API_KEY` del repositorio, nunca en el código.
 
+## Garmin automático (solo la cuenta de Juanra)
+- `functions/`: `traerGarmin` consulta cada hora con la clave personal de Garmin (secreto `GARMIN_PERSONAL_API_KEY` en Secret Manager; caduca como máximo al año). Es de solo lectura y sus términos prohíben usar claves de otras personas: para más usuarios hace falta el nivel Starter.
+- `servidor/garmin/uid` dice de quién es. El servicio guarda `garmin/{uid}` (índice y estado) y `garminFit/{uid}` (ZIP original en base64). Solo los lee su dueño.
+- La app carga los últimos 90 días al abrir Salidas y ofrece los anteriores. Lo borrado se apunta en `garminOmitidas` y no vuelve.
+- Despliegue: `firebase deploy --only functions` desde Cloud Shell; sin claves en GitHub.
+- La forma de la respuesta de Garmin sale de su cliente oficial; hasta la primera consulta real, sin comprobar.
+
 ## Copia de datos
 - Perfil → «Guardar copia» crea un ZIP con eventos, salidas (con sus originales) y perfil; «Recuperar copia» añade lo que falte, sin cambiar lo que hay. Prueba: `pruebas/web/copia.py`.
 - Los datos van ligados a la dirección de la web: cambiar de dominio exige guardar la copia antes.

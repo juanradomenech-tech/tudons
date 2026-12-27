@@ -42,6 +42,14 @@ describe('plazos', () => {
   it('a los 30 días deja de verse', async () => { await si(pasar(31)); await no(lee('ana', `chat/${E}`)); });
   it('no se puede alargar sin límite', () => no(crear({ chatHasta: Date.now() + 40 * 864e5 })));
 });
+describe('salidas de Garmin', () => {
+  it('solo las ve su dueño, que puede borrarlas pero no inventarlas', async () => {
+    await env.withSecurityRulesDisabled((c) => update(ref(c.database() as any), { 'garmin/ana/salidas/1': { nombre: 'S', fit: true }, 'garminFit/ana/1': 'UEs=', 'servidor/garmin/uid': 'ana' }));
+    await si(lee('ana', 'garmin/ana')); await si(lee('ana', 'garminFit/ana/1')); for (const u of [undefined, 'eva']) for (const r of ['garmin/ana', 'garminFit/ana/1', 'garminOmitidas/ana', 'garminFit']) await no(lee(u, r));
+    for (const u of [undefined, 'eva', 'ana']) await no(lee(u, 'servidor/garmin')); await no(pon('ana', { 'servidor/garmin/uid': 'ana' })); await no(pon('ana', { 'garmin/ana/salidas/2': { nombre: 'X' } })); await no(pon('eva', { 'garminFit/ana': null }));
+    await si(pon('ana', { 'garminOmitidas/ana/1': true })); await no(pon('ana', { 'garminOmitidas/ana/1': 'x' })); await no(pon('eva', { 'garminOmitidas/ana/2': true })); await si(pon('ana', { 'garmin/ana': null, 'garminFit/ana': null, 'garminOmitidas/ana': null }));
+  });
+});
 describe('borrar', () => {
   it('el ciclista borra todo el evento de una vez; un seguidor no', async () => { await crear(); await unir('eva'); await pon('eva', { [`chat/${E}/000000000001`]: msj('eva') }); await pon('ana', { [`directo/${E}`]: P }); const t = Object.fromEntries(['eventos', 'invitaciones', 'entradas', 'vetados', 'miembros', 'directo', 'chat', 'denuncias'].map((k) => [`${k}/${E}`, null])); await no(pon('eva', t)); await si(pon('ana', { ...t, [`misEventos/ana/${E}`]: null })); });
   it('cada uno solo toca su perfil', async () => { await si(pon('eva', { 'usuarios/eva': { nombre: 'Eva', condiciones: 1 } })); await no(pon('leo', { 'usuarios/eva': null })); await no(pon('eva', { 'usuarios/eva': { nombre: 'Eva', condiciones: 1, telefono: '600' } })); });

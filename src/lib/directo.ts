@@ -66,7 +66,7 @@ export async function borrarCuenta(n: Nube, uid: string) {
     try { const c = (await n.leer<Record<string, Mensaje>>(`chat/${id}`)) ?? {}; const b = Object.entries(c).filter(([, m]) => m.uid === uid).map(([k]) => [`chat/${id}/${k}`, null]); if (b.length) await n.poner(Object.fromEntries(b)); } catch { /* ya no es miembro */ }
     await n.poner({ [`entradas/${id}/${uid}`]: null }); await dejar(n, id, uid);
   }
-  await n.poner({ [`usuarios/${uid}`]: null, [`bloqueados/${uid}`]: null, [`misEventos/${uid}`]: null });
+  await n.poner({ [`usuarios/${uid}`]: null, [`bloqueados/${uid}`]: null, [`misEventos/${uid}`]: null, [`garmin/${uid}`]: null, [`garminFit/${uid}`]: null, [`garminOmitidas/${uid}`]: null });
   ponPend([]); await n.borrarAcceso();
 }
 export const textoError = (e: unknown) => t.nube.e[(e as { codigo?: keyof typeof t.nube.e })?.codigo ?? 'otro'] ?? t.nube.e.otro;

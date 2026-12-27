@@ -2,6 +2,7 @@ import { createStore, del, get, set, values } from 'idb-keyval';
 import { desempaquetar, ErrorSalida, ftpEstimado, leerSalida, mismaSalida, ponerPulso, recorridoDe, resumir, valorGrabacion, VERSION_CALCULO, type Actividad, type Ciclista, type CodigoErrorSalida, type Grabacion, type Resumen, type Series } from '@tudons/core';
 import { t } from '../i18n/es';
 import { nuevoId } from './eventos';
+import { omitirGarmin } from './omitidas';
 
 export interface Salida {
   id: string; inicio: number; nombre: string; grabaciones: Grabacion[];
@@ -9,7 +10,8 @@ export interface Salida {
   principal: string; pulso: string;
   /** Si el usuario eligió la fuente, no se cambia sola. */
   elegida?: boolean;
-  resumen: Resumen; trazo: { km: number[]; lat: number[]; lon: number[]; esBucle: boolean } | null; ejemplo?: boolean;
+  resumen: Resumen; /** Identificadores en Garmin Connect, si vino de ahí. */
+  garmin?: string[]; trazo: { km: number[]; lat: number[]; lon: number[]; esBucle: boolean } | null; ejemplo?: boolean;
 }
 // Los datos viven solo en este dispositivo. El archivo original se guarda sin tocar.
 const salidas = createStore('tudons-salidas', 'salidas'), series = createStore('tudons-series', 'series'), originales = createStore('tudons-originales', 'originales'), perfil = createStore('tudons-perfil', 'perfil');
@@ -58,7 +60,7 @@ export async function restaurarSalida(s: Salida, original: (id: string) => Uint8
   for (const { g, b, a } of l) { await set(g.id, a.series, series); await set(g.id, new Blob([b as BlobPart]), originales); }
   await guardarSalida({ ...s, grabaciones: l.map(({ g, a }) => ({ ...a.grabacion, id: g.id, importado: g.importado })) }); return true;
 }
-export async function borrarSalida(s: Salida) { await del(s.id, salidas); for (const g of s.grabaciones) { await del(g.id, series); await del(g.id, originales); } }
+export async function borrarSalida(s: Salida) { if (s.garmin) omitirGarmin(s.garmin); await del(s.id, salidas); for (const g of s.grabaciones) { await del(g.id, series); await del(g.id, originales); } }
 
 const nombreAuto = (inicio: number) => { const d = new Date(inicio * 1000), dia = new Intl.DateTimeFormat(t.local, { weekday: 'long' }).format(d); return t.salidas.momento(dia[0].toUpperCase() + dia.slice(1), d.getHours()); };
 const huella = async (b: Uint8Array) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', b as BufferSource)), (x) => x.toString(16).padStart(2, '0')).join('');
@@ -68,6 +70,9 @@ export async function anadir(a: Actividad, id: string, bytes: Uint8Array | null,
   const todas = await leerSalidas(), ya = todas.find((s) => s.grabaciones.some((g) => g.id === id));
   if (ya) return { tipo: 'repetida', s: ya };
   const g: Grabacion = { ...a.grabacion, id, importado: Date.now() };
+  // El mismo aparato no graba dos salidas a la vez: es otra copia del mismo archivo.
+  const copia = !ejemplo && g.marca && todas.find((s) => !s.ejemplo && s.grabaciones.some((x) => x.formato === g.formato && x.marca === g.marca && x.dispositivo === g.dispositivo && Math.abs(x.inicio - g.inicio) <= 2 && Math.abs(x.duracion - g.duracion) <= 2));
+  if (copia) return { tipo: 'repetida', s: copia };
   await set(id, a.series, series); if (bytes) await set(id, new Blob([bytes as BlobPart]), originales);
   const otra = todas.find((s) => !s.ejemplo === !ejemplo && s.grabaciones.some((x) => mismaSalida(x, g)));
   if (otra) {
@@ -90,6 +95,9 @@ export async function importar(archivos: File[]): Promise<Resultado[]> {
   return res;
 }
 
+/** Apunta de qué actividad de Garmin viene una salida, sin rehacer nada. */
+export const marcarGarmin = (s: Salida, id: string) => set(s.id, { ...s, garmin: [...new Set([...(s.garmin ?? []), id])] }, salidas);
+export { huella };
 export const leerCiclista = async (): Promise<Ciclista> => (await get<Ciclista>('yo', perfil)) ?? { peso: null, fcMax: null, ftp: null };
 export const guardarCiclista = (c: Ciclista) => set('yo', c, perfil);
 /** Lo que se deduce de las salidas cuando el perfil está vacío. Los ejemplos no cuentan. */

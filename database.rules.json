@@ -217,6 +217,27 @@
           }
         }
       }
+    },
+    "garmin": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && auth.uid === $u && !newData.exists()"
+      }
+    },
+    "garminFit": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && auth.uid === $u && !newData.exists()"
+      }
+    },
+    "garminOmitidas": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && auth.uid === $u",
+        "$id": {
+          ".validate": "newData.val() === true && $id.matches(/^[0-9]{1,20}$/)"
+        }
+      }
     }
   }
 }
