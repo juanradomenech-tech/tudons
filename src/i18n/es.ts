@@ -50,7 +50,7 @@ export const es = {
     donde: 'En Garmin Connect, abre la actividad en el ordenador, pulsa la rueda dentada y elige «Exportar original». El GPX suele venir sin vatios.',
     ejemplo: 'Ver con salidas de ejemplo', sinGps: 'Sin recorrido GPS', semanas: 'Horas por semana', semanaDe: (d: string) => `Semana del ${d}`,
     ok: (a: string) => `${a}: importada.`, repetida: (a: string) => `${a}: ya la tenías.`, unida: (a: string, n: string) => `${a}: es la misma salida que «${n}». Se ha añadido como otra fuente.`,
-    garmin: { trae: (n: number, m: number) => `Cargando de Garmin: ${n} de ${m}`, alDia: (h: string) => `Garmin conectado. Última consulta: ${h}.`, preparando: 'Garmin conectado. Se está trayendo tu historial: tardará unas horas.', anteriores: 'Cargar 3 meses más', e: { clave: 'La clave de Garmin ha caducado o no es válida. Hay que crear otra.', limite: 'Garmin pide esperar. Se volverá a intentar en una hora.', garmin: 'Garmin no responde. Se volverá a intentar en una hora.', otro: 'No se ha podido consultar Garmin. Se volverá a intentar en una hora.' }, sinRed: 'No se han podido cargar todas las salidas de Garmin. Recarga la página para seguir.' },
+    garmin: { trae: (n: number, m: number) => `Cargando de Garmin: ${n} de ${m}`, alDia: (h: string) => `Garmin conectado. Última consulta: ${h}.`, preparando: 'Garmin conectado. Se está trayendo tu historial: tardará unas horas.', e: { clave: 'La clave de Garmin ha caducado o no es válida. Hay que crear otra.', limite: 'Garmin pide esperar. Se volverá a intentar en una hora.', garmin: 'Garmin no responde. Se volverá a intentar en una hora.', otro: 'No se ha podido consultar Garmin. Se volverá a intentar en una hora.' }, sinRed: 'No se han podido cargar todas las salidas de Garmin. Recarga la página para seguir.' },
     e: { formato: 'no es un archivo FIT ni GPX.', 'dañado': 'el archivo está dañado. Descárgalo otra vez.', 'sin-datos': 'no contiene una salida grabada.', 'gpx-sin-hora': 'es un recorrido sin horas. Úsalo para crear un evento.', 'otro-deporte': 'no es una salida en bici.', vacio: 'no hay ningún FIT ni GPX dentro.', guardar: 'no se ha podido guardar. Libera espacio y vuelve a intentarlo.' },
     momento: (dia: string, h: number) => `${dia} ${h < 6 ? 'de madrugada' : h < 14 ? 'por la mañana' : h < 21 ? 'por la tarde' : 'por la noche'}`,
   },
@@ -74,10 +74,14 @@ export const es = {
     estable: 'El pulso se mantuvo estable de la primera a la segunda mitad.', sube: (p: string) => `En la segunda mitad, los mismos vatios te costaron un ${p} más de pulso. Suele pasar con calor, poca agua o cansancio.`,
     nota: 'Cálculos orientativos. No son un consejo médico.',
   },
+  periodo: {
+    titulo: 'Periodo', t: { semana: 'Semana', mes: 'Mes', anio: 'Año', todo: 'Todo', fechas: 'Fechas' }, todo: 'Todo', entre: (a: string, b: string) => `Del ${a} al ${b}`, desde: 'Desde', hasta: 'Hasta', mal: 'Elige una fecha de inicio y otra de final, en ese orden.', vacio: 'No hay salidas en este periodo.',
+    antes: { semana: 'Semana anterior', mes: 'Mes anterior', anio: 'Año anterior' }, despues: { semana: 'Semana siguiente', mes: 'Mes siguiente', anio: 'Año siguiente' }, horas: { dia: 'Horas por día', semana: 'Horas por semana', mes: 'Horas por mes', anio: 'Horas por año' },
+  },
   resumen: {
-    titulo: 'Todas tus salidas', desde: (n: string, d: string) => `${n} salidas cargadas, desde el ${d}.`, distancia: 'Distancia total', desnivel: 'Desnivel total', horas: 'Horas en marcha', vel: 'Velocidad media',
+    salidas: (n: number) => (n === 1 ? '1 salida' : `${new Intl.NumberFormat('es-ES').format(n)} salidas`), desde: (d: string) => `Todas las cargadas, desde el ${d}.`, distancia: 'Distancia total', desnivel: 'Desnivel total', horas: 'Horas en marcha', vel: 'Velocidad media',
     porSalida: 'Media por salida', km: 'Distancia', m: 'Desnivel', tiempo: 'En marcha', vatios: (n: string) => `Vatios medios, en ${n} con potenciómetro`, pulso: (n: string, w: boolean) => `Pulso medio, en ${n}${w ? '. Incluye WHOOP' : ''}`,
-    marcas: 'Tus marcas', larga: 'La más larga', alta: 'La de más desnivel', rapida: 'La más rápida, de 20 km o más', w20: 'Mejores 20 minutos', pulsoAlto: 'Pulso más alto',
+    marcas: 'Tus marcas', marcasP: 'Lo mejor de este periodo', larga: 'La más larga', alta: 'La de más desnivel', rapida: 'La más rápida, de 20 km o más', w20: 'Mejores 20 minutos', pulsoAlto: 'Pulso más alto',
   },
   cuerpo: {
     titulo: 'Cuerpo', intro: 'Cómo descansas, te recuperas y te esfuerzas, para entrenar mejor.', sinCuenta: 'Entra en tu cuenta para conectar tus aparatos y ver aquí sus datos.', fuentes: 'De dónde salen los datos',

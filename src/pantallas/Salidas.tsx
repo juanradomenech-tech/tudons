@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { t } from '../i18n/es';
 import { diaLocal, ent, fechaCorta, horasMin, km1 } from '../lib/formato';
@@ -8,35 +8,30 @@ import { HAY_NUBE } from '../lib/nube';
 import { alLlegar } from '../lib/cambios';
 import { Guardado } from '../componentes/Guardado';
 import { Garmin } from '../componentes/Garmin';
+import { Periodos } from '../componentes/Periodos';
+import { guardado, nombre, rango, recordar, valido, type Periodo } from '../lib/periodo';
 import { ResumenSalidas } from '../componentes/ResumenSalidas';
 import { Trazo } from '../componentes/Trazo';
 
-/** Horas en marcha de las últimas 8 semanas, de lunes a domingo. */
-function semanas(ss: Salida[]) {
-  const l = new Date(); l.setHours(0, 0, 0, 0); l.setDate(l.getDate() - ((l.getDay() + 6) % 7));
-  return Array.from({ length: 8 }, (_, i) => {
-    const a = new Date(l), b = new Date(l); a.setDate(l.getDate() - 7 * (7 - i)); b.setDate(l.getDate() - 7 * (6 - i));
-    return { ini: a.getTime() / 1000, seg: ss.filter((s) => s.inicio >= a.getTime() / 1000 && s.inicio < b.getTime() / 1000).reduce((q, s) => q + s.resumen.marcha, 0) };
-  });
-}
 export function Salidas() {
-  const [ss, setSs] = useState<Salida[] | null>(null), [res, setRes] = useState<Resultado[]>([]), [lee, setLee] = useState(false);
+  const [ss, setSs] = useState<Salida[] | null>(null), [res, setRes] = useState<Resultado[]>([]), [lee, setLee] = useState(false), [p, setP] = useState<Periodo>(guardado);
   const cargar = () => leerSalidas().then(setSs, () => setSs([]));
   useEffect(() => { document.title = `${t.salidas.titulo} · ${t.app}`; cargar(); return alLlegar(cargar); }, []);
-  const sem = useMemo(() => semanas(ss ?? []), [ss]), tope = Math.max(1, ...sem.map((s) => s.seg));
   if (!ss) return null;
+  const primera = Math.min(Date.now(), ...ss.map((s) => s.inicio * 1000)), r = valido(p) ? rango(p, primera) : null, vistas = r ? ss.filter((s) => s.inicio * 1000 >= r[0] && s.inicio * 1000 < r[1]) : [];
+  const cambia = (x: Periodo) => { setP(x); recordar(x); };
   const elegir = async (l: FileList | null) => { if (!l?.length) return; const f = [...l]; setLee(true); setRes([]); setRes(await importar(f)); await cargar(); setLee(false); };
   const boton = <label className="b">{lee ? t.salidas.leyendo : t.salidas.importar}<input type="file" multiple className="oculto" disabled={lee} onChange={(e) => { elegir(e.target.files); e.target.value = ''; }} /></label>;
   return (
     <main className="hoja" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); elegir(e.dataTransfer.files); }}>
       <div className="titular"><h1>{t.salidas.titulo}</h1>{ss.length > 0 && boton}</div>
       <Guardado />
-      {HAY_NUBE && <Garmin alCambiar={cargar} />}
+      {HAY_NUBE && <Garmin alCambiar={cargar} desde={p.tipo === 'todo' ? 0 : r?.[0] ?? 0} hasta={r?.[1] ?? 0} />}
       <ul className="resultados" role="status">{res.map((r, i) => <li key={i} className={r.mal ? 'mal' : ''}>{r.id ? <Link to={`/salida/${r.id}`}>{r.texto}</Link> : r.texto}</li>)}</ul>
       {ss.length === 0 && <section className="vacio"><h2>{t.salidas.vacioTitulo}</h2><p>{t.salidas.vacio}</p><p>{t.salidas.donde}</p><div className="acciones izq">{boton}<button className="b sec" disabled={lee} onClick={async () => { setLee(true); await ponerSalidasEjemplo(); await cargar(); setLee(false); }}>{t.salidas.ejemplo}</button></div></section>}
-      {ss.length > 1 && <ResumenSalidas ss={ss} />}
-      {ss.length > 1 && <section className="semanas"><h2>{t.salidas.semanas}</h2><ol>{sem.map((s) => { const [, m, d] = diaLocal(s.ini).split('-'); return <li key={s.ini} aria-label={`${t.salidas.semanaDe(fechaCorta(diaLocal(s.ini)))}: ${horasMin(s.seg)} h`}><b>{s.seg ? horasMin(s.seg) : ''}</b><span style={{ ['--v' as string]: `${(s.seg / tope) * 100}%` }} /><small>{Number(d)}/{Number(m)}</small></li>; })}</ol></section>}
-      <ul className="lista">{ss.map((s) => { const r = s.resumen; return (
+      {ss.length > 0 && <Periodos p={p} onP={cambia} ss={ss} primera={primera} />}
+      {ss.length > 0 && r && (vistas.length ? <ResumenSalidas ss={vistas} titulo={p.tipo === 'todo' ? undefined : nombre(p, primera)} /> : <p className="sin-salidas">{t.periodo.vacio}</p>)}
+      <ul className="lista">{vistas.map((s) => { const r = s.resumen; return (
         <li key={s.id} className="tarjeta"><Link to={`/salida/${s.id}`}>
           <span className="fecha">{fechaCorta(diaLocal(s.inicio))}{r.distanciaKm >= 0.1 && <i>{horasMin(r.marcha)} h</i>}</span>
           {s.trazo ? <Trazo r={s.trazo} /> : <span className="sin-gps">{t.salidas.sinGps}</span>}

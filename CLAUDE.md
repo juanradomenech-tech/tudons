@@ -46,7 +46,7 @@
 ## Garmin automático (solo la cuenta de Juanra)
 - `functions/`: `traerGarmin` consulta cada hora con la clave personal de Garmin (secreto `GARMIN_PERSONAL_API_KEY` en Secret Manager; caduca como máximo al año). Es de solo lectura y sus términos prohíben usar claves de otras personas: para más usuarios hace falta el nivel Starter.
 - `servidor/garmin/uid` dice de quién es. El servicio guarda `garmin/{uid}` (índice y estado) y `garminFit/{uid}` (ZIP original en base64). Solo los lee su dueño.
-- La app carga los últimos 90 días al abrir Salidas y ofrece los anteriores. Lo borrado se apunta en `garminOmitidas` y no vuelve.
+- La app carga las salidas del periodo elegido en Mis salidas (semana, mes, año, todo o fechas; `src/lib/periodo.ts`), y totales, barras y lista siguen esa selección. Lo borrado se apunta en `garminOmitidas` y no vuelve.
 - Despliegue: `firebase deploy --only functions` desde Cloud Shell; sin claves en GitHub.
 - Comprobado el 27-12-2026 con datos reales: 48 salidas en la primera consulta; después Garmin respondió 429 (límite) y el historial sigue en la consulta de cada hora.
 - La cuenta interna `…-compute@` necesita dos papeles que Google ya no da por defecto: `cloudbuild.builds.builder` (construir) y `firebasedatabase.admin` (leer y escribir). Estado: `functions/estado.sh`.
