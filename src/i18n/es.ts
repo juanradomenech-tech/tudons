@@ -77,11 +77,11 @@ export const es = {
   resumen: {
     titulo: 'Todas tus salidas', desde: (n: string, d: string) => `${n} salidas cargadas, desde el ${d}.`, distancia: 'Distancia total', desnivel: 'Desnivel total', horas: 'Horas en marcha', vel: 'Velocidad media',
     porSalida: 'Media por salida', km: 'Distancia', m: 'Desnivel', tiempo: 'En marcha', vatios: (n: string) => `Vatios medios, en ${n} con potenciómetro`, pulso: (n: string, w: boolean) => `Pulso medio, en ${n}${w ? '. Incluye WHOOP' : ''}`,
-    marcas: 'Tus marcas', larga: 'La más larga', alta: 'La de más desnivel', rapida: 'La más rápida', w20: 'Mejores 20 minutos', pulsoAlto: 'Pulso más alto',
+    marcas: 'Tus marcas', larga: 'La más larga', alta: 'La de más desnivel', rapida: 'La más rápida, de 20 km o más', w20: 'Mejores 20 minutos', pulsoAlto: 'Pulso más alto',
   },
   cuerpo: {
     titulo: 'Cuerpo', intro: 'Cómo descansas, te recuperas y te esfuerzas, para entrenar mejor.', sinCuenta: 'Entra en tu cuenta para conectar tus aparatos y ver aquí sus datos.', fuentes: 'De dónde salen los datos',
-    esfHoy: 'Esfuerzo de hoy, hasta ahora', esf: 'Esfuerzo del día', pasos: 'Pasos', kcal: 'Calorías del día', resp: 'Respiraciones por minuto', o2: 'Oxígeno en sangre', piel: 'Temperatura de la piel', de21: 'de 21',
+    esfHoy: 'Esfuerzo de hoy hasta ahora, de 0 a 21', esf: 'Esfuerzo, de 0 a 21', pasos: 'Pasos', kcal: 'Calorías del día', resp: 'Respiraciones por minuto', o2: 'Oxígeno en sangre', piel: 'Temperatura de la piel',
     sueno: 'Tu última noche', dormido: 'Dormido', fases: ['Ligero', 'Profundo', 'REM', 'Despierto'], rend: 'Sueño conseguido', ef: 'Eficiencia', cons: 'Regularidad', nec: 'Sueño que necesitabas', deu: 'De eso, por sueño atrasado', int: 'Interrupciones', cic: 'Ciclos de sueño', horario: (a: string, b: string) => `De ${a} a ${b}`,
     evolucion: 'Tu evolución', periodo: 'Periodo', p: { 30: '30 días', 90: '3 meses', 365: '1 año', 0: 'Todo' } as Record<number, string>, semanal: 'Cada punto es la media de una semana.', suenoH: 'Horas de sueño', deMedia: 'de media', sinDatos: 'No hay datos en este periodo.', leido: (n: string, m: string, a: string, b: string) => `${n}: media ${m}, entre ${a} y ${b}`,
     medias: 'Tus medias', col: ['30 días', '30 anteriores', 'Todo'], dato: 'Dato',

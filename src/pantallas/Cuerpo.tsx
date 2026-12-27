@@ -13,7 +13,7 @@ type Medida = { k: string; n: string; u: string; f: (d: DiaWhoop) => number | un
 /** Un día sin terminar no cuenta en esfuerzo, pasos ni calorías: bajaría la media. */
 const M: Medida[] = [
   { k: 'rec', n: W.rec, u: '%', f: (d) => d.r?.p, tx: ent, cero: true }, { k: 'vfc', n: W.vfc, u: 'ms', f: (d) => d.r?.vfc, tx: ent }, { k: 'rep', n: W.rep, u: 'lpm', f: (d) => d.r?.rep, tx: ent }, { k: 'sue', n: T.suenoH, u: 'h', f: (d) => d.s?.dur, tx: h, cero: true },
-  { k: 'esf', n: T.esf, u: T.de21, f: (d) => (d.c?.fin ? d.c.esf : undefined), tx: km1, cero: true }, { k: 'pas', n: T.pasos, u: '', f: (d) => (d.c?.fin ? d.c.pas : undefined), tx: ent, cero: true }, { k: 'kcal', n: T.kcal, u: 'kcal', f: (d) => (d.c?.fin && d.c.kj !== undefined ? kcal(d.c.kj) : undefined), tx: ent, cero: true },
+  { k: 'esf', n: T.esf, u: '', f: (d) => (d.c?.fin ? d.c.esf : undefined), tx: km1, cero: true }, { k: 'pas', n: T.pasos, u: '', f: (d) => (d.c?.fin ? d.c.pas : undefined), tx: ent, cero: true }, { k: 'kcal', n: T.kcal, u: 'kcal', f: (d) => (d.c?.fin && d.c.kj !== undefined ? kcal(d.c.kj) : undefined), tx: ent, cero: true },
   { k: 'resp', n: T.resp, u: '', f: (d) => d.s?.resp, tx: km1 }, { k: 'o2', n: T.o2, u: '%', f: (d) => d.r?.o2, tx: km1 }, { k: 'piel', n: T.piel, u: '°C', f: (d) => d.r?.piel, tx: km1 },
 ];
 const med = (k: string) => M.find((m) => m.k === k)!;
@@ -31,7 +31,7 @@ function Datos({ w }: { w: DatosWhoop }) {
   const entr = useMemo(() => Object.entries(w.entrenos ?? {}).filter(([, e]) => e.ini && e.fin).sort(([, a], [, b]) => b.ini! - a.ini!), [w]);
   const i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return <Healthspan />;
   const d = l[i], ant = l.slice(i + 1, i + 31), dia = diaLocal((d.s?.fin ?? d.c!.ini!) / 1000), hoy = dia === diaLocal(Date.now() / 1000), s = d.s;
-  const m30 = (k: string) => { const m = med(k), v = mediaDe(ant, m.f); return v === null ? '' : `. ${W.media(`${m.tx(v)}${m.u && m.u !== T.de21 ? ` ${m.u}` : ''}`)}`; };
+  const m30 = (k: string) => { const m = med(k), v = mediaDe(ant, m.f); return v === null ? '' : `. ${W.media(`${m.tx(v)}${m.u ? ` ${m.u}` : ''}`)}`; };
   const caja = (k: string, v: number | undefined, nombre?: string) => v === undefined ? null : <Dato key={k} n={(nombre ?? med(k).n) + m30(k)} v={med(k).tx(v)} u={med(k).u || undefined} />;
   const ahora = Date.now(), primero = Math.min(...l.map((x) => x.c!.ini!)), desde = per ? Math.max(primero, ahora - per * DIA) : primero;
   const fases = [s?.lig, s?.prof, s?.rem, s?.des], tot = fases.reduce<number>((a, b) => a + (b ?? 0), 0), tope = Math.max(1, ...fases.map((x) => x ?? 0));
