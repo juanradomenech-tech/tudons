@@ -5,6 +5,7 @@ import { retirarDatos, sincronizar, vaciarDispositivo } from '../lib/cuenta';
 import { borrarCuenta, textoError } from '../lib/directo';
 import { useEstadoCuenta } from '../lib/estadoCuenta';
 import { horaLocal } from '../lib/formato';
+import { ES_APP } from '../lib/nativo';
 import { useSesion } from '../lib/sesion';
 import { Dialogo } from './Dialogo';
 import { PorCorreo, PorMovil } from './Puerta';
@@ -21,6 +22,7 @@ export function Cuenta() {
     {yo && !yo.datos && <><p>{T.guardarTxt}</p><div><button className="b" onClick={() => haz(() => n.poner({ [`usuarios/${uid}/datos`]: n.AHORA }))}>{T.guardarB}</button></div></>}
     <h3>{T.accesos}</h3><p>{T.accesosTxt}</p><ul className="accesos">
       {fila('Google', ac.google, <button className="b sec" disabled={ocupa} onClick={() => haz(() => n.unirGoogle())}>{T.anadir}<span className="oculto"> Google</span></button>)}
+      {(ES_APP || ac.apple) && fila('Apple', ac.apple, <button className="b sec" disabled={ocupa} onClick={() => haz(() => n.unirApple())}>{T.anadir}<span className="oculto"> Apple</span></button>)}
       {fila(T.conCorreo, ac.correo, <button className="b sec" onClick={() => setAbre('correo')}>{T.anadir}<span className="oculto"> {T.conCorreo}</span></button>)}
       {fila(T.conMovil, ac.movil, <button className="b sec" onClick={() => setAbre('movil')}>{T.anadir}<span className="oculto"> {T.conMovil}</span></button>)}</ul>
     {e && !abre && <p className="error" role="alert">{e}</p>}<p role="status">{dice}</p>

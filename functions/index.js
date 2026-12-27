@@ -26,7 +26,7 @@ const conWhoop = (uid) => { const db = getDatabase(); return { uid, id: W_ID.val
 
 /** Conectar y desconectar. Cada persona solo puede hacerlo con su cuenta. */
 export const whoop = onCall(
-  { region: 'europe-west1', secrets: [W_ID, W_SECRETO], cors: ['https://tudons.juanradomenech.com'], timeoutSeconds: 120, memory: '256MiB', maxInstances: 5 },
+  { region: 'europe-west1', secrets: [W_ID, W_SECRETO], cors: ['https://tudons.juanradomenech.com', 'capacitor://localhost'], timeoutSeconds: 120, memory: '256MiB', maxInstances: 5 },
   async (p) => {
     const uid = p.auth?.uid, d = p.data ?? {}; if (!uid) throw new HttpsError('unauthenticated', 'sesion');
     const o = conWhoop(uid);

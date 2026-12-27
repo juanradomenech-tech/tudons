@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { abrir, ES_APP } from './nativo';
 import type { Nube } from './nube';
 import type { Salida } from './salidas';
 import { useSesion } from './sesion';
@@ -33,20 +34,23 @@ export const diasOrdenados = (w: DatosWhoop) => Object.values(w.dias ?? {}).filt
 export const mediaDe = (l: DiaWhoop[], f: (d: DiaWhoop) => number | undefined) => { const v = l.map(f).filter((x): x is number => typeof x === 'number'); return v.length >= 7 ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 
 /* Conexión. El código de vuelta solo se acepta si este navegador empezó la conexión: nadie puede colar su WHOOP en otra cuenta. */
+/** En la app, WHOOP vuelve a la web y la web abre la app: los estados que empiezan por «i» son de la app. */
 const ESTADO = 'tudons-whoop';
 let vuelta: { codigo?: string; mal?: true } | null = null;
 /** Al arrancar: recoge la respuesta de WHOOP y limpia la dirección. */
 export function recogerVuelta() {
   const q = new URLSearchParams(location.search), estado = q.get('state'); if (!estado || !(q.has('code') || q.has('error'))) return;
+  if (!ES_APP && estado.startsWith('i')) { location.replace(`tudons://whoop?${q}`); history.replaceState(null, '', `${location.pathname}#/cuerpo`); return; }
   let mio: string | null = null; try { mio = sessionStorage.getItem(ESTADO); sessionStorage.removeItem(ESTADO); } catch { /* sin almacén */ }
   vuelta = q.has('code') && mio === estado ? { codigo: q.get('code')! } : { mal: true };
   history.replaceState(null, '', `${location.pathname}#/cuerpo`);
 }
+export function vueltaApp(q: URLSearchParams) { const mio = sessionStorage.getItem(ESTADO); sessionStorage.removeItem(ESTADO); vuelta = q.get('code') && mio && mio === q.get('state') ? { codigo: q.get('code')! } : { mal: true }; if (location.hash === '#/cuerpo') location.hash = '#/perfil'; setTimeout(() => { location.hash = '#/cuerpo'; }, 50); }
 export const hayVuelta = () => !!vuelta;
 export const cogerVuelta = () => { const v = vuelta; vuelta = null; return v; };
 export async function empezar(n: Nube) {
-  const abc = 'abcdefghijklmnopqrstuvwxyz012345', estado = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => abc[x & 31]).join('');
-  const { url } = await n.llamar<{ url: string }>('whoop', { accion: 'empezar', estado }); sessionStorage.setItem(ESTADO, estado); location.assign(url);
+  const abc = 'abcdefghijklmnopqrstuvwxyz012345', azar = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => abc[x & 31]).join(''), estado = ES_APP ? `i${azar.slice(1)}` : azar.replace(/^i/, '6');
+  const { url } = await n.llamar<{ url: string }>('whoop', { accion: 'empezar', estado }); sessionStorage.setItem(ESTADO, estado); await abrir(url);
 }
 export const terminar = (n: Nube, codigo: string) => n.llamar<{ error: string | null }>('whoop', { accion: 'terminar', codigo });
 export const desconectar = (n: Nube) => n.llamar('whoop', { accion: 'desconectar' });

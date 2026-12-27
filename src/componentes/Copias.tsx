@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { t } from '../i18n/es';
 import { crearCopia, recuperarCopia } from '../lib/copia';
+import { entregar, ES_APP } from '../lib/nativo';
 const T = t.copia;
 export function Copias({ alRecuperar }: { alRecuperar: () => void }) {
   const [dice, setDice] = useState(''), [e, setE] = useState(''), [ocupa, setOcupa] = useState(false);
@@ -8,8 +9,7 @@ export function Copias({ alRecuperar }: { alRecuperar: () => void }) {
   const guardar = () => haz(async () => {
     const { archivo, n } = await crearCopia(); if (!n.eventos && !n.salidas) return T.nada;
     // En el móvil, el menú de compartir permite guardarla en Archivos o enviarla a otro dispositivo.
-    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [archivo] })) await navigator.share({ files: [archivo] });
-    else { const u = URL.createObjectURL(archivo), a = document.createElement('a'); a.href = u; a.download = archivo.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60_000); }
+    if (!ES_APP && matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [archivo] })) await navigator.share({ files: [archivo] }); else await entregar(archivo);
     return T.guardada(n.eventos, n.salidas);
   }, T.eGuardar);
   const recuperar = (f?: File) => { if (f) haz(async () => { const n = await recuperarCopia(f); alRecuperar(); return n.eventos || n.salidas ? T.recuperada(n.eventos, n.salidas) : T.yaEstaba; }, T.eRecuperar); };

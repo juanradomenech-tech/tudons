@@ -1,3 +1,4 @@
+import { entregar } from '../lib/nativo';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { buscarPuertos, crearGpx, enKm, horaDePaso, repartirTiempo, segundosHastaCorte, type PuntoRecorrido } from '@tudons/core';
@@ -33,8 +34,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
   const ponPuntos = (puntos: PuntoRecorrido[]) => { setPunto(null); guardar({ ...ev, puntos: puntos.sort((a, b) => a.km - b.km) }); };
   const duplicar = async () => { const c = { ...ev, nube: undefined, id: nuevoId(), nombre: t.evento.copia(ev.nombre) }; try { await guardarEvento(c); ir(`/evento/${c.id}/editar`); } catch { setFallo(true); } };
   const exportar = () => {
-    const url = URL.createObjectURL(new Blob([crearGpx(ev.nombre, r, ev.puntos, (k) => enKm(r, k))], { type: 'application/gpx+xml' }));
-    const a = document.createElement('a'); a.href = url; a.download = `${ev.nombre.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'recorrido'}.gpx`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+    entregar(new File([crearGpx(ev.nombre, r, ev.puntos, (k) => enKm(r, k))], `${ev.nombre.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'recorrido'}.gpx`, { type: 'application/gpx+xml' })).catch(() => setFallo(true));
   };
   const paso = (k: number) => { if (!tiempo) return null; const h = horaDePaso(ev.salida, tiempo(k)); return <><b>{h.hora}</b>{h.dia > 0 && <small> {t.evento.dia(h.dia)}</small>}</>; };
   const margen = (p: PuntoRecorrido) => { const c = segundosHastaCorte(ev.salida, p); return c === null || !tiempo ? null : c - tiempo(p.km); };

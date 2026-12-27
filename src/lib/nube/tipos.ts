@@ -1,11 +1,13 @@
 /** Lo mínimo que la app necesita del servidor. Solo `firebase.ts` conoce Firebase. */
 export type Rutas = Record<string, unknown>;
 export type Verificar = (codigo: string) => Promise<void>;
-export interface Accesos { google?: string; correo?: string; movil?: string }
+export interface Accesos { google?: string; apple?: string; correo?: string; movil?: string }
 export interface Nube {
   oirSesion(cb: (uid: string | null) => void): () => void;
   pedirCodigo(tel: string, ancla: HTMLElement): Promise<Verificar>;
   entrarGoogle(): Promise<void>;
+  /** Solo en la app de iPhone. */
+  entrarApple(): Promise<void>;
   crearCorreo(correo: string, clave: string): Promise<void>;
   entrarCorreo(correo: string, clave: string): Promise<void>;
   recuperarClave(correo: string): Promise<void>;
@@ -13,6 +15,7 @@ export interface Nube {
   accesos(): Accesos;
   /** Añaden otra forma de entrar a la misma cuenta. */
   unirGoogle(): Promise<void>;
+  unirApple(): Promise<void>;
   unirCorreo(correo: string, clave: string): Promise<void>;
   unirMovil(tel: string, ancla: HTMLElement): Promise<Verificar>;
   salir(): Promise<void>;

@@ -16,6 +16,7 @@ export const nube: Nube = {
   crearCorreo: async (c, k) => { const m = cuentas(); if (m[c]) throw new ErrorNube('correoUsado'); const u = `uc${c.replace(/\W/g, '')}`; localStorage.setItem(C, JSON.stringify({ ...m, [c]: { u, k } })); ponAcceso(u, { correo: c }); entra(u); },
   entrarCorreo: async (c, k) => { const m = cuentas()[c]; if (!m || m.k !== k) throw new ErrorNube('clave'); entra(m.u); },
   recuperarClave: async () => {}, accesos: () => JSON.parse(localStorage.getItem(A) ?? '{}')[sessionStorage.getItem(S) ?? ''] ?? {},
+  entrarApple: async () => { ponAcceso('uapple', { apple: 'Apple' }); entra('uapple'); }, unirApple: async () => ponAcceso(sessionStorage.getItem(S)!, { apple: 'Apple' }),
   unirGoogle: async () => ponAcceso(sessionStorage.getItem(S)!, { google: 'ana@example.com' }), unirCorreo: async (c, k) => { const u = sessionStorage.getItem(S)!, m = cuentas(); if (m[c]) throw new ErrorNube('correoUsado'); localStorage.setItem(C, JSON.stringify({ ...m, [c]: { u, k } })); ponAcceso(u, { correo: c }); },
   unirMovil: async (tel) => async (c) => { if (c !== '123456') throw new ErrorNube('codigo'); ponAcceso(sessionStorage.getItem(S)!, { movil: tel }); },
   salir: async () => entra(null), borrarAcceso: async () => entra(null),

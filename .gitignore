@@ -6,3 +6,7 @@ dist-demo
 .DS_Store
 __pycache__
 pruebas/fit-web
+
+dist-app
+ios/App/App/GoogleService-Info.plist
+ios/App/CapApp-SPM/symlinks

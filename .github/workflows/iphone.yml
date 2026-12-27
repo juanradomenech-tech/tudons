@@ -1,0 +1,44 @@
+name: Comprobar la app de iPhone
+
+# Compila la app para el simulador, sin firmar, la abre y hace capturas. No sube nada a Apple.
+on:
+  push:
+    branches: [iphone]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: iphone
+  cancel-in-progress: true
+jobs:
+  simulador:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)" && xcodebuild -version
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:app
+        env: { VITE_FIREBASE_API_KEY: '${{ vars.VITE_FIREBASE_API_KEY }}' }
+      - run: npx cap sync ios
+      - name: Compilar
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build 2>&1 | tee xcode.log | grep -E "error:|warning: .*(gps|Gps)|BUILD|Resolved" || (tail -60 xcode.log; exit 1)
+      - name: Abrir y capturar
+        run: |
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) for d in l if d['name'].startswith('iPhone') and 'Pro' in d['name'] and 'Max' not in d['name']][-1])")
+          xcrun simctl boot $D; xcrun simctl bootstatus $D -b > /dev/null
+          xcrun simctl install $D build/Build/Products/Debug-iphonesimulator/App.app
+          mkdir -p capturas; xcrun simctl launch --console-pty $D com.juanradomenech.tudons > capturas/registro.txt 2>&1 &
+          sleep 25; xcrun simctl io $D screenshot capturas/inicio.png
+          for p in salidas cuerpo entrar; do xcrun simctl openurl $D "tudons://ir/$p"; sleep 7; xcrun simctl io $D screenshot capturas/$p.png; done
+          xcrun simctl spawn $D launchctl list | grep -c tudons || echo "la app se ha cerrado" >> capturas/registro.txt
+      - name: Guardar las capturas en su rama
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0; mv capturas /tmp/c; git checkout -q --orphan capturas-iphone; git rm -rfq --cached . ; git -c core.excludesFile=/dev/null --work-tree=/tmp/c add -A -f
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Capturas de ${GITHUB_SHA::7}"; git push -qf origin capturas-iphone

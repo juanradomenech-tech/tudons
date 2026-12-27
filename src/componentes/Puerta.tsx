@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { movilEspanol } from '@tudons/core';
 import { t } from '../i18n/es';
 import { textoError, type Yo } from '../lib/directo';
+import { ES_APP } from '../lib/nativo';
 import { HAY_NUBE, type Nube, type Verificar } from '../lib/nube';
 import { useSesion } from '../lib/sesion';
 const T = t.nube;
@@ -19,13 +20,14 @@ export function Puerta({ motivo, children }: { motivo: keyof typeof T.motivo; ch
 /** Google, correo o móvil. */
 function Acceso({ n, motivo }: { n: Nube; motivo: keyof typeof T.motivo }) {
   const [como, setComo] = useState<'correo' | 'movil'>(motivo === 'cuenta' ? 'correo' : 'movil'), [e, setE] = useState(''), [ocupa, setOcupa] = useState(false);
-  const google = async () => { setOcupa(true); setE(''); try { await n.entrarGoogle(); } catch (y) { setE(textoError(y)); setOcupa(false); } };
+  const con = async (f: () => Promise<void>) => { setOcupa(true); setE(''); try { await f(); } catch (y) { setE(textoError(y)); setOcupa(false); } };
   return <><h1>{T.entrar}</h1><p className="entradilla">{T.motivo[motivo]}</p>
-    <button className="b sec google" disabled={ocupa} onClick={google}><LogoGoogle />{T.google}</button>{e && <p className="error" role="alert">{e}</p>}
+    {ES_APP && <button className="b google apple" disabled={ocupa} onClick={() => con(() => n.entrarApple())}><LogoApple />{T.apple}</button>}<button className="b sec google" disabled={ocupa} onClick={() => con(() => n.entrarGoogle())}><LogoGoogle />{T.google}</button>{e && <p className="error" role="alert">{e}</p>}
     <p className="o">{T.o}</p>
     <fieldset className="campo"><legend>{T.como}</legend><div className="opciones">{(['correo', 'movil'] as const).map((k) => <label key={k}><input type="radio" name="como" checked={como === k} onChange={() => setComo(k)} /><span>{k === 'correo' ? T.conCorreo : T.conMovil}</span></label>)}</div></fieldset>
     {como === 'correo' ? <PorCorreo n={n} /> : <PorMovil pedirCodigo={(m, a) => n.pedirCodigo(m, a)} />}<p className="ayuda">{T.yaEres}</p></>;
 }
+const LogoApple = () => <svg width="18" height="22" viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.700 268.700c-.2-36.7 16.4-64.4 50-84.800-18.800-26.900-47.200-41.700-84.700-44.600-35.500-2.800-74.300 20.700-88.500 20.700-15 0-49.400-19.700-76.400-19.700C63.300 141.200 4 184.800 4 273.500q0 39.300 14.400 81.200c12.800 36.700 59 126.700 107.200 125.200 25.200-.6 43-17.900 75.800-17.900 31.800 0 48.300 17.900 76.400 17.900 48.600-.7 90.400-82.500 102.600-119.300-65.200-30.700-61.700-90-61.700-91.900zm-56.600-164.200c27.300-32.400 24.800-61.900 24-72.500-24.100 1.400-52 16.400-67.900 34.900-17.500 19.800-27.800 44.300-25.600 71.900 26.100 2 49.900-11.400 69.500-34.300z"/></svg>;
 const LogoGoogle = () => <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.600l6.9-6.900C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.200l8 6.200C12.4 13.7 17.7 9.5 24 9.500z"/><path fill="#4285F4" d="M47 24.500c0-1.6-.1-3.1-.4-4.500H24v9h12.900c-.6 3-2.2 5.5-4.8 7.200l7.7 6C44.4 38 47 31.8 47 24.500z"/><path fill="#FBBC05" d="M10.5 28.600c-.5-1.5-.8-3-.8-4.600s.3-3.2.8-4.600l-8-6.200C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.800l7.9-6.200z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.800l-7.7-6c-2.2 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.900l-8 6.200C6.5 42.6 14.6 48 24 48z"/></svg>;
 const correoBien = (c: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c);
 export function PorCorreo({ n, unir, alTerminar }: { n: Nube; unir?: boolean; alTerminar?: () => void }) {
@@ -60,5 +62,5 @@ function Nombre({ n, uid, datos }: { n: Nube; uid: string; datos: boolean }) {
   const [guarda, setGuarda] = useState(false), [nombre, setNombre] = useState(''), [ok, setOk] = useState(false), [e, setE] = useState('');
   const enviar = async (x: FormEvent) => { x.preventDefault(); if (!nombre.trim()) return setE(T.faltaNombre); if (!ok) return setE(T.faltaAcepto); try { await n.poner({ [`usuarios/${uid}`]: { nombre: nombre.trim(), condiciones: n.AHORA, ...(datos && guarda ? { datos: n.AHORA } : {}) } }); } catch (y) { setE(textoError(y)); } };
   return <><h1>{T.nombre}</h1><p className="entradilla">{T.nombreAyuda}</p><form onSubmit={enviar} noValidate><label className="campo">{t.form.nombre}<input autoComplete="given-name" autoFocus maxLength={40} value={nombre} onChange={(x) => { setNombre(x.target.value); setE(''); }} /></label>
-    <label className="casilla"><input type="checkbox" checked={ok} onChange={(x) => { setOk(x.target.checked); setE(''); }} /><span>{T.acepto} <Link to="/legal" target="_blank">{T.condiciones}</Link>.</span></label>{datos && <label className="casilla"><input type="checkbox" checked={guarda} onChange={(x) => setGuarda(x.target.checked)} /><span>{T.aceptoDatos}</span></label>}{e && <span className="error" role="alert">{e}</span>}<div className="acciones izq"><button className="b">{T.seguir}</button></div></form></>;
+    <label className="casilla"><input type="checkbox" checked={ok} onChange={(x) => { setOk(x.target.checked); setE(''); }} /><span>{T.acepto} <Link to="/legal" target={ES_APP ? undefined : '_blank'}>{T.condiciones}</Link>.</span></label>{datos && <label className="casilla"><input type="checkbox" checked={guarda} onChange={(x) => setGuarda(x.target.checked)} /><span>{T.aceptoDatos}</span></label>}{e && <span className="error" role="alert">{e}</span>}<div className="acciones izq"><button className="b">{T.seguir}</button></div></form></>;
 }

@@ -1,3 +1,4 @@
+import { base } from './nativo';
 import { aUtc, desempaquetarRecorrido, empaquetar, type Posicion, type PuntoRecorrido, type Recorrido } from '@tudons/core';
 import { t } from '../i18n/es';
 import { nuevoId, type Evento } from './eventos';
@@ -25,7 +26,7 @@ export async function publicar(n: Nube, e: Evento, uid: string, yo: Yo): Promise
   await n.poner({ [`eventos/${id}`]: ficha(e, uid, yo), [`invitaciones/${id}`]: clave(), [`miembros/${id}/${uid}`]: { nombre: yo.nombre, papel: 'ciclista', alta: n.AHORA }, [`misEventos/${uid}/${id}`]: 'ciclista' });
   return id;
 }
-export const enlace = (id: string, codigo: string) => `${location.href.split('#')[0]}#/seguir/${id}/${codigo}`;
+export const enlace = (id: string, codigo: string) => `${base()}#/seguir/${id}/${codigo}`;
 export const renovarEnlace = (n: Nube, id: string) => n.poner({ [`invitaciones/${id}`]: clave() });
 export async function unirse(n: Nube, id: string, codigo: string, uid: string, yo: Yo) {
   // Si ya es miembro (o es el propio ciclista), no hay nada que hacer.

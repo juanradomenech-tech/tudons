@@ -77,3 +77,4 @@ dialog { border: 0; border-top: 2px solid var(--naranja); padding: 0; width: min
 .wh-salida { max-width: 1320px; margin-inline: auto; padding: 8px var(--pad) 48px; } .wh-salida .datos { margin: 18px 0 28px; } .wh-salida .datos dd { font-size: clamp(2.1rem, 4vw, 3.2rem); } .wh-salida h3 { margin: 0 0 10px; font: 700 1.05rem Figtree, sans-serif; } .wh-salida > .ayuda { margin-top: 14px; }
 .garmin summary { cursor: pointer; min-height: 44px; display: list-item; padding: 10px 0; } .garmin details li { padding: 6px 0; font-size: .95rem; }
 .ver-mas { margin-top: 28px; }
+.b.apple { background: #fff; color: #000; border-color: #fff; } .b.google + .b.google { margin-top: 12px; }

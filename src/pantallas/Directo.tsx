@@ -1,3 +1,4 @@
+import { compartir, ES_APP } from '../lib/nativo';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { estadoVisto, preverPaso, type Posicion, type PuntoRecorrido } from '@tudons/core';
@@ -62,7 +63,7 @@ function Vista({ n, uid, yo, id, ev }: Base & { ev: EventoVivo }) {
         <div className="sim-cab"><p className="estado" role="status"><i />{est === 'espera' && soy ? T.esperaTu : T[est]}</p>{pos && viva && <p className="edad">{ahora - pos.t > 45_000 ? T.hace(duracion(Math.max(60_000, ahora - pos.t) / 1000)) : T.ahora}</p>}</div>
         {pos && <dl className="datos">{meta && <Dato ancho n={T.llega} v={T.entre(h(meta.min), h(meta.max))} />}<Dato n={t.sim.recorrido} v={km1(pos.km)} u="km" /><Dato n={t.sim.faltan} v={km1(r.distanciaKm - pos.km)} u="km" />{sube !== null && <Dato n={t.sim.sube} v={ent(sube)} u="m" />}</dl>}
         {pos?.fuera && viva && <p>{T.fuera}</p>}
-        {soy && <div className="mando">{em.modo ? <><button className="b" onClick={em.terminar}>{T.terminar}</button><p>{em.modo === 'sim' ? T.simulando : `${T.compartiendo} ${T.pantalla}`}</p></> : <><button className="b" onClick={() => em.empezar('gps')}>{T.empezar}</button><p>{T.consentimiento} {T.pantalla}</p><button className="b sec" onClick={() => em.empezar('sim')}>{T.probar}</button></>}{em.aviso && <p className="error" role="alert">{T.gps[em.aviso]}</p>}</div>}
+        {soy && <div className="mando">{em.modo ? <><button className="b" onClick={em.terminar}>{T.terminar}</button><p>{em.modo === 'sim' ? T.simulando : `${T.compartiendo} ${(ES_APP ? T.pantallaApp : T.pantalla)}`}</p></> : <><button className="b" onClick={() => em.empezar('gps')}>{T.empezar}</button><p>{T.consentimiento} {(ES_APP ? T.pantallaApp : T.pantalla)}</p><button className="b sec" onClick={() => em.empezar('sim')}>{T.probar}</button></>}{em.aviso && <p className="error" role="alert">{T.gps[em.aviso]}</p>}</div>}
       </div>
       <Perfil r={r} puntos={ev.puntos} km={km} onKm={setKm} marcha={marcha} onPunto={(p) => setKm(p.km)} />
     </section>
@@ -85,7 +86,7 @@ function Gente({ n, id, uid, nombre }: { n: Nube; id: string; uid: string; nombr
   useEffect(() => n.oir<Record<string, Miembro>>(`miembros/${id}`, (v) => setMs(v ?? {}), () => {}), [n, id]);
   useEffect(() => n.oir<string>(`invitaciones/${id}`, setCod, () => {}), [n, id]);
   const l = Object.entries(ms).filter(([k]) => k !== uid).sort((a, b) => a[1].alta - b[1].alta), url = cod ? enlace(id, cod) : '', haz = async (f: () => Promise<unknown>, ok = '') => { try { await f(); setDice(ok); } catch (x) { setDice(textoError(x)); } };
-  const invita = async () => { const text = T.invitarTxt(nombre); if (navigator.share) { try { await navigator.share({ text, url }); } catch { /* canceló */ } return; } await haz(() => navigator.clipboard.writeText(`${text} ${url}`), T.copiado); };
+  const invita = async () => { const text = T.invitarTxt(nombre); if (await compartir(text, url)) return; await haz(() => navigator.clipboard.writeText(`${text} ${url}`), T.copiado); };
   return <section><div className="titular"><h2>{T.gente}</h2><button className="b" disabled={!cod} onClick={invita}>{T.invitar}</button></div>
     {l.length === 0 && <p>{T.nadie}</p>}<ul className="gente">{l.map(([k, m]) => <li key={k}><b>{m.nombre}</b><button className="b texto" onClick={() => setQ(k)}>{T.quitar}<span className="oculto"> {m.nombre}</span></button></li>)}</ul>
     <p role="status">{dice}</p><p className="ayuda">{T.nota}</p><button className="b texto" style={{ paddingInline: 0 }} onClick={() => haz(() => renovarEnlace(n, id), T.renovado)}>{T.renovar}</button>

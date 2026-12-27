@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { crearSeguidor, enKm, simular, type Posicion } from '@tudons/core';
 import { t } from '../i18n/es';
 import { emitir, escribir, type EventoVivo, type Yo } from './directo';
+import { ES_APP } from './nativo';
 import type { Nube } from './nube';
 
 export type Modo = 'gps' | 'sim';
@@ -30,9 +31,15 @@ export function useEmision(n: Nube, id: string, ev: EventoVivo, uid: string, yo:
         const a = ahora(); publica({ ...p, t: a, ini: a - p.t }); }, 2000);
       return () => { vivo = false; clearInterval(h); };
     }
+    const lee = (lat: number, lon: number, precision: number, t: number) => { if (!vivo || precision > 100) return; setAviso(null); const p = sigue(lat, lon, t + n.desfase()); if (p) publica(p); };
+    if (ES_APP) { // con la pantalla apagada
+      const bajas: Promise<{ remove(): Promise<void> }>[] = []; let gps: typeof import('@tudons/gps').Gps | null = null;
+      import('@tudons/gps').then(async ({ Gps }) => { gps = Gps; if (!vivo) return; bajas.push(Gps.addListener('posicion', (l) => lee(l.lat, l.lon, l.precision, l.t)), Gps.addListener('fallo', (f) => { setAviso(f.codigo === 'DENEGADO' ? 'denegado' : 'falla'); if (f.codigo === 'DENEGADO') setModo(null); })); await Promise.all(bajas); await Gps.empezar(); if (!vivo) await Gps.parar(); }).catch(() => { setAviso('denegado'); setModo(null); });
+      return () => { vivo = false; bajas.forEach((b) => b.then((x) => x.remove(), () => {})); gps?.parar().catch(() => {}); };
+    }
     if (!navigator.geolocation) { setAviso('no'); setModo(null); return; }
     let bloqueo: { release(): Promise<void> } | null = null; const pantalla = () => { if (document.visibilityState === 'visible') (navigator as any).wakeLock?.request('screen').then((b: typeof bloqueo) => { if (vivo) bloqueo = b; else b?.release(); }, () => {}); }; pantalla(); document.addEventListener('visibilitychange', pantalla);
-    const w = navigator.geolocation.watchPosition((g) => { if (!vivo || g.coords.accuracy > 100) return; setAviso(null); const p = sigue(g.coords.latitude, g.coords.longitude, g.timestamp + n.desfase()); if (p) publica(p); }, (e) => { setAviso(e.code === 1 ? 'denegado' : 'falla'); if (e.code === 1) setModo(null); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30_000 });
+    const w = navigator.geolocation.watchPosition((g) => lee(g.coords.latitude, g.coords.longitude, g.coords.accuracy, g.timestamp), (e) => { setAviso(e.code === 1 ? 'denegado' : 'falla'); if (e.code === 1) setModo(null); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30_000 });
     return () => { vivo = false; navigator.geolocation.clearWatch(w); document.removeEventListener('visibilitychange', pantalla); bloqueo?.release().catch(() => {}); };
   }, [modo, id, n, uid]);
   const terminar = async () => { setModo(null); const p = ult.current ?? datos.current.previa; if (p && p.estado !== 'meta') { const q = enKm(ev.recorrido, p.km); await emitir(n, id, { ...p, lat: p.lat ?? q.lat, estado: 'fin' }).catch(() => {}); } escribir(n, id, uid, yo, t.directo.auto.fin, 'auto').catch(() => {}); };
