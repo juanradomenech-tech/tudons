@@ -48,7 +48,8 @@
 - `servidor/garmin/uid` dice de quién es. El servicio guarda `garmin/{uid}` (índice y estado) y `garminFit/{uid}` (ZIP original en base64). Solo los lee su dueño.
 - La app carga los últimos 90 días al abrir Salidas y ofrece los anteriores. Lo borrado se apunta en `garminOmitidas` y no vuelve.
 - Despliegue: `firebase deploy --only functions` desde Cloud Shell; sin claves en GitHub.
-- La forma de la respuesta de Garmin sale de su cliente oficial; hasta la primera consulta real, sin comprobar.
+- Comprobado el 27-12-2026 con datos reales: 48 salidas en la primera consulta; después Garmin respondió 429 (límite) y el historial sigue en la consulta de cada hora.
+- La cuenta interna `…-compute@` necesita dos papeles que Google ya no da por defecto: `cloudbuild.builds.builder` (construir) y `firebasedatabase.admin` (leer y escribir). Estado: `functions/estado.sh`.
 
 ## Copia de datos
 - Perfil → «Guardar copia» crea un ZIP con eventos, salidas (con sus originales) y perfil; «Recuperar copia» añade lo que falte, sin cambiar lo que hay. Prueba: `pruebas/web/copia.py`.
