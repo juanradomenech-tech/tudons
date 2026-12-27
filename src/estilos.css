@@ -84,3 +84,4 @@ dialog { border: 0; border-top: 2px solid var(--naranja); padding: 0; width: min
 .invita { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 18px 0 22px; } .invita p { color: var(--b70); } .ancho-t { width: 100%; justify-content: center; margin-top: 10px; } .maplibregl-ctrl-attrib-inner { color: rgb(255 255 255 / .74) !important; }
 .paso-av { display: grid; gap: 4px; margin-top: 20px; padding: 18px 20px; background: var(--tarjeta); border-left: 6px solid var(--verde); } .paso-av.tarde { border-color: var(--ambar); } .paso-av b { font: 800 1.7rem/1.1 var(--cond); letter-spacing: 1px; } .paso-av span { color: var(--b70); }
 html, #root { overflow-x: clip; } html { overscroll-behavior-x: none; }
+.ancho-t.agenda { margin: 0 0 22px; }
