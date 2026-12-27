@@ -56,6 +56,8 @@
 - Claves de cada persona en `servidor/whoop/{uid}` (nadie las lee); datos en `whoop/{uid}`: `dias` (c ciclo, r recuperación, s sueño) y `entrenos`. La clave de renovación cambia en cada uso.
 - WHOOP no da el pulso segundo a segundo: solo media, máximo y zonas por entreno. Se rotula siempre «WHOOP» y no entra en los cálculos de Tudons.
 - El código de vuelta solo se acepta si ese navegador empezó la conexión. Al desconectar o borrar la cuenta se retira el permiso y se borra todo.
+- Comprobado el 27-12-2026 con datos reales: 14 de 14 salidas coinciden al minuto con su entreno. App de WHOOP en «Sandbox»: 10 personas; con 5 conectadas se puede pedir la ampliación a 100.
+- Error 400 «Cookie Too Large» en api.prod.whoop.com: se arregla borrando las cookies de whoop.com del navegador.
 - Pruebas: `pruebas/whoop.test.ts` y `pruebas/web/whoop.py` (`VITE_NUBE=local`).
 
 ## Copia de datos
