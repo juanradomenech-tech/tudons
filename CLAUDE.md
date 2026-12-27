@@ -11,7 +11,10 @@
 - Recorrido remuestreado cada 20 m; altitud suavizada a ±60 m; el desnivel ignora cambios de menos de 4 m.
 - Puertos: ≥ 800 m, ≥ 40 m y ≥ 3 % de media. Categoría = longitud (m) × pendiente (%): 8.000, 16.000, 32.000, 64.000 y 80.000. Es orientativa.
 - `situar()` usa el avance previo para no fallar en bucles e idas y vueltas. En la fase 3 se copiará a Swift con los mismos casos de prueba.
-- Horas de paso: reparto del tiempo objetivo según la pendiente (`factorPendiente`). Son coeficientes propios, sin ajustar con salidas reales: hacerlo en la fase 4.
+- Horas de paso: reparto del tiempo objetivo según la pendiente (`factorPendiente`). Son coeficientes propios. Contrastados con una sola salida real de 48 km (27-12-2026): error medio de 0,7 min y máximo de 1,4. Repetir con salidas largas en la fase 4.
+
+## Publicación
+- Web: https://juanradomenech-tech.github.io/tudons/ (cada push a `main`; origen de Pages: GitHub Actions; `noindex`).
 
 ## Lecciones
 - El trabajador de MapLibre se importa con `?url`. Con `?worker&url` Vite lo reempaqueta y el mapa falla con «e is not defined».
