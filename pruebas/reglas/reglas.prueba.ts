@@ -5,7 +5,7 @@ import { assertFails as no, assertSucceeds as si, initializeTestEnvironment, typ
 import { get, ref, serverTimestamp, set, update } from 'firebase/database';
 let env: RulesTestEnvironment; const E = 'evento-de-prueba-000000001', C = 'c'.repeat(36), AH = serverTimestamp();
 const db = (u?: string) => (u ? env.authenticatedContext(u) : env.unauthenticatedContext()).database() as any;
-const lee = (u: string | undefined, r: string) => get(ref(db(u), r)), pon = (u: string | undefined, r: object) => update(ref(db(u)), r);
+const lee = (u: string | undefined, r: string) => get(r ? ref(db(u), r) : ref(db(u))), pon = (u: string | undefined, r: object) => update(ref(db(u)), r);
 const evento = (x = {}) => ({ dueno: 'ana', ciclista: 'Ana', nombre: 'Marcha', fecha: '2027-01-10', salida: '08:00', zona: 'Europe/Madrid', inicio: Date.now(), chatHasta: Date.now() + 9e7, recorrido: '[1,2,3,4,5]', puntos: '[]', ...x });
 const crear = (x = {}) => pon('ana', { [`eventos/${E}`]: evento(x), [`invitaciones/${E}`]: C, [`miembros/${E}/ana`]: { nombre: 'Ana', papel: 'ciclista', alta: AH }, [`misEventos/ana/${E}`]: 'ciclista' });
 const unir = (u: string, c = C, papel = 'seguidor') => pon(u, { [`entradas/${E}/${u}`]: c, [`miembros/${E}/${u}`]: { nombre: u, papel, alta: AH } });
