@@ -309,6 +309,12 @@
           ".validate": "$h.matches(/^[0-9a-f]{64}$/) && newData.isString() && newData.val().length <= 9000000"
         }
       }
+    },
+    "whoop": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && auth.uid === $u && !newData.exists()"
+      }
     }
   }
 }

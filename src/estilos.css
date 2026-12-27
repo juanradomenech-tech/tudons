@@ -59,3 +59,5 @@ dialog { border: 0; border-top: 2px solid var(--naranja); padding: 0; width: min
 @media (hover: hover) { .ruta button:hover, .puertos button:hover { background: var(--tarjeta); } }
 @media (min-width: 960px) { .cuerpo { grid-template-columns: 1.1fr 1fr; padding: 44px var(--pad) 0; } .col-listas { padding: 0; } .mapa-marco { position: sticky; top: 80px; } .mapa-falla { padding-inline: 0; } .col-mapa .mapa { height: min(680px, calc(100vh - 100px)); } .banda > * { padding-inline: var(--pad); } .banda > .b { display: flex; margin-left: max(var(--pad), calc((100% - 1320px) / 2 + var(--pad))); padding-inline: 24px; } .perfil .lectura, .perfil .leyenda { padding-inline: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
+
+.whoop { margin-bottom: 40px; } .whoop .datos { margin-top: 18px; } .whoop .datos > div { background: var(--tarjeta); }

@@ -74,6 +74,16 @@ export const es = {
     estable: 'El pulso se mantuvo estable de la primera a la segunda mitad.', sube: (p: string) => `En la segunda mitad, los mismos vatios te costaron un ${p} más de pulso. Suele pasar con calor, poca agua o cansancio.`,
     nota: 'Cálculos orientativos. No son un consejo médico.',
   },
+  whoop: {
+    titulo: 'WHOOP', ofrece: 'Verás tu recuperación, tu sueño y tu esfuerzo, y el pulso medio y las zonas de las salidas que tu ciclocomputador grabó sin pulso.', conectar: 'Conectar WHOOP', otraVez: 'Volver a conectar', desconectar: 'Desconectar', yendo: 'Abriendo WHOOP', trayendo: 'Conectando. Tardará unos segundos.', fin: 'WHOOP conectado.',
+    aceptoT: '¿Conectar tu WHOOP?', acepto: 'Tudons leerá tu recuperación, sueño, esfuerzo y entrenos, que son datos de salud, y los guardará en tu cuenta. Solo los verás tú. Puedes desconectarlo cuando quieras.', aceptoB: 'Acepto y conecto',
+    quitarT: '¿Desconectar WHOOP?', quitar: 'Se retirará el permiso y se borrarán de tu cuenta los datos traídos de WHOOP.',
+    alDia: (h: string) => `Conectado. Última consulta: ${h}.`, preparando: 'Conectado. Tu último año llegará en menos de una hora.', fallo: 'No se ha podido conectar WHOOP. Vuelve a intentarlo.', falloQuitar: 'No se ha podido desconectar. Vuelve a intentarlo.',
+    e: { permiso: 'WHOOP ha dejado de dar permiso. Vuelve a conectarlo.', limite: 'WHOOP pide esperar. Se volverá a intentar en una hora.', whoop: 'WHOOP no responde. Se volverá a intentar en una hora.', otro: 'No se ha podido consultar WHOOP. Se volverá a intentar en una hora.' },
+    hoy: 'Cómo estás hoy', dia: (f: string) => `Cómo estabas el ${f}`, rec: 'Recuperación', vfc: 'Variabilidad del pulso', rep: 'Pulso en reposo', sueno: 'Sueño', esf: 'Esfuerzo del día', media: (n: string) => `Tu media de 30 días: ${n}`, segun: 'Datos de WHOOP. Son orientativos y no son un consejo médico.',
+    enSalida: 'Tu cuerpo ese día, según WHOOP', pulso: 'Pulso medio', pulsoMax: 'Pulso máximo', esfuerzo: 'Esfuerzo de la salida', recDia: 'Recuperación al levantarte', suenoAntes: 'Sueño de la noche anterior', horario: (a: string, b: string) => `WHOOP registró este entreno de ${a} a ${b}. No da el pulso segundo a segundo, así que no hay gráfica.`,
+    zonas: 'Zonas de pulso, según WHOOP', nz: ['Por debajo de la zona 1', 'Zona 1', 'Zona 2', 'Zona 3', 'Zona 4', 'Zona 5'], notaZ: 'Las calcula WHOOP con el pulso máximo que tienes puesto allí.',
+  },
   perfil: {
     titulo: 'Tu perfil', intro: 'Con estos datos se calculan tus zonas, la carga y los vatios por kilo. Son opcionales.',
     peso: 'Peso (kg)', fcMax: 'Pulso máximo (lpm)', ftp: 'FTP (vatios)', ayudaFtp: 'Los vatios que puedes mantener durante una hora.', visto: (n: string) => `El más alto de tus salidas: ${n} lpm.`, estimado: (n: string) => `Estimado con tus salidas de los últimos 90 días: ${n} W.`, aparato: (n: string) => `En tu ciclocomputador: ${n}.`, usar: 'Usar este', guardado: 'Guardado.',

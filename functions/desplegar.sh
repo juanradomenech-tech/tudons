@@ -11,5 +11,5 @@ if [ "$(curl -s -H "Authorization: Bearer $T" "$DB/servidor/garmin/uid.json")" =
   curl -s -o /dev/null -w "uid guardado: %{http_code}\n" -X PUT -H "Authorization: Bearer $T" -d "\"$U\"" "$DB/servidor/garmin/uid.json"
 fi
 (cd functions && npm install --no-audit --no-fund 2>&1 | tail -1)
-firebase deploy --only functions --project "$P" --force --non-interactive
+firebase deploy --only functions,database --project "$P" --force --non-interactive
 echo DESPLEGADO

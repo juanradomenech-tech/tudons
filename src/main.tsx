@@ -8,6 +8,7 @@ import '@fontsource/figtree/400.css';
 import '@fontsource/figtree/700.css';
 import './estilos.css';
 import { t } from './i18n/es';
+import { recogerVuelta } from './lib/whoop';
 import { Sincronia } from './componentes/Sincronia';
 import { ConSesion } from './lib/sesion';
 import { Marca } from './componentes/Iconos';
@@ -24,6 +25,7 @@ function Menu() {
   const { pathname: p } = useLocation(), a = p.startsWith('/salida') ? 'salidas' : p === '/perfil' ? 'perfil' : 'eventos';
   return <>{([['eventos', '/'], ['salidas', '/salidas'], ['perfil', '/perfil']] as const).map(([k, r]) => <Link key={k} to={r} className={a === k ? 'active' : ''} aria-current={a === k ? 'page' : undefined}>{t.menu[k]}</Link>)}</>;
 }
+recogerVuelta();
 createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><ConSesion><Sincronia />
   <nav className="barra"><Link to="/" className="logo"><Marca /><span>Tudons</span></Link><span className="menu"><Menu /></span></nav>
   <Routes><Route path="/" element={<Inicio />} /><Route path="/nuevo" element={<Formulario key="nuevo" />} /><Route path="/evento/:id" element={<Detalle />} /><Route path="/evento/:id/editar" element={<Formulario />} /><Route path="/salidas" element={<Salidas />} /><Route path="/salida/:id" element={<Analisis />} /><Route path="/evento/:id/directo" element={<Publicar />} /><Route path="/directo/:id" element={<Directo />} /><Route path="/seguir/:id/:codigo" element={<Seguir />} /><Route path="/entrar" element={<Entrar />} /><Route path="/legal" element={<Legal />} /><Route path="/perfil" element={<Perfil />} /><Route path="*" element={<Inicio />} /></Routes>

@@ -21,6 +21,8 @@ export interface Nube {
   poner(r: Rutas): Promise<void>;
   leer<T>(ruta: string): Promise<T | null>;
   oir<T>(ruta: string, cb: (v: T | null) => void, falla: () => void, ultimos?: number): () => void;
+  /** Llama a una función del servidor. */
+  llamar<T>(nombre: string, datos: Record<string, unknown>): Promise<T>;
   /** Se cambia por la hora del servidor al guardar. */
   AHORA: unknown;
   /** Diferencia entre el reloj del servidor y el del móvil, en ms. */

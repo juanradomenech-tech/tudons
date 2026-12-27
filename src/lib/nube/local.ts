@@ -24,6 +24,13 @@ export const nube: Nube = {
     for (const [ruta, v] of Object.entries(r)) { const p = ruta.split('/'), u = p.pop()!; let o = a; for (const k of p) o = o[k] ??= {}; if (v === null) delete o[u]; else o[u] = JSON.parse(JSON.stringify(v), (_, x) => (x && x['.ahora'] ? t : x)); }
     localStorage.setItem(K, JSON.stringify(a)); canal.postMessage(1); avisa();
   },
+  llamar: async (_n, d) => {
+    const u = sessionStorage.getItem(S)!, a = arbol(), H = 36e5, h0 = new Date().setHours(0, 0, 0, 0);
+    if (d.accion === 'empezar') return { url: `${location.pathname}?code=bueno&state=${d.estado}` } as never;
+    if (d.accion === 'desconectar') delete a.whoop?.[u];
+    else { const ent = JSON.parse(localStorage.getItem('tudons-entrenos') ?? '{}'); (a.whoop ??= {})[u] = { estado: { ultima: Date.now(), completo: true }, entrenos: ent, dias: Object.fromEntries(Array.from({ length: 31 }, (_, i) => [i + 1, { c: { ini: h0 - i * 24 * H - H, ...(i ? { fin: h0 - (i - 1) * 24 * H - H } : {}), esf: 9 }, r: { p: i ? 60 : 72, vfc: 58, rep: 48 }, s: { fin: h0 - i * 24 * H, dur: 440 } }])) }; }
+    localStorage.setItem(K, JSON.stringify(a)); canal.postMessage(1); avisa(); return { error: null } as never;
+  },
   leer: async (ruta) => coger(arbol(), ruta),
   oir: (ruta, cb, _f, ultimos) => { let ant = ''; const f = () => { let v = coger(arbol(), ruta); if (v && typeof v === 'object' && !Object.keys(v).length) v = null; if (v && ultimos) v = Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-ultimos)); const s = JSON.stringify(v); if (s !== ant) { ant = s; cb(v); } }; oyentes.add(f); queueMicrotask(f); return () => oyentes.delete(f); },
 };

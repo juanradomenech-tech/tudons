@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, GoogleAuthProvider, linkWithCredential, linkWithPhoneNumber, linkWithPopup, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, getAuth, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, signOut, type ConfirmationResult } from 'firebase/auth';
 import { connectDatabaseEmulator, get, getDatabase, limitToLast, onValue, orderByKey, query, ref, serverTimestamp, update } from 'firebase/database';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 import { ErrorNube, type CodigoErrorNube, type Nube } from './tipos';
 
 const env = import.meta.env, EMU = !!env.VITE_EMULADOR, PROYECTO = EMU ? 'demo-tudons' : 'project-d28af2be-1169-4fac-bf0';
@@ -40,6 +41,7 @@ export const nube: Nube = {
   pedirCodigo: (tel, ancla) => conRobot(ancla, (robot) => signInWithPhoneNumber(auth, tel, robot)),
   salir: () => signOut(auth),
   borrarAcceso: () => intenta(async () => { if (auth.currentUser) await deleteUser(auth.currentUser); }),
+  llamar: <T,>(nombre: string, datos: Record<string, unknown>) => intenta(async () => (await httpsCallable(getFunctions(app, 'europe-west1'), nombre, { timeout: 120_000 })(datos)).data as T),
   poner: (r) => intenta(() => update(ref(db), r)),
   leer: (ruta) => intenta(async () => (await get(ref(db, ruta))).val()),
   oir: (ruta, cb, falla, ultimos) => onValue(ultimos ? query(ref(db, ruta), orderByKey(), limitToLast(ultimos)) : ref(db, ruta), (s) => cb(s.val()), falla),

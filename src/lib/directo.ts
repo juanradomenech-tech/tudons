@@ -61,13 +61,14 @@ export const denunciar = (n: Nube, ev: string, id: string, m: Mensaje, uid: stri
 
 /** Borra todo lo de una persona: sus eventos, sus mensajes, su nombre y su acceso. */
 export async function borrarCuenta(n: Nube, uid: string) {
+  if (await n.leer(`whoop/${uid}/estado`)) await n.llamar('whoop', { accion: 'desconectar' }).catch(() => {}); // si falla, lo retira el servicio en una hora
   const mios = (await n.leer<Record<string, string>>(`misEventos/${uid}`)) ?? {};
   for (const [id, papel] of Object.entries(mios)) {
     if (papel === 'ciclista') { await borrarDirecto(n, id, uid); continue; }
     try { const c = (await n.leer<Record<string, Mensaje>>(`chat/${id}`)) ?? {}; const b = Object.entries(c).filter(([, m]) => m.uid === uid).map(([k]) => [`chat/${id}/${k}`, null]); if (b.length) await n.poner(Object.fromEntries(b)); } catch { /* ya no es miembro */ }
     await n.poner({ [`entradas/${id}/${uid}`]: null }); await dejar(n, id, uid);
   }
-  await n.poner({ [`usuarios/${uid}`]: null, [`bloqueados/${uid}`]: null, [`misEventos/${uid}`]: null, [`garmin/${uid}`]: null, [`garminFit/${uid}`]: null, [`garminOmitidas/${uid}`]: null, [`cuenta/${uid}`]: null, [`cuentaArchivos/${uid}`]: null });
+  await n.poner({ [`usuarios/${uid}`]: null, [`bloqueados/${uid}`]: null, [`misEventos/${uid}`]: null, [`garmin/${uid}`]: null, [`whoop/${uid}`]: null, [`garminFit/${uid}`]: null, [`garminOmitidas/${uid}`]: null, [`cuenta/${uid}`]: null, [`cuentaArchivos/${uid}`]: null });
   ponPend([]); await n.borrarAcceso();
 }
 export const textoError = (e: unknown) => t.nube.e[(e as { codigo?: keyof typeof t.nube.e })?.codigo ?? 'otro'] ?? t.nube.e.otro;

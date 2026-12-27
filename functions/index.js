@@ -1,8 +1,10 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getDatabase } from 'firebase-admin/database';
 import { defineSecret } from 'firebase-functions/params';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { traer } from './garmin.js';
+import { desconectar, direccion, terminar, traerWhoop } from './whoop.js';
 
 initializeApp();
 /** Clave personal de Garmin Connect. Solo sirve para la cuenta de su dueño; dura como máximo un año. */
@@ -15,5 +17,39 @@ export const traerGarmin = onSchedule(
     if (typeof uid !== 'string' || !uid) { console.warn('Falta servidor/garmin/uid'); return; }
     const r = await traer({ clave: CLAVE.value().trim(), uid, leer: async (p) => (await db.ref(p).get()).val(), poner: (c) => db.ref().update(c), pedir: fetch });
     console.log(JSON.stringify(r)); // solo recuentos, nunca datos de las salidas
+  },
+);
+
+/** Credenciales de la app de Tudons en WHOOP. */
+const W_ID = defineSecret('WHOOP_CLIENT_ID'), W_SECRETO = defineSecret('WHOOP_CLIENT_SECRET');
+const conWhoop = (uid) => { const db = getDatabase(); return { uid, id: W_ID.value().trim(), secreto: W_SECRETO.value().trim(), leer: async (p) => (await db.ref(p).get()).val(), poner: (c) => db.ref().update(c), pedir: fetch }; };
+
+/** Conectar y desconectar. Cada persona solo puede hacerlo con su cuenta. */
+export const whoop = onCall(
+  { region: 'europe-west1', secrets: [W_ID, W_SECRETO], cors: ['https://tudons.juanradomenech.com'], timeoutSeconds: 120, memory: '256MiB', maxInstances: 5 },
+  async (p) => {
+    const uid = p.auth?.uid, d = p.data ?? {}; if (!uid) throw new HttpsError('unauthenticated', 'sesion');
+    const o = conWhoop(uid);
+    if (d.accion === 'empezar') { if (!/^[a-z0-9]{8}$/.test(d.estado)) throw new HttpsError('invalid-argument', 'estado'); return { url: direccion(o.id, d.estado) }; }
+    if (d.accion === 'terminar') {
+      if (typeof d.codigo !== 'string' || !d.codigo || d.codigo.length > 2000) throw new HttpsError('invalid-argument', 'codigo');
+      if (!(await o.leer(`usuarios/${uid}`))) throw new HttpsError('failed-precondition', 'cuenta');
+      try { const r = await terminar(o, d.codigo); console.log(JSON.stringify(r)); return { error: r.error }; } catch (e) { throw new HttpsError('failed-precondition', e.codigo ?? 'otro'); }
+    }
+    if (d.accion === 'desconectar') { await desconectar(o); return {}; }
+    throw new HttpsError('invalid-argument', 'accion');
+  },
+);
+export const sincronizarWhoop = onSchedule(
+  { schedule: 'every 60 minutes', timeZone: 'Europe/Madrid', region: 'europe-west1', secrets: [W_ID, W_SECRETO], timeoutSeconds: 540, memory: '256MiB', maxInstances: 1, retryCount: 0 },
+  async () => {
+    const db = getDatabase(), t0 = Date.now();
+    for (const uid of Object.keys((await db.ref('servidor/whoop').get()).val() ?? {})) {
+      if (Date.now() - t0 > 420_000) break;
+      const o = conWhoop(uid);
+      if (!(await o.leer(`usuarios/${uid}`))) { await desconectar(o); continue; } // la cuenta ya no existe
+      if ((await o.leer(`whoop/${uid}/estado/error`)) === 'permiso') continue; // hasta que lo vuelva a conectar
+      console.log(JSON.stringify(await traerWhoop(o)));
+    }
   },
 );

@@ -3,6 +3,7 @@ import type { Ciclista } from '@tudons/core';
 import { alLlegar } from '../lib/cambios';
 import { Copias } from '../componentes/Copias';
 import { Cuenta } from '../componentes/Cuenta';
+import { ConexionWhoop } from '../componentes/Whoop';
 import { HAY_NUBE } from '../lib/nube';
 import { t } from '../i18n/es';
 import { aNumero, ent } from '../lib/formato';
@@ -34,6 +35,7 @@ export function Perfil() {
         {e.guardar && <span className="error" role="alert">{e.guardar}</span>}
         <div className="acciones"><span role="status">{ok && t.perfil.guardado}</span><button className="b">{t.comun.guardar}</button></div></form>
       {HAY_NUBE && <Cuenta />}
+      {HAY_NUBE && <ConexionWhoop />}
       <Copias alRecuperar={cargar} />
     </main>);
 }

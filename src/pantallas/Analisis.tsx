@@ -8,6 +8,8 @@ import { alLlegar } from '../lib/cambios';
 import { Dato } from '../componentes/Dato';
 import { Dialogo } from '../componentes/Dialogo';
 import { Grafica } from '../componentes/Grafica';
+import { ZonasWhoop } from '../componentes/Whoop';
+import { diaDe, entrenoDe, useWhoop } from '../lib/whoop';
 import { Perfil } from '../componentes/Perfil';
 const Mapa = lazy(() => import('../componentes/Mapa'));
 const hay = (x: number) => !Number.isNaN(x), T = t.analisis;
@@ -46,12 +48,13 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
   const zW = useMemo(() => (ftp && hay(r.wMedia) ? tiempoEnZonas(porSegundo(d.t, d.w), ftp, LIMITES_W) : null), [d, ftp]);
   const cg = ftp && hay(r.wNorm) ? carga(r.wNorm, ftp, r.marcha) : null, puertos = r.puertos.map((p) => ({ p, c: comparar(p, otras) }));
 
+  const wh = useWhoop(!s.ejemplo), we = entrenoDe(wh, s), wd = diaDe(wh, s);
   const frases: string[] = [];
   if (cg) frases.push(T.ritmoTxt(T.ritmo[cg.intensidad < 0.7 ? 0 : cg.intensidad < 0.83 ? 1 : cg.intensidad < 0.95 ? 2 : 3], `${ent(cg.intensidad * 100)} %`, ent(cg.carga), ftpDe === 'estimado'));
   else if (zFc && usaYo && yo.fcMax) { const tot = zFc.reduce((a, b) => a + b, 0); frases.push(T.fuerte(`${ent(((zFc[3] + zFc[4]) / tot) * 100)} %`)); }
   if (derivaFiable(r)) frases.push(r.deriva >= 5 ? T.sube(pct(r.deriva)) : T.estable);
   if (hay(r.wNorm)) { const v = r.wNorm / r.wMedia; if (v > 1.2) frases.push(T.irregular); else if (v < 1.05) frases.push(T.parejo); }
-  const falta = T.sensores.filter((_, i) => ![r.fcMedia, r.wMedia, r.cadMedia].map(hay)[i]);
+  const falta = T.sensores.filter((_, i) => ![we?.med ?? r.fcMedia, r.wMedia, r.cadMedia].map(hay)[i]);
   if (falta.length && principal.formato === 'fit') frases.push(T.noGrabo(falta.length > 1 ? `${falta.slice(0, -1).join(', ')} ni ${falta[falta.length - 1]}` : falta[0], principal.marca ? `tu ${principal.marca}` : T.elAparato));
   else if (falta.includes(T.sensores[0]) && falta.includes(T.sensores[1])) frases.push(T.faltan);
 
@@ -81,8 +84,9 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
         <dl className="datos">
           {r.distanciaKm >= 0.1 && <Dato n={T.distancia} v={km1(r.distanciaKm)} u="km" />}{rec && r.desnivel !== null && <Dato n={T.desnivel} v={ent(r.desnivel)} u="m" />}<Dato n={T.marcha} v={horasMin(r.marcha)} u="h" />{r.velMedia >= 1 && <Dato n={T.media} v={km1(r.velMedia)} u="km/h" />}
         </dl>
-        {(hay(r.fcMedia) || hay(r.wMedia)) && <dl className="datos segunda">
+        {(hay(r.fcMedia) || hay(r.wMedia) || we?.med) && <dl className="datos segunda">
           {hay(r.fcMedia) && <Dato n={`${T.pulso}. ${T.pulsoMax(ent(r.fcMax))}`} v={ent(r.fcMedia)} u="lpm" />}
+          {!hay(r.fcMedia) && we?.med && <Dato n={`${T.pulso} (WHOOP)${we.max ? `. ${T.pulsoMax(ent(we.max))}` : ''}`} v={ent(we.med)} u="lpm" />}
           {hay(r.wMedia) && <Dato n={T.vatios} v={ent(r.wMedia)} u="W" />}{hay(r.wNorm) && <Dato n={T.norm} v={ent(r.wNorm)} u="W" />}{cg && <Dato n={T.carga} v={ent(cg.carga)} />}{hay(r.wMedia) && <Dato n={T.kj} v={ent(r.kj)} u="kJ" />}
         </dl>}
         {frases.length > 0 && <ul className="frases">{frases.map((f) => <li key={f}>{f}</li>)}</ul>}
@@ -102,6 +106,7 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
               <span className="r-hora"><b>{crono(p.seg)}</b></span></button></li>))}</ul><p className="ayuda">{t.evento.notaPuertos}</p></section>}
           {zW && <Zonas titulo={T.zonasW} seg={zW} nombres={T.nW} limites={LIMITES_W} refe={ftp!} unidad="W" nota={T.notaW(ent(ftp!), ftpDe)} />}
           {zFc && <Zonas titulo={T.zonasFc} seg={zFc} nombres={T.nFc} limites={LIMITES_FC} refe={fcMax!} unidad="lpm" nota={`${T.notaFc(ent(fcMax!), !(usaYo && yo.fcMax))} ${T.nota}`} />}
+          {(we || wd) && <ZonasWhoop e={we} d={wd} conZonas={!zFc} />}
           {Object.keys(r.mejores).length > 0 && <section><h2>{T.mejores}</h2><table className="tabla"><thead><tr><th scope="col">{T.tiempo}</th><th scope="col">W</th>{peso && <th scope="col">W/kg</th>}<th scope="col">{T.deMarca}</th></tr></thead><tbody>
             {DURACIONES.filter((x) => r.mejores[x]).map((x) => { const m = r.mejores[x], ant = Math.max(0, ...otras.map((o) => o.resumen.mejores[x] ?? 0)), rec = m >= ant; return <tr key={x}><td>{T.dur(x)}</td><td>{ent(m)}</td>{peso && <td>{km1(m / peso)}</td>}<td>{rec ? <span className="marca">{ant > 0 ? T.record : T.primeraMarca}</span> : ent(ant)}</td></tr>; })}</tbody></table>{!peso && usaYo && <p className="ayuda">{T.notaPeso}</p>}</section>}
           {uso && uso.pinones.length > 0 && <section><h2>{T.cambio}</h2>{([[T.platos, uso.platos], [T.pinones, uso.pinones]] as const).map(([n, l]) => { const tot = l.reduce((a, b) => a + b.seg, 0), tope = Math.max(...l.map((q) => q.seg)); return <div key={n} className="marchas"><h3>{n}</h3><ul className="zonas">{l.map((q) => <li key={q.dientes}><span>{T.dientes(q.dientes)}</span><b>{crono(q.seg)}<small>{Math.round((q.seg / tot) * 100)} %</small></b><i style={{ ['--v' as string]: `${(q.seg / tope) * 100}%` }} /></li>)}</ul></div>; })}{ex.cambiosPinon !== undefined && <p className="ayuda">{T.cambios(ent(ex.cambiosPinon), ent(ex.cambiosPlato ?? 0))}</p>}</section>}

@@ -1,0 +1,45 @@
+import { useEffect, useState } from 'react';
+import type { Nube } from './nube';
+import type { Salida } from './salidas';
+import { useSesion } from './sesion';
+
+export interface EstadoWhoop { ultima: number; error?: 'permiso' | 'limite' | 'whoop' | 'otro'; completo?: boolean }
+export interface DiaWhoop { c?: { ini?: number; fin?: number; esf?: number }; r?: { p?: number; rep?: number; vfc?: number }; s?: { fin?: number; dur?: number; rend?: number } }
+export interface EntrenoWhoop { ini?: number; fin?: number; dep?: string; esf?: number; med?: number; max?: number; z?: number[] }
+export interface DatosWhoop { estado?: EstadoWhoop; dias?: Record<string, DiaWhoop>; entrenos?: Record<string, EntrenoWhoop> }
+
+/** null: no hay conexión con WHOOP; undefined: aún no se sabe. */
+export function useWhoop(activo = true) {
+  const { n, uid } = useSesion(), [d, setD] = useState<DatosWhoop | null | undefined>();
+  useEffect(() => { setD(undefined); if (!activo || !n || !uid) return; return n.oir<DatosWhoop>(`whoop/${uid}`, setD, () => setD(null)); }, [n, uid, activo]);
+  return d;
+}
+/** El entreno de WHOOP que más coincide en el tiempo con la salida: al menos, la mitad del más corto. */
+export function entrenoDe(w: DatosWhoop | null | undefined, s: Pick<Salida, 'inicio' | 'resumen'>): EntrenoWhoop | null {
+  const a = s.inicio * 1000, b = a + s.resumen.total * 1000; let mejor: EntrenoWhoop | null = null, mas = 0;
+  for (const e of Object.values(w?.entrenos ?? {})) { if (!e.ini || !e.fin) continue; const c = Math.min(b, e.fin) - Math.max(a, e.ini); if (c > mas && c >= 0.5 * Math.min(b - a, e.fin - e.ini)) { mas = c; mejor = e; } }
+  return mejor;
+}
+/** El día de WHOOP empieza al dormirse, no a medianoche. */
+export const diaDe = (w: DatosWhoop | null | undefined, s: Pick<Salida, 'inicio'>): DiaWhoop | null => { const x = Object.values(w?.dias ?? {}).find((d) => d.c?.ini && d.c.ini <= s.inicio * 1000 && s.inicio * 1000 < (d.c.fin ?? d.c.ini + 36 * 36e5)); return x && (x.r || x.s) ? x : null; };
+export const diasOrdenados = (w: DatosWhoop) => Object.values(w.dias ?? {}).filter((d) => d.c?.ini).sort((a, b) => b.c!.ini! - a.c!.ini!);
+export const mediaDe = (l: DiaWhoop[], f: (d: DiaWhoop) => number | undefined) => { const v = l.map(f).filter((x): x is number => typeof x === 'number'); return v.length >= 7 ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+
+/* Conexión. El código de vuelta solo se acepta si este navegador empezó la conexión: nadie puede colar su WHOOP en otra cuenta. */
+const ESTADO = 'tudons-whoop';
+let vuelta: { codigo?: string; mal?: true } | null = null;
+/** Al arrancar: recoge la respuesta de WHOOP y limpia la dirección. */
+export function recogerVuelta() {
+  const q = new URLSearchParams(location.search), estado = q.get('state'); if (!estado || !(q.has('code') || q.has('error'))) return;
+  let mio: string | null = null; try { mio = sessionStorage.getItem(ESTADO); sessionStorage.removeItem(ESTADO); } catch { /* sin almacén */ }
+  vuelta = q.has('code') && mio === estado ? { codigo: q.get('code')! } : { mal: true };
+  history.replaceState(null, '', `${location.pathname}#/perfil`);
+}
+export const hayVuelta = () => !!vuelta;
+export const cogerVuelta = () => { const v = vuelta; vuelta = null; return v; };
+export async function empezar(n: Nube) {
+  const abc = 'abcdefghijklmnopqrstuvwxyz012345', estado = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => abc[x & 31]).join('');
+  const { url } = await n.llamar<{ url: string }>('whoop', { accion: 'empezar', estado }); sessionStorage.setItem(ESTADO, estado); location.assign(url);
+}
+export const terminar = (n: Nube, codigo: string) => n.llamar<{ error: string | null }>('whoop', { accion: 'terminar', codigo });
+export const desconectar = (n: Nube) => n.llamar('whoop', { accion: 'desconectar' });

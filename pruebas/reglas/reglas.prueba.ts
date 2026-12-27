@@ -62,6 +62,13 @@ describe('salidas de Garmin', () => {
     await si(pon('ana', { 'garminOmitidas/ana/1': true })); await no(pon('ana', { 'garminOmitidas/ana/1': 'x' })); await no(pon('eva', { 'garminOmitidas/ana/2': true })); await si(pon('ana', { 'garmin/ana': null, 'garminFit/ana': null, 'garminOmitidas/ana': null }));
   });
 });
+describe('WHOOP', () => {
+  it('solo lo ve su dueño; las claves, nadie', async () => {
+    await env.withSecurityRulesDisabled((c) => update(ref(c.database() as any), { 'whoop/ana/dias/1/r': { p: 70 }, 'servidor/whoop/ana': { a: 'x', r: 'y' } }));
+    await si(lee('ana', 'whoop/ana')); for (const u of [undefined, 'eva']) for (const r of ['whoop/ana', 'whoop']) await no(lee(u, r)); for (const u of [undefined, 'eva', 'ana']) { await no(lee(u, 'servidor/whoop/ana')); await no(pon(u, { 'servidor/whoop/ana': null })); }
+    await no(pon('ana', { 'whoop/ana/dias/1/r': { p: 99 } })); await no(pon('eva', { 'whoop/ana': null })); await si(pon('ana', { 'whoop/ana': null }));
+  });
+});
 describe('borrar', () => {
   it('el ciclista borra todo el evento de una vez; un seguidor no', async () => { await crear(); await unir('eva'); await pon('eva', { [`chat/${E}/000000000001`]: msj('eva') }); await pon('ana', { [`directo/${E}`]: P }); const t = Object.fromEntries(['eventos', 'invitaciones', 'entradas', 'vetados', 'miembros', 'directo', 'chat', 'denuncias'].map((k) => [`${k}/${E}`, null])); await no(pon('eva', t)); await si(pon('ana', { ...t, [`misEventos/ana/${E}`]: null })); });
   it('cada uno solo toca su perfil', async () => { await si(pon('eva', { 'usuarios/eva': { nombre: 'Eva', condiciones: 1 } })); await no(pon('leo', { 'usuarios/eva': null })); await no(pon('eva', { 'usuarios/eva': { nombre: 'Eva', condiciones: 1, telefono: '600' } })); });

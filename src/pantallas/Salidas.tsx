@@ -8,6 +8,7 @@ import { HAY_NUBE } from '../lib/nube';
 import { alLlegar } from '../lib/cambios';
 import { Guardado } from '../componentes/Guardado';
 import { Garmin } from '../componentes/Garmin';
+import { HoyWhoop } from '../componentes/Whoop';
 import { Trazo } from '../componentes/Trazo';
 
 /** Horas en marcha de las últimas 8 semanas, de lunes a domingo. */
@@ -30,6 +31,7 @@ export function Salidas() {
     <main className="hoja" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); elegir(e.dataTransfer.files); }}>
       <div className="titular"><h1>{t.salidas.titulo}</h1>{ss.length > 0 && boton}</div>
       <Guardado />
+      {HAY_NUBE && <HoyWhoop />}
       {HAY_NUBE && <Garmin alCambiar={cargar} />}
       <ul className="resultados" role="status">{res.map((r, i) => <li key={i} className={r.mal ? 'mal' : ''}>{r.id ? <Link to={`/salida/${r.id}`}>{r.texto}</Link> : r.texto}</li>)}</ul>
       {ss.length === 0 && <section className="vacio"><h2>{t.salidas.vacioTitulo}</h2><p>{t.salidas.vacio}</p><p>{t.salidas.donde}</p><div className="acciones izq">{boton}<button className="b sec" disabled={lee} onClick={async () => { setLee(true); await ponerSalidasEjemplo(); await cargar(); setLee(false); }}>{t.salidas.ejemplo}</button></div></section>}
