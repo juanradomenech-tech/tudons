@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n/es';
-import { ent, horaLocal } from '../lib/formato';
+import { diaLocal, ent, fechaCorta, horaLocal } from '../lib/formato';
 import { cargarGarmin, recuento, reintentarMalas, type EstadoGarmin, type FichaGarmin } from '../lib/garmin';
 import { enCola } from '../lib/cuenta';
 import { useSesion } from '../lib/sesion';
@@ -19,7 +19,7 @@ export function Garmin({ alCambiar, desde, hasta, breve }: { alCambiar: () => vo
   if (!est && !fichas) return null;
   const estado = va ? T.trae(va[0], va[1]) : est?.error ? T.e[est.error] : est && !est.completo ? T.preparando : est ? T.alDia(horaLocal(est.ultima / 1000)) : '';
   if (breve) return va ? <div className="garmin"><span role="status">{estado}</span></div> : null;
-  const total = est?.total ?? 0, llegan = Object.keys(fichas ?? {}).length, otras = c ? [c.borradas && T.borradas(c.borradas), c.sinArchivo && T.sinArchivo(c.sinArchivo), c.mal && T.mal(c.mal)].filter(Boolean).join(' ') : '';
-  return <div className="garmin"><div>{c && <b>{total ? T.de(ent(c.aqui), ent(Math.max(total, llegan))) : T.hay(ent(c.aqui))}</b>}{c && total > 0 && <progress max={Math.max(total, llegan)} value={llegan - c.faltan} aria-label={T.barra} />}<span role="status">{estado}{!va && total > llegan && ` ${T.porLlegar(ent(total - llegan))}`}</span>{otras && <small>{otras}</small>}{mal && <span className="error" role="alert">{T.sinRed}</span>}</div>
-    {c && !va && (c.faltan > 0 || c.mal > 0) && <button className="b sec" onClick={() => { reintentarMalas(); setTodas(todas + 1); }}>{c.faltan > 0 ? T.todas(ent(c.faltan)) : T.reintentar}</button>}</div>;
+  const total = est?.total ?? 0, llegan = Object.keys(fichas ?? {}).length;
+  return <div className="garmin"><div>{c && <b>{total ? T.de(ent(c.aqui), ent(Math.max(total, llegan))) : T.hay(ent(c.aqui))}</b>}{c && total > 0 && <progress max={Math.max(total, llegan)} value={llegan - c.faltan} aria-label={T.barra} />}<span role="status">{estado}{!va && total > llegan && ` ${T.porLlegar(ent(total - llegan))}`}</span>{!!c?.borradas && <small>{T.borradas(c.borradas)}</small>}{!!c?.fuera.length && <details><summary>{T.fuera(c.fuera.length)}</summary><ul>{c.fuera.map((x) => <li key={x.id}>{x.inicio ? `${fechaCorta(diaLocal(x.inicio / 1000))}, ${horaLocal(x.inicio / 1000)}` : '–'}: {T.motivo[x.motivo] ?? T.motivo.otro}</li>)}</ul></details>}{mal && <span className="error" role="alert">{T.sinRed}</span>}</div>
+    {c && !va && (c.faltan > 0 || c.fuera.some((x) => x.motivo !== 'sin-archivo')) && <button className="b sec" onClick={() => { reintentarMalas(); setTodas(todas + 1); }}>{c.faltan > 0 ? T.todas(ent(c.faltan)) : T.reintentar}</button>}</div>;
 }

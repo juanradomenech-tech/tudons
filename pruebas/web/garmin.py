@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     p.evaluate("localStorage.setItem('tudons-periodo', '{\"tipo\":\"fechas\",\"a\":\"%s\",\"b\":\"%s\"}')" % (DESDE, HOY)); p.goto(URL + "salidas"); p.locator("input[type=file]").first.set_input_files(R / "garmin.zip")
     expect(p.locator(".tarjeta")).to_have_count(2); expect(p.locator(".garmin")).to_contain_text("Garmin conectado. Última consulta"); p.wait_for_timeout(1500); expect(p.locator(".tarjeta")).to_have_count(2); p.screenshot(path="/tmp/cap/garmin.png", full_page=True)
     # Con un periodo corto se ve lo que falta y se puede cargar todo de una vez
-    expect(p.locator(".garmin")).to_contain_text("de 6 actividades de Garmin cargadas"); expect(p.locator(".garmin")).to_contain_text("Falta 1 por llegar"); p.get_by_role("button", name=re.compile("Cargar todas")).click(); expect(p.locator(".garmin")).to_contain_text("3 de 6 actividades"); expect(p.locator(".garmin")).to_contain_text("1 sin archivo en Garmin. 1 que no se ha podido leer."); expect(p.get_by_role("button", name="Volver a intentar")).to_be_visible(); p.screenshot(path="/tmp/cap/garmin-todo.png")
+    expect(p.locator(".garmin")).to_contain_text("de 6 actividades de Garmin cargadas"); expect(p.locator(".garmin")).to_contain_text("Falta 1 por llegar"); p.get_by_role("button", name=re.compile("Cargar todas")).click(); expect(p.locator(".garmin")).to_contain_text("3 de 6 actividades"); p.get_by_text("2 no se han podido cargar").click(); expect(p.locator(".garmin")).to_contain_text("Garmin no tiene su archivo"); expect(p.get_by_role("button", name="Volver a intentar")).to_be_visible(); p.screenshot(path="/tmp/cap/garmin-todo.png")
     # Un periodo antiguo carga solo lo suyo, sin pasar por el resto
     VIEJA = time.strftime('%Y-%m-%d', time.localtime(time.time() - 200 * 86400)); p.evaluate("(d) => localStorage.setItem('tudons-periodo', JSON.stringify({ tipo: 'fechas', a: d, b: d }))", VIEJA); p.reload(); p.wait_for_timeout(2500)
     p.evaluate("localStorage.removeItem('tudons-periodo')"); p.reload(); expect(p.locator(".tarjeta")).to_have_count(3)
@@ -21,6 +21,6 @@ with sync_playwright() as pw:
     p.get_by_role("button", name="Todo", exact=True).click(); expect(p.locator(".tarjeta")).to_have_count(3)
     # Una borrada no vuelve
     p.locator(".tarjeta", has_text="Sin recorrido GPS").click(); p.get_by_role("button", name="Borrar").click(); p.get_by_role("dialog").get_by_role("button", name="Borrar").click(); expect(p.locator(".tarjeta")).to_have_count(2); p.reload(); p.wait_for_timeout(2500); expect(p.locator(".tarjeta")).to_have_count(2)
-    assert "12" in p.evaluate("JSON.parse(localStorage.getItem('tudons-nube')).garminOmitidas.u1")
+    p.wait_for_function("JSON.parse(localStorage.getItem('tudons-nube')).garminOmitidas?.u1?.[12]")
     p.evaluate("() => { const a = JSON.parse(localStorage.getItem('tudons-nube')); a.garmin.u1.estado.error = 'clave'; localStorage.setItem('tudons-nube', JSON.stringify(a)); }"); p.reload(); expect(p.locator(".garmin")).to_contain_text("La clave de Garmin ha caducado")
     assert not p.evaluate("document.documentElement.scrollWidth > innerWidth"); assert not fallos, fallos; print("garmin bien")
