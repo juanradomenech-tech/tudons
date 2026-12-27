@@ -51,6 +51,13 @@
 - Comprobado el 27-12-2026 con datos reales: 48 salidas en la primera consulta; después Garmin respondió 429 (límite) y el historial sigue en la consulta de cada hora.
 - La cuenta interna `…-compute@` necesita dos papeles que Google ya no da por defecto: `cloudbuild.builds.builder` (construir) y `firebasedatabase.admin` (leer y escribir). Estado: `functions/estado.sh`.
 
+## WHOOP (cualquier cuenta)
+- API v2 con OAuth. `functions/whoop.js`: `whoop` (conectar y desconectar) y `sincronizarWhoop` (cada hora). Secretos `WHOOP_CLIENT_ID` y `WHOOP_CLIENT_SECRET`. Dirección de vuelta: `https://tudons.juanradomenech.com/`, exacta.
+- Claves de cada persona en `servidor/whoop/{uid}` (nadie las lee); datos en `whoop/{uid}`: `dias` (c ciclo, r recuperación, s sueño) y `entrenos`. La clave de renovación cambia en cada uso.
+- WHOOP no da el pulso segundo a segundo: solo media, máximo y zonas por entreno. Se rotula siempre «WHOOP» y no entra en los cálculos de Tudons.
+- El código de vuelta solo se acepta si ese navegador empezó la conexión. Al desconectar o borrar la cuenta se retira el permiso y se borra todo.
+- Pruebas: `pruebas/whoop.test.ts` y `pruebas/web/whoop.py` (`VITE_NUBE=local`).
+
 ## Copia de datos
 - Perfil → «Guardar copia» crea un ZIP con eventos, salidas (con sus originales) y perfil; «Recuperar copia» añade lo que falte, sin cambiar lo que hay. Prueba: `pruebas/web/copia.py`.
 - Los datos van ligados a la dirección de la web: cambiar de dominio exige guardar la copia antes.
