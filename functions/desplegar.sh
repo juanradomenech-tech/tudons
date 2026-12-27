@@ -11,5 +11,7 @@ if [ "$(curl -s -H "Authorization: Bearer $T" "$DB/servidor/garmin/uid.json")" =
   curl -s -o /dev/null -w "uid guardado: %{http_code}\n" -X PUT -H "Authorization: Bearer $T" -d "\"$U\"" "$DB/servidor/garmin/uid.json"
 fi
 (cd functions && npm install --no-audit --no-fund 2>&1 | tail -1)
-firebase deploy --only functions,database --project "$P" --force --non-interactive
+# Los permisos van por la API de la base de datos: con `firebase deploy --only database` falla «Failed to get instance details».
+curl -s -f -o /dev/null -w "permisos: %{http_code}\n" -X PUT -H "Authorization: Bearer $T" -H 'Content-Type: application/json' --data-binary @database.rules.json "$DB/.settings/rules.json"
+firebase deploy --only functions --project "$P" --force --non-interactive
 echo DESPLEGADO
