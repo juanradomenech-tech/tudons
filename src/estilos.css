@@ -67,3 +67,4 @@ dialog { border: 0; border-top: 2px solid var(--naranja); padding: 0; width: min
 .tendencias { gap: 32px; margin-top: 18px; } .tendencias > section { min-width: 0; } .tendencias .g-cab { padding-inline: 0; } .tendencias .g-punto { fill: var(--naranja); } .tendencias .eje { stroke: #000; } .tendencias svg { touch-action: pan-y; display: block; } .rueda { overflow-x: auto; }
 @media (max-width: 479px) { .barra .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .rueda .tabla td, .rueda .tabla th { padding-left: 8px; } .rueda .tabla td:first-child { font-size: .95rem; } }
 .tendencias .lienzo { overflow: hidden; } .bloque .tabla th { padding-top: 14px; } .bloque .tabla td:first-child { white-space: normal; }
+.bloque .tabla .b.texto { padding-inline: 0; }
