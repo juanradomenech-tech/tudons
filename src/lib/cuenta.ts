@@ -45,15 +45,16 @@ async function sinc(n: Nube, uid: string) {
 
   // Salidas: primero lo que llega, de la más nueva a la más antigua
   const sus: Rutas = {}, orden = Object.entries(rs).map(([id, r]) => ({ id, r, f: r.d ? (JSON.parse(r.d) as FichaSalida) : null })).sort((a, b) => (b.f?.inicio ?? 0) - (a.f?.inicio ?? 0));
-  let k = 0;
+  let k = 0, aqui = new Map((await leerSalidas()).map((s) => [s.id, s])); // se relee solo si algo cambia: puede haber cientos
   for (const { id, r, f } of orden) {
-    const l = (await leerSalidas()).find((s) => s.id === id);
-    if (r.borrado) { if (l && (l.mod ?? 1) <= r.t) { await borrarSalida(l, true); hanLlegado(); } continue; }
+    const l = aqui.get(id);
+    if (r.borrado) { if (l && (l.mod ?? 1) <= r.t) { await borrarSalida(l, true); aqui.delete(id); hanLlegado(); } continue; }
     if (l && (l.mod ?? 1) >= r.t && f!.grabaciones.every((g) => l.grabaciones.some((x) => x.id === g.id))) continue;
     try {
       const sobra = await aplicarSalida(f!, r.t, async (g) => { const x = g.garmin ? await n.leer<string>(`garminFit/${uid}/${g.garmin}`) : await n.leer<string>(`cuentaArchivos/${uid}/${g.id}`); return x ? desdeBase64(x) : null; });
       if (sobra) { sus[`${base}/salidas/${sobra}`] = { t: Date.now(), borrado: true }; rs[sobra] = { t: Date.now(), borrado: true }; }
-      if (++k % 5 === 0) hanLlegado();
+      aqui = new Map((await leerSalidas()).map((s) => [s.id, s]));
+      if (++k % 10 === 0) hanLlegado();
     } catch (e) { if (!(e instanceof ErrorSalida)) throw e; } // un archivo que falta no frena las demás
   }
   if (k) hanLlegado();

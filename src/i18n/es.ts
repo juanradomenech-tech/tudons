@@ -45,7 +45,7 @@ export const es = {
   legal: { titulo: 'Condiciones y privacidad' },
   menu: { eventos: 'Eventos', salidas: 'Salidas', cuerpo: 'Cuerpo', perfil: 'Perfil' },
   salidas: {
-    titulo: 'Mis salidas', importar: 'Importar salidas', leyendo: 'Leyendo archivos', volver: 'Mis salidas',
+    titulo: 'Mis salidas', verMas: (n: number) => `Ver más (quedan ${n})`, importar: 'Importar salidas', leyendo: 'Leyendo archivos', volver: 'Mis salidas',
     vacioTitulo: 'Todavía no tienes salidas', vacio: 'Importa el archivo de tu ciclocomputador o reloj. Valen FIT, GPX y el ZIP de Garmin.',
     donde: 'En Garmin Connect, abre la actividad en el ordenador, pulsa la rueda dentada y elige «Exportar original». El GPX suele venir sin vatios.',
     ejemplo: 'Ver con salidas de ejemplo', sinGps: 'Sin recorrido GPS', semanas: 'Horas por semana', semanaDe: (d: string) => `Semana del ${d}`,

@@ -5,15 +5,17 @@ import { cargarGarmin, recuento, reintentarMalas, type EstadoGarmin, type FichaG
 import { enCola } from '../lib/cuenta';
 import { useSesion } from '../lib/sesion';
 const T = t.salidas.garmin;
+const CADA = 20_000;
 type Cuenta = Awaited<ReturnType<typeof recuento>>;
 /** Solo aparece si la cuenta tiene Garmin conectado. Carga las salidas del periodo elegido y dice cuántas faltan en total. */
 export function Garmin({ alCambiar, desde, hasta, breve }: { alCambiar: () => void; desde: number; hasta: number; breve?: boolean }) {
   const { n, uid } = useSesion(), [est, setEst] = useState<EstadoGarmin | null>(null), [fichas, setFichas] = useState<Record<string, FichaGarmin> | null>(null), [todas, setTodas] = useState(0), [va, setVa] = useState<[number, number] | null>(null), [mal, setMal] = useState(false), [c, setC] = useState<Cuenta | null>(null), cambio = useRef(alCambiar); cambio.current = alCambiar;
-  useEffect(() => { if (!n || !uid) return; const a = n.oir<EstadoGarmin>(`garmin/${uid}/estado`, setEst, () => {}), b = n.oir<Record<string, FichaGarmin>>(`garmin/${uid}/salidas`, setFichas, () => {}); return () => { a(); b(); }; }, [n, uid]);
+  // Mientras el servidor trae el historial llega un aviso por salida: se juntan para no reiniciar la carga cada vez.
+  useEffect(() => { if (!n || !uid) return; let ult: Record<string, FichaGarmin> | null = null, hubo = false, espera: ReturnType<typeof setTimeout> | undefined; const a = n.oir<EstadoGarmin>(`garmin/${uid}/estado`, setEst, () => {}), b = n.oir<Record<string, FichaGarmin>>(`garmin/${uid}/salidas`, (v) => { ult = v; if (!hubo) { hubo = true; setFichas(v); } else espera ??= setTimeout(() => { espera = undefined; setFichas(ult); }, CADA); }, () => {}); return () => { a(); b(); clearTimeout(espera); }; }, [n, uid]);
   useEffect(() => {
     if (!n || !uid || !fichas) return; let vivo = true; const cuenta = async () => { const r = await recuento(n, uid, fichas); if (vivo) setC(r); }; cuenta().catch(() => {});
     // Una sola carga a la vez, aunque lleguen avisos seguidos mientras el servidor trae el historial.
-    const h = setTimeout(() => { enCola(async () => { if (!vivo) return; setMal(false); try { const k = await cargarGarmin(n, uid, fichas, todas ? 0 : desde, todas ? Infinity : hasta, (i, m) => { if (vivo) setVa([i + 1, m]); if (i && i % 5 === 0) cambio.current(); }, () => vivo); if (k) cambio.current(); await cuenta(); } catch { if (vivo) setMal(true); } if (vivo) setVa(null); }); }, 800);
+    const h = setTimeout(() => { enCola(async () => { if (!vivo) return; setMal(false); try { const k = await cargarGarmin(n, uid, fichas, todas ? 0 : desde, todas ? Infinity : hasta, (i, m) => { if (vivo) setVa([i + 1, m]); if (i && i % 10 === 0) cambio.current(); }, () => vivo); if (k) cambio.current(); await cuenta(); } catch { if (vivo) setMal(true); } if (vivo) setVa(null); }); }, 800);
     return () => { vivo = false; clearTimeout(h); };
   }, [n, uid, fichas, desde, hasta, todas]);
   if (!est && !fichas) return null;
