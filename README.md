@@ -4,6 +4,10 @@ App para preparar, vivir y analizar cualquier marcha o competición ciclista, y 
 
 **Fase 1 (hecha):** crear eventos con un GPX, perfil, puertos, puntos del recorrido, horas de paso, márgenes de corte, exportar el GPX y salida simulada. Los datos se guardan solo en el dispositivo.
 
+**Análisis (hecho):** importar FIT, GPX y ZIP, zonas, potencia, puertos y mejores marcas.
+
+**Directo (programado):** acceso por SMS, seguidores y chat, con Firebase.
+
 ## Usar en el ordenador
 ```bash
 npm install

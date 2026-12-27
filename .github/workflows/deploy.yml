@@ -21,7 +21,9 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm test
+      # La clave web de Firebase identifica el proyecto, no da permisos. Vive en las variables del repositorio; sin ella, el directo no aparece.
       - run: npm run build
+        env: { VITE_FIREBASE_API_KEY: '${{ vars.VITE_FIREBASE_API_KEY }}' }
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
   deploy:

@@ -25,6 +25,15 @@
 - Mismo puerto = inicio y final a menos de 300 m y largo parecido (12 %).
 - No usar los nombres registrados NP, IF y TSS. Los ejemplos nunca se mezclan con los datos reales.
 
+## Directo (seguidores y chat)
+- Sin funciones de servidor: los permisos están en `database.rules.json` y se publican en la consola de Firebase. Cambiarlos exige pasar `pruebas/reglas`.
+- Solo `src/lib/nube/firebase.ts` conoce Firebase. `VITE_NUBE=local` usa un servidor de mentira (código 123456) para probar en un navegador; `VITE_EMULADOR=1`, el emulador oficial, que corre en GitHub Actions (`directo.yml`) porque aquí no se puede descargar.
+- Entrar en un evento: la persona escribe el código en `entradas/` (nadie puede leerlo) y su ficha en `miembros/`; las reglas lo comparan con `invitaciones/`. Quitar a alguien lo veta.
+- Se guarda solo la última posición, sin historial. Sin datos en 2 minutos = «Sin señal». El teléfono nunca se copia a la base de datos.
+- Chat: identificador creado en el móvil, para que no llegue dos veces. Se cierra 24 h después del evento y las reglas dejan de mostrarlo a los 30 días; **el borrado automático en el servidor está pendiente**.
+- En la web, el GPS exige pantalla encendida. El segundo plano llega con la app de iPhone.
+- La clave web va en la variable `VITE_FIREBASE_API_KEY` del repositorio, nunca en el código.
+
 ## Publicación
 - Web: https://juanradomenech-tech.github.io/tudons/ (cada push a `main`; origen de Pages: GitHub Actions; `noindex`).
 
