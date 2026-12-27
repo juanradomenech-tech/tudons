@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Dato } from '../componentes/Dato';
+import { Forma } from '../componentes/Forma';
 import { Healthspan } from '../componentes/Healthspan';
 import { Tendencia, type Punto } from '../componentes/Tendencia';
 import { ConexionWhoop } from '../componentes/Whoop';
@@ -22,7 +23,7 @@ export function Cuerpo() {
   const { n, uid, cargando } = useSesion(), w = useWhoop();
   useEffect(() => { document.title = `${T.titulo} · ${t.app}`; }, []);
   return <main className="hoja cuerpo-p"><h1>{T.titulo}</h1><p className="entradilla">{T.intro}</p>
-    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <Datos w={w} /> : <Healthspan />}<ConexionWhoop /></>}
+    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Forma w={w} /><Datos w={w} /></> : <Healthspan />}<ConexionWhoop /></>}
     {n === null && !cargando && <p className="error">{t.nube.sinConexion}</p>}</main>;
 }
 function Datos({ w }: { w: DatosWhoop }) {

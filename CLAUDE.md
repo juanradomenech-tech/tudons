@@ -55,6 +55,11 @@
 - Tudons es un centro de datos de distintas fuentes y aparatos para analizar el rendimiento del ciclista y mejorarlo. «Cuerpo» reúne lo que no es una salida (hoy, WHOOP; después, Apple Watch y otras); «Salidas», lo que sí. Arriba en Salidas van los totales, medias y marcas de todo lo cargado.
 - Cada dato dice de qué aparato sale. No se promedian aparatos.
 
+## Carga y recuperación (`src/lib/forma.ts`, arriba en Cuerpo)
+- Compara los últimos 7 días con los 30 anteriores de la misma persona. Señales: recuperación en rojo (< 34 %), variabilidad y pulso en reposo a más de media desviación típica de lo normal, sueño 45 min por debajo o menos de 6 h, y carga de 7 días un 30 % por encima de la media de las 4 semanas anteriores.
+- Aflojar: recuperación en rojo, dos señales del cuerpo, o una del cuerpo y la carga. Los umbrales son criterio propio, orientativo. Sin datos suficientes no se dice nada. Siempre se enseñan los motivos; nunca se diagnostica.
+- Salidas sin vatios: carga estimada con la carga por hora habitual, y se dice.
+
 ## WHOOP (cualquier cuenta)
 - API v2 con OAuth. `functions/whoop.js`: `whoop` (conectar y desconectar) y `sincronizarWhoop` (cada hora). Secretos `WHOOP_CLIENT_ID` y `WHOOP_CLIENT_SECRET`. Dirección de vuelta: `https://tudons.juanradomenech.com/`, exacta.
 - Claves de cada persona en `servidor/whoop/{uid}` (nadie las lee); datos en `whoop/{uid}`: `dias` (c ciclo, r recuperación, s sueño) y `entrenos`. La clave de renovación cambia en cada uso.

@@ -83,6 +83,14 @@ export const es = {
     porSalida: 'Media por salida', km: 'Distancia', m: 'Desnivel', tiempo: 'En marcha', vatios: (n: string) => `Vatios medios, en ${n} con potenciómetro`, pulso: (n: string, w: boolean) => `Pulso medio, en ${n}${w ? '. Incluye WHOOP' : ''}`,
     marcas: 'Tus marcas', marcasP: 'Lo mejor de este periodo', larga: 'La más larga', alta: 'La de más desnivel', rapida: 'La más rápida, de 20 km o más', w20: 'Mejores 20 minutos', pulsoAlto: 'Pulso más alto',
   },
+  forma: {
+    t: { afloja: 'Conviene aflojar', calma: 'Ve con calma', normal: 'Sigue con tu plan', aprieta: 'Buen momento para apretar' },
+    txt: { afloja: 'En tu próxima salida, descansa o rueda suave. Deja las series y los puertos fuertes para cuando te recuperes.', calma: 'Hay una señal fuera de lo normal. Puedes salir, pero sin buscar el límite.', normal: 'Nada se sale de lo habitual en ti.', aprieta: 'Estás bien recuperado y nada se sale de lo habitual. Si tenías una sesión dura, este es buen día.' },
+    ojo: 'Ojo', bien: 'Bien', nota: 'Compara tus últimos 7 días con tus 30 anteriores, no con otras personas. Es orientativo y no es un consejo médico: mandan tus sensaciones. Si te encuentras mal, no salgas.',
+    s: { rec: (a: string) => `Última recuperación: ${a} %.`, vfc: (a: string, n: string) => `Variabilidad del pulso: ${a} ms esta semana. Lo tuyo son ${n}.`, rep: (a: string, n: string) => `Pulso en reposo: ${a} lpm esta semana. Lo tuyo son ${n}.`, sueno: (a: string, n: string) => `Sueño: ${a} de media esta semana. Lo tuyo son ${n}.`, carga: (a: string, n: string, p: number) => `Carga: ${a} puntos en 7 días, ${p === 0 ? 'lo mismo que' : `un ${Math.abs(p)} % ${p > 0 ? 'más' : 'menos'} que`} tu media de las 4 semanas anteriores (${n}).` },
+    semanas: 'Carga y recuperación por semanas', queEs: 'La carga junta cuánto tiempo pedaleas y con qué intensidad: 100 puntos equivalen a una hora a tope de tu FTP.', estimada: 'En las salidas sin vatios se estima por su duración.', barra: (d: string, c: string) => `Semana del ${d}: ${c} puntos de carga`, esta: '(en curso)', col: ['Semana', 'Carga', 'Horas', 'Recup.', 'Sueño'],
+    despues: (a: string, na: number, b: string, nb: number) => `Tras tus días más duros (${na}), a la mañana siguiente te recuperas al ${a} % de media. Tras los días sin bici (${nb}), al ${b} %. Son pocos días: tómalo como una pista.`,
+  },
   cuerpo: {
     titulo: 'Cuerpo', intro: 'Cómo descansas, te recuperas y te esfuerzas, para entrenar mejor.', sinCuenta: 'Entra en tu cuenta para conectar tus aparatos y ver aquí sus datos.', fuentes: 'De dónde salen los datos',
     esfHoy: 'Esfuerzo de hoy hasta ahora, de 0 a 21', esf: 'Esfuerzo, de 0 a 21', pasos: 'Pasos', kcal: 'Calorías del día', resp: 'Respiraciones por minuto', o2: 'Oxígeno en sangre', piel: 'Temperatura de la piel',
