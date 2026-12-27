@@ -2,6 +2,8 @@
 import sys, re, json, pathlib, urllib.request
 from playwright.sync_api import sync_playwright, expect
 CAP = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/cap"); CAP.mkdir(exist_ok=True); EMU = "emulador" in sys.argv; URL = "http://localhost:4173/#/"
+# Con el emulador: no tiene reCAPTCHA (501), el código equivocado (400), el corte de red y las lecturas denegadas son parte de la prueba.
+ESPERADOS = r'status of (501|400)|ERR_INTERNET_DISCONNECTED|permission_denied|unload is not allowed'
 expect.set_options(timeout=20000)
 def codigo(tel):
     if not EMU: return "123456"
@@ -12,7 +14,7 @@ def probar(b, nombre, base, **ctx):
     c1 = b.new_context(**opc); c2 = b.new_context(**opc) if EMU else c1
     def pag(c):
         p = c.new_page(); p.route(re.compile("openfreemap"), lambda r: r.abort()); p.add_init_script("delete Navigator.prototype.share")
-        p.on("console", lambda m: fallos.append(m.text) if m.type == "error" and "ERR_FAILED" not in m.text and "permission_denied" not in m.text else None); p.on("pageerror", lambda e: fallos.append(str(e))); return p
+        p.on("console", lambda m: fallos.append(m.text) if m.type == "error" and "ERR_FAILED" not in m.text and not (EMU and re.search(ESPERADOS, m.text)) else None); p.on("pageerror", lambda e: fallos.append(str(e))); return p
     def foto(p, n):
         p.wait_for_timeout(500); assert not p.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{n} se sale de lado"; p.screenshot(path=str(CAP / f"{nombre}-d{n}.png"), full_page=True)
     def entrar(p, tel, quien, malo=False):
