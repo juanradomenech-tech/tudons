@@ -14,6 +14,15 @@
 - `situar()` usa el avance previo para no fallar en bucles e idas y vueltas. En la fase 3 se copiará a Swift con los mismos casos de prueba.
 - Horas de paso: reparto del tiempo objetivo según la pendiente (`factorPendiente`). Son coeficientes propios. Contrastados con una sola salida real de 48 km (27-12-2026): error medio de 0,7 min y máximo de 1,4. Repetir con salidas largas en la fase 4.
 
+## Salidas (análisis)
+- Lector FIT propio (`fit.ts`). **No usar `@garmin/fitsdk` en el proyecto**: su licencia prohíbe distribuirlo y la web y el repo son públicos. El lector se contrastó con un FIT del codificador oficial (27-12-2026); falta un FIT real.
+- Todo se guarda en el dispositivo (IndexedDB): resumen, series y archivo original. Al cambiar un cálculo, subir `VERSION_CALCULO` y los resúmenes se rehacen solos.
+- Misma salida = 80 % de tiempo en común. Manda la grabación con vatios; el pulso puede venir de otra, alineado por hora UTC. Nunca se promedian aparatos.
+- Pausa = hueco de más de 10 s. En marcha = más de 3 km/h. Distancia y desnivel: los del dispositivo si los trae.
+- FTP estimado = 95 % de los mejores 20 min de 90 días. Lo estimado siempre se rotula. Deriva solo con 40 min y esfuerzo parejo (normalizada/media ≤ 1,15).
+- Mismo puerto = inicio y final a menos de 300 m y largo parecido (12 %).
+- No usar los nombres registrados NP, IF y TSS. Los ejemplos nunca se mezclan con los datos reales.
+
 ## Publicación
 - Web: https://juanradomenech-tech.github.io/tudons/ (cada push a `main`; origen de Pages: GitHub Actions; `noindex`).
 
@@ -24,4 +33,4 @@
 - Errores dentro del formulario y nada de ejemplos en gris que parezcan datos.
 
 ## Antes de dar algo por terminado
-`npm test`, `npm run build` y `pruebas/web/recorrido.py` sin errores de consola, y mirar las capturas.
+`npm test`, `npm run build` `pruebas/web/recorrido.py` y `pruebas/web/salidas.py` (antes, `npx vite-node pruebas/generar-fit.ts`) sin errores de consola, y mirar las capturas.

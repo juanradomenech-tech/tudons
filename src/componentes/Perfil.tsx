@@ -5,7 +5,7 @@ import { ent, km1, pct } from '../lib/formato';
 import { LEYENDA, nivel } from '../lib/pendientes';
 import { IconoTipo } from './Iconos';
 
-function useAncho() {
+export function useAncho() {
   const ref = useRef<HTMLDivElement>(null), [w, setW] = useState(0);
   useEffect(() => { const o = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width))); o.observe(ref.current!); return () => o.disconnect(); }, []);
   return [ref, w] as const;

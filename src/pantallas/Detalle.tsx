@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { buscarPuertos, crearGpx, enKm, horaDePaso, repartirTiempo, segundosHastaCorte, type PuntoRecorrido } from '@tudons/core';
 import { t } from '../i18n/es';
@@ -7,6 +7,7 @@ import { borrarEvento, guardarEvento, leerEvento, nuevoId, type Evento } from '.
 import { useSimulacion } from '../lib/useSimulacion';
 import { Perfil } from '../componentes/Perfil';
 import { FormPunto } from '../componentes/FormPunto';
+import { Dato } from '../componentes/Dato';
 import { Dialogo } from '../componentes/Dialogo';
 import { IconoTipo } from '../componentes/Iconos';
 const Mapa = lazy(() => import('../componentes/Mapa'));
@@ -18,8 +19,6 @@ export function Detalle() {
   if (ev === null) return <main className="hoja"><p>{t.evento.noExiste}</p><Link className="b" to="/">{t.comun.volver}</Link></main>;
   return <Vista key={ev.id} ev={ev} setEv={setEv} />;
 }
-
-const Dato = ({ n, v, u }: { n: string; v: ReactNode; u?: string }) => <div><dt>{n}</dt><dd>{v}{u && <small>{u}</small>}</dd></div>;
 
 function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
   const ir = useNavigate(), r = ev.recorrido;

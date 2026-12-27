@@ -5,3 +5,4 @@ dist-demo
 !.env.example
 .DS_Store
 __pycache__
+pruebas/fit-web

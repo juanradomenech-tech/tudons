@@ -5,3 +5,6 @@ export * from './recorrido';
 export * from './posicion';
 export * from './tiempos';
 export * from './simulador';
+export * from './salida';
+export * from './importar';
+export * from './analisis';

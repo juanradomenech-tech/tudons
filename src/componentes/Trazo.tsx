@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { Recorrido } from '@tudons/core';
 
 /** Dibujo del recorrido visto desde arriba, como en juanradomenech.com/ciclista. */
-export function Trazo({ r }: { r: Recorrido }) {
+export function Trazo({ r }: { r: Pick<Recorrido, 'km' | 'lat' | 'lon' | 'esBucle'> }) {
   const { d, vb, ini, fin } = useMemo(() => {
     const kx = Math.cos((r.lat[0] * Math.PI) / 180), n = r.km.length, paso = Math.max(1, Math.floor(n / 500));
     const p = r.km.flatMap((_, i) => (i % paso === 0 || i === n - 1 ? [[r.lon[i] * kx, -r.lat[i]]] : []));

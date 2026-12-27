@@ -1,18 +1,26 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { HashRouter, Link, Route, Routes } from 'react-router-dom';
+import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import '@fontsource/barlow-condensed/300.css';
 import '@fontsource/barlow-condensed/700.css';
 import '@fontsource/barlow-condensed/800.css';
 import '@fontsource/figtree/400.css';
 import '@fontsource/figtree/700.css';
 import './estilos.css';
+import { t } from './i18n/es';
 import { Marca } from './componentes/Iconos';
 import { Inicio } from './pantallas/Inicio';
 import { Formulario } from './pantallas/Formulario';
 import { Detalle } from './pantallas/Detalle';
+import { Salidas } from './pantallas/Salidas';
+import { Analisis } from './pantallas/Analisis';
+import { Perfil } from './pantallas/Perfil';
 
+function Menu() {
+  const { pathname: p } = useLocation(), a = p.startsWith('/salida') ? 'salidas' : p === '/perfil' ? 'perfil' : 'eventos';
+  return <>{([['eventos', '/'], ['salidas', '/salidas'], ['perfil', '/perfil']] as const).map(([k, r]) => <Link key={k} to={r} className={a === k ? 'active' : ''} aria-current={a === k ? 'page' : undefined}>{t.menu[k]}</Link>)}</>;
+}
 createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter>
-  <nav className="barra"><Link to="/"><Marca /><span>Tudons</span></Link></nav>
-  <Routes><Route path="/" element={<Inicio />} /><Route path="/nuevo" element={<Formulario key="nuevo" />} /><Route path="/evento/:id" element={<Detalle />} /><Route path="/evento/:id/editar" element={<Formulario />} /><Route path="*" element={<Inicio />} /></Routes>
+  <nav className="barra"><Link to="/" className="logo"><Marca /><span>Tudons</span></Link><span className="menu"><Menu /></span></nav>
+  <Routes><Route path="/" element={<Inicio />} /><Route path="/nuevo" element={<Formulario key="nuevo" />} /><Route path="/evento/:id" element={<Detalle />} /><Route path="/evento/:id/editar" element={<Formulario />} /><Route path="/salidas" element={<Salidas />} /><Route path="/salida/:id" element={<Analisis />} /><Route path="/perfil" element={<Perfil />} /><Route path="*" element={<Inicio />} /></Routes>
 </HashRouter></StrictMode>);
