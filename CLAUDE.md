@@ -4,8 +4,9 @@
 - Vale para cualquier evento: ningún evento real va fijo en el código. Los ejemplos son inventados y se rotulan así.
 - Prompt y arquitectura aprobada (27-12-2026) en la carpeta del Mac `Apps/Tudons`: `PROMPT.md` y `ARQUITECTURA.md`.
 - Repo público: ni claves, ni datos personales, ni GPX reales de Juanra.
-- Identidad: colores de la paloma torcaz (pizarra #24364a, rosa #a8455c, fondo #eaf0f5). Bricolage Grotesque en títulos y Atkinson Hyperlegible Next en texto. Lo protagonista es el perfil. No usar el naranja ni la bola 8 de sus otras apps.
-- La rampa rosa de pendientes está validada en claro y oscuro (un solo tono, contraste ≥ 2:1). Si se cambia, volver a validarla.
+- **Diseño (decisión de Juanra, 27-12-2026): el de juanradomenech.com/ciclista.** Siempre oscuro: negro, tarjetas #151515, naranja #FF671F; Barlow Condensed (300/700/800) en mayúsculas espaciadas y Figtree (400/700); tarjetas rectas separadas 6 px con rejilla y trazado de la ruta; botones de píldora; bola 8 junto a «TUDONS». Fuente de los valores: `css/estilos.css` del repo `juanradomenech`.
+- Diferencias a propósito, para que se lea al sol: texto negro sobre botón naranja y grises más claros que en la web. Sin nieve ni adornos de temporada.
+- La rampa naranja de pendientes está validada sobre #0b0b0b (un solo tono, contraste ≥ 2:1). Si se cambia, volver a validarla.
 
 ## Cálculos (`packages/core`)
 - Recorrido remuestreado cada 20 m; altitud suavizada a ±60 m; el desnivel ignora cambios de menos de 4 m.

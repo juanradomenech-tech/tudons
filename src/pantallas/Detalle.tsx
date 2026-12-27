@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { buscarPuertos, crearGpx, enKm, horaDePaso, repartirTiempo, segundosHastaCorte, type PuntoRecorrido } from '@tudons/core';
 import { t } from '../i18n/es';
@@ -18,6 +18,8 @@ export function Detalle() {
   if (ev === null) return <main className="hoja"><p>{t.evento.noExiste}</p><Link className="b" to="/">{t.comun.volver}</Link></main>;
   return <Vista key={ev.id} ev={ev} setEv={setEv} />;
 }
+
+const Dato = ({ n, v, u }: { n: string; v: ReactNode; u?: string }) => <div><dt>{n}</dt><dd>{v}{u && <small>{u}</small>}</dd></div>;
 
 function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
   const ir = useNavigate(), r = ev.recorrido;
@@ -43,13 +45,14 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
     <main className="evento">
       <header className="cab">
         <Link to="/" className="atras">{t.comun.volver}</Link>
+        <p className="etiqueta">{t.modalidad[ev.modalidad]}</p>
         <h1>{ev.nombre}</h1>
-        <p>{fechaLarga(ev.fecha)}. {t.evento.salida(ev.salida)}. {t.modalidad[ev.modalidad]}{ev.ejemplo ? `. ${t.inicio.ejemplo}` : ''}.</p>
+        <p className="entradilla">{fechaLarga(ev.fecha)}. {t.evento.salida(ev.salida)}.{ev.ejemplo ? ` ${t.inicio.ejemplo}.` : ''}</p>
         <dl className="datos">
-          <div><dt>{t.evento.km}</dt><dd>{km1(r.distanciaKm)} km</dd></div>
-          {r.desnivelPos !== null && <div><dt>{t.evento.desnivel}</dt><dd>{ent(r.desnivelPos)} m</dd></div>}
-          {r.ele.length > 0 && <div><dt>{t.evento.puertos}</dt><dd>{puertos.length}</dd></div>}
-          <div><dt>{t.evento.objetivo}</dt><dd>{ev.objetivoMin ? duracion(ev.objetivoMin * 60) : <Link to="editar">{t.evento.sinObjetivo}</Link>}</dd></div>
+          <Dato n={t.evento.km} v={km1(r.distanciaKm)} u="km" />
+          {r.desnivelPos !== null && <Dato n={t.evento.desnivel} v={ent(r.desnivelPos)} u="m" />}
+          {r.ele.length > 0 && <Dato n={t.evento.puertos} v={puertos.length} />}
+          <Dato n={t.evento.objetivo} v={ev.objetivoMin ? `${Math.floor(ev.objetivoMin / 60)}:${String(ev.objetivoMin % 60).padStart(2, '0')}` : <Link to="editar">{t.evento.sinObjetivo}</Link>} u={ev.objetivoMin ? 'h' : undefined} />
         </dl>
       </header>
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
@@ -60,8 +63,8 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
           <div className="sim" data-estado={d.estado}>
             <div className="sim-cab"><p className="estado" role="status"><i />{t.sim[d.estado]}</p><p className="edad">{d.estado === 'sinSenal' ? t.sim.hace(duracion(d.antiguedad)) : d.estado === 'meta' ? duracion(d.seg) : t.sim.ahora}</p></div>
             <dl className="datos">
-              <div><dt>{t.sim.recorrido}</dt><dd>{km1(d.km)} km</dd></div><div><dt>{t.sim.faltan}</dt><dd>{km1(r.distanciaKm - d.km)} km</dd></div>
-              <div><dt>{t.sim.media}</dt><dd>{km1(d.seg ? d.km / (d.seg / 3600) : 0)} km/h</dd></div>{r.ele.length > 0 && <div><dt>{t.sim.sube}</dt><dd>{ent(porSubir(d.km))} m</dd></div>}
+              <Dato n={t.sim.recorrido} v={km1(d.km)} u="km" /><Dato n={t.sim.faltan} v={km1(r.distanciaKm - d.km)} u="km" />
+              <Dato n={t.sim.media} v={km1(d.seg ? d.km / (d.seg / 3600) : 0)} u="km/h" />{r.ele.length > 0 && <Dato n={t.sim.sube} v={ent(porSubir(d.km))} u="m" />}
             </dl>
             {prox && <p className="prox">{t.sim.proximo}: <b>{prox.nombre}</b>, {t.sim.a(km1(prox.km - d.km))}</p>}
             <div className="sim-pie">

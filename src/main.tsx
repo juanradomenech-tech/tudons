@@ -1,8 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, Route, Routes } from 'react-router-dom';
-import '@fontsource-variable/bricolage-grotesque/standard.css';
-import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '@fontsource/barlow-condensed/300.css';
+import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/barlow-condensed/800.css';
+import '@fontsource/figtree/400.css';
+import '@fontsource/figtree/700.css';
 import './estilos.css';
 import { Marca } from './componentes/Iconos';
 import { Inicio } from './pantallas/Inicio';

@@ -12,7 +12,7 @@ def probar(b, nombre, **ctx):
     foto = lambda n, todo=True: p.screenshot(path=str(CAP / f"{nombre}-{n}.png"), full_page=todo)
     sinDesborde = lambda: (_ for _ in ()).throw(AssertionError("se sale de lado")) if p.evaluate("document.documentElement.scrollWidth > innerWidth") else None
     p.goto(URL); foto("0-vacio"); p.get_by_role("button", name="Ver con recorridos de ejemplo").click()
-    expect(p.locator(".fila")).to_have_count(2); p.wait_for_timeout(300); sinDesborde(); foto("1-inicio")
+    expect(p.locator(".tarjeta")).to_have_count(2); p.wait_for_timeout(300); sinDesborde(); foto("1-inicio")
     p.get_by_text("Marcha de las Torcaces").click(); expect(p.get_by_text("No se ha podido cargar el fondo")).to_be_visible(timeout=15000); expect(p.locator(".maplibregl-canvas")).to_be_visible(); assert p.locator(".maplibregl-canvas").bounding_box()["height"] > 250, "mapa sin alto"
     p.wait_for_timeout(1200); sinDesborde(); foto("2-evento")
     # Perfil con teclado y puntero
@@ -33,7 +33,7 @@ def probar(b, nombre, **ctx):
         if "meta" in vistos: break
         p.wait_for_timeout(60)
     assert {"marcha", "parado", "sinSenal", "meta"} <= vistos, vistos
-    expect(p.locator(".sim")).to_contain_text("0,0 km"); p.get_by_role("button", name="Terminar").click()
+    expect(p.locator(".sim")).to_contain_text("0,0km"); p.get_by_role("button", name="Terminar").click()
     with p.expect_download() as dl: p.get_by_role("button", name="Descargar GPX").click()
     baj = CAP / f"{nombre}.gpx"; dl.value.save_as(baj)
     # Crear con errores, con un archivo que no vale y con uno bueno
@@ -47,13 +47,13 @@ def probar(b, nombre, **ctx):
     # Duplicar, cambiar a un GPX sin altitud y borrar
     p.get_by_role("button", name="Duplicar").click(); expect(p.get_by_label("Nombre")).to_have_value("Bucle de prueba (copia)")
     arch.set_input_files(GPX / "sin-altitud.gpx"); p.get_by_role("button", name="Guardar cambios").click(); expect(p.get_by_text("no trae la altitud")).to_be_visible(); sinDesborde(); foto("7-sin-altitud")
-    p.get_by_role("button", name="Borrar").click(); p.get_by_role("dialog").get_by_role("button", name="Borrar").click(); expect(p.locator(".fila")).to_have_count(3)
+    p.get_by_role("button", name="Borrar").click(); p.get_by_role("dialog").get_by_role("button", name="Borrar").click(); expect(p.locator(".tarjeta")).to_have_count(3)
     # El GPX exportado se puede volver a cargar
     p.goto(URL + "#/nuevo"); p.locator("#f-gpx").set_input_files(baj); expect(p.locator(".subir")).to_contain_text("118,5 km")
     assert not fallos, fallos; print(nombre, "bien"); c.close()
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=["--use-angle=swiftshader","--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"])
     probar(b, "movil", viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True)
-    probar(b, "oscuro", viewport={"width": 360, "height": 740}, color_scheme="dark")
+    probar(b, "pequeno", viewport={"width": 360, "height": 740}, color_scheme="light")
     probar(b, "ordenador", viewport={"width": 1360, "height": 900})
     b.close()

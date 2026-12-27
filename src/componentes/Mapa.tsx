@@ -8,8 +8,8 @@ import { t } from '../i18n/es';
 // Se sirve tal cual: si Vite lo vuelve a empaquetar, el mapa falla con «e is not defined».
 setWorkerUrl(trabajador);
 /** Para cambiar de proveedor de mapas basta con esta dirección. */
-const ESTILO = import.meta.env.VITE_MAPA_ESTILO || 'https://tiles.openfreemap.org/styles/liberty';
-const VACIO: StyleSpecification = { version: 8, sources: {}, layers: [{ id: 'fondo', type: 'background', paint: { 'background-color': '#dfe7ee' } }] };
+const ESTILO = import.meta.env.VITE_MAPA_ESTILO || 'https://tiles.openfreemap.org/styles/dark';
+const VACIO: StyleSpecification = { version: 8, sources: {}, layers: [{ id: 'fondo', type: 'background', paint: { 'background-color': '#0b0b0b' } }] };
 
 async function estilo(): Promise<{ s: StyleSpecification; falla: boolean }> {
   if (import.meta.env.VITE_DEMO) return { s: VACIO, falla: true };
@@ -38,9 +38,9 @@ export default function Mapa({ r, puntos, km, marcha }: Props) {
         ...s,
         sources: { ...s.sources, ruta: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords } } }, puntos: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
         layers: [...s.layers,
-          { id: 'ruta-borde', type: 'line', source: 'ruta', layout: linea, paint: { 'line-color': '#fff', 'line-width': 8 } },
-          { id: 'ruta', type: 'line', source: 'ruta', layout: linea, paint: { 'line-color': '#a8455c', 'line-width': 4.5 } },
-          { id: 'puntos', type: 'circle', source: 'puntos', paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'c'], 'extremo', '#24364a', '#fff'], 'circle-stroke-color': ['match', ['get', 'c'], 'extremo', '#fff', '#24364a'], 'circle-stroke-width': 3 } }],
+          { id: 'ruta-borde', type: 'line', source: 'ruta', layout: linea, paint: { 'line-color': '#ff671f', 'line-opacity': 0.25, 'line-width': 12 } },
+          { id: 'ruta', type: 'line', source: 'ruta', layout: linea, paint: { 'line-color': '#ff671f', 'line-width': 3.5 } },
+          { id: 'puntos', type: 'circle', source: 'puntos', paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'c'], 'extremo', '#fff', '#151515'], 'circle-stroke-color': ['match', ['get', 'c'], 'extremo', '#151515', '#fff'], 'circle-stroke-width': 3 } }],
       };
       let m: MapaGL;
       try { m = new MapaGL({ container: caja.current, style: completo, bounds: limites, fitBoundsOptions: { padding: 36 }, cooperativeGestures: true, attributionControl: { compact: true },

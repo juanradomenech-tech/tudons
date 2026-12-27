@@ -9,3 +9,4 @@ export const fechaLarga = (iso: string) => { const s = new Intl.DateTimeFormat(t
 export const hoyIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const diasHasta = (iso: string) => Math.round((Date.parse(iso + 'T00:00Z') - Date.parse(hoyIso() + 'T00:00Z')) / 86400000);
 export const aNumero = (s: string) => (/^\s*\d+([.,]\d+)?\s*$/.test(s) ? Number(s.trim().replace(',', '.')) : NaN);
+export const fechaCorta = (iso: string) => new Intl.DateTimeFormat(t.local, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
