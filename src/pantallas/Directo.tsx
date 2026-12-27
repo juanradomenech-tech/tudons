@@ -57,11 +57,11 @@ function Vista({ n, uid, yo, id, ev }: Base & { ev: EventoVivo }) {
   const fila = (p: PuntoRecorrido) => { const x = pos && viva ? preverPaso(r, obj, pos, p.km) : null, ya = pos && pos.km >= p.km; return <li key={p.id}><button onClick={() => setKm(p.km)}><span className="r-km">{km1(p.km)}</span><span className="r-ico"><IconoTipo tipo={p.tipo} /></span><span className="r-txt"><b>{p.nombre}</b><small>{[p.tipo === 'corte' ? '' : t.punto.tipos[p.tipo], p.corte && t.evento.corteA(p.corte)].filter(Boolean).join('. ')}</small>{ya ? <small className="bien">{T.yaPaso}</small> : x && <small>{T.paso(h(x.min), h(x.max))}</small>}</span></button></li>; };
 
   return <main className="evento">
-    <header className="cab"><Link to="/" className="atras">{t.comun.volver}</Link><p className="etiqueta">{T.titulo}</p><h1>{ev.nombre}</h1><p className="entradilla">{soy ? T.eresTu : T.sigues(ev.ciclista)}. {T.saldra(fechaLarga(ev.fecha), ev.salida)}</p></header>
+    <header className="cab"><Link to="/" className="atras">{t.comun.volver}</Link><p className="etiqueta">{T.titulo}</p><h1>{ev.nombre}</h1><p className="entradilla">{soy ? T.eresTu : T.sigues(ev.ciclista)}. {T.saldra(fechaLarga(ev.fecha).toLowerCase(), ev.salida)}</p></header>
     <section className="banda" aria-label={T.titulo}>
       <div className="vivo" data-estado={est}>
         <div className="sim-cab"><p className="estado" role="status"><i />{est === 'espera' && soy ? T.esperaTu : T[est]}</p>{pos && viva && <p className="edad">{ahora - pos.t > 45_000 ? T.hace(duracion(Math.max(60_000, ahora - pos.t) / 1000)) : T.ahora}</p>}</div>
-        {pos && <dl className="datos">{meta && <Dato n={T.llega} v={T.entre(h(meta.min), h(meta.max))} />}<Dato n={t.sim.recorrido} v={km1(pos.km)} u="km" /><Dato n={t.sim.faltan} v={km1(r.distanciaKm - pos.km)} u="km" />{sube !== null && <Dato n={t.sim.sube} v={ent(sube)} u="m" />}</dl>}
+        {pos && <dl className="datos">{meta && <Dato ancho n={T.llega} v={T.entre(h(meta.min), h(meta.max))} />}<Dato n={t.sim.recorrido} v={km1(pos.km)} u="km" /><Dato n={t.sim.faltan} v={km1(r.distanciaKm - pos.km)} u="km" />{sube !== null && <Dato n={t.sim.sube} v={ent(sube)} u="m" />}</dl>}
         {pos?.fuera && viva && <p>{T.fuera}</p>}
         {soy && <div className="mando">{em.modo ? <><button className="b" onClick={em.terminar}>{T.terminar}</button><p>{em.modo === 'sim' ? T.simulando : `${T.compartiendo} ${T.pantalla}`}</p></> : <><button className="b" onClick={() => em.empezar('gps')}>{T.empezar}</button><p>{T.consentimiento} {T.pantalla}</p><button className="b sec" onClick={() => em.empezar('sim')}>{T.probar}</button></>}{em.aviso && <p className="error" role="alert">{T.gps[em.aviso]}</p>}</div>}
       </div>

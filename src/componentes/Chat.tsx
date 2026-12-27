@@ -8,23 +8,23 @@ import { Dialogo } from './Dialogo';
 const T = t.chat;
 interface Props { n: Nube; id: string; uid: string; yo: Yo; dueno: string; zona: string; abierto: boolean; enMarcha: boolean; pos: Posicion | null }
 export function Chat({ n, id, uid, yo, dueno, zona, abierto, enMarcha, pos }: Props) {
-  const [ms, setMs] = useState<Record<string, Mensaje>>({}), [pend, setPend] = useState<Pendiente[]>(pendientes()), [txt, setTxt] = useState(''), [e, setE] = useState(''), [op, setOp] = useState<string | null>(null), [ocultos, setOcultos] = useState<Record<string, true>>({}), [ayuda, setAyuda] = useState(false), [aviso, setAviso] = useState(''), fin = useRef<HTMLLIElement>(null), soy = uid === dueno;
+  const [ms, setMs] = useState<Record<string, Mensaje>>({}), [pend, setPend] = useState<Pendiente[]>(pendientes()), [txt, setTxt] = useState(''), [e, setE] = useState(''), [op, setOp] = useState<string | null>(null), [ocultos, setOcultos] = useState<Record<string, true>>({}), [ayuda, setAyuda] = useState(false), [aviso, setAviso] = useState(''), caja = useRef<HTMLUListElement>(null), soy = uid === dueno;
   useEffect(() => n.oir<Record<string, Mensaje>>(`chat/${id}`, (v) => setMs(v ?? {}), () => {}, 200), [n, id]);
   useEffect(() => n.oir<Record<string, true>>(`bloqueados/${uid}`, (v) => setOcultos(v ?? {}), () => {}), [n, uid]);
   useEffect(() => oirPendientes(() => setPend(pendientes())), []);
   const faltan = pend.filter((p) => p.ev === id && !ms[p.id]), hayOcultos = Object.values(ms).some((m) => ocultos[m.uid]);
   const lista = [...Object.entries(ms).filter(([, m]) => !ocultos[m.uid]).map(([k, m]) => ({ k, m, pend: false })), ...faltan.map((p) => ({ k: p.id, m: { ...p, env: 0 } as Mensaje, pend: true }))].sort((a, b) => (a.pend !== b.pend ? (a.pend ? 1 : -1) : a.m.env - b.m.env || (a.k < b.k ? -1 : 1)));
-  const cuantos = lista.length; useEffect(() => { const c = fin.current?.parentElement; if (c) c.scrollTop = c.scrollHeight; }, [cuantos]);
+  const cuantos = lista.length; useEffect(() => { const c = caja.current; if (c) c.scrollTop = c.scrollHeight; }, [cuantos]);
   const manda = (x: string, tipo: TipoMensaje = 'texto', donde?: { lat: number; lon: number }) => { setE(''); escribir(n, id, uid, yo, x, tipo, donde).catch((y) => setE(textoError(y))); };
   const enviar = (x: FormEvent) => { x.preventDefault(); if (!txt.trim()) return; manda(txt); setTxt(''); };
   const o = op ? ms[op] : null, hace = async (f: () => Promise<unknown>, dice = '') => { setOp(null); try { await f(); setAviso(dice); } catch (y) { setE(textoError(y)); } };
   return <section><h2>{T.titulo}</h2>
     {lista.length === 0 && <p>{T.vacio}</p>}
-    <ul className="chat" role="log" aria-label={T.titulo}>{lista.map(({ k, m, pend }) => <li key={k} className={`${m.tipo}${m.uid === uid ? " mio" : ""}`}>
+    <ul ref={caja} className="chat" role="log" aria-label={T.titulo}>{lista.map(({ k, m, pend }) => <li key={k} className={`${m.tipo}${m.uid === uid ? " mio" : ""}`}>
       {m.tipo === 'auto' ? <span>{horaZona(m.t, zona)}. {m.texto}</span> : <>
         <span className="quien"><b>{m.uid === uid ? T.tu : m.nombre}</b>{m.uid === dueno && m.uid !== uid ? ` (${T.ciclista})` : ''} {pend ? T.pendiente : m.env - m.t > 120_000 ? `${horaZona(m.env, zona)}, ${T.escrito(horaZona(m.t, zona))}` : horaZona(m.env, zona)}</span><p>{m.texto}</p>
         {m.tipo === 'ayuda' && (m.lat !== undefined ? <a href={`https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lon}`} target="_blank" rel="noopener">{T.donde}</a> : <span>{T.sinPos}</span>)}
-        {!pend && <button className="mas-op" onClick={() => setOp(k)} aria-label={T.opciones(m.uid === uid ? T.tu : m.nombre)}>•••</button>}</>}</li>)}<li ref={fin} hidden /></ul>
+        {!pend && <button className="mas-op" onClick={() => setOp(k)} aria-label={T.opciones(m.uid === uid ? T.tu : m.nombre)}>•••</button>}</>}</li>)}</ul>
     {hayOcultos && <button className="b texto" onClick={() => hace(() => n.poner({ [`bloqueados/${uid}`]: null }))}>{T.mostrar}</button>}
     {e && <p className="error" role="alert">{e}</p>}<p role="status" className="ayuda">{aviso}</p>
     {!abierto ? <p className="ayuda">{T.cerrado}</p> : <>

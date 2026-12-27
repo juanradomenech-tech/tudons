@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 25 }
       - run: npm ci
       - run: pip install playwright && playwright install --with-deps chromium
       - run: VITE_EMULADOR=1 npx vite build
