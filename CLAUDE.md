@@ -89,6 +89,8 @@
 - Web: https://tudons.juanradomenech.com (CNAME en Arsys, dominio en GitHub Pages; github.io/tudons redirige; cada push a `main`; origen de Pages: GitHub Actions; `noindex`).
 
 ## Lecciones
+- Barras: siempre con `Barras.tsx`, que mide el hueco y enseña la cifra entera, redondeada o ninguna. En rejillas, `minmax(0, 1fr)`: con `1fr` una cifra larga ensancha su columna. Probar a 393 px con un año de datos (`periodo.py` comprueba solapes).
+- Tareas programadas a minuto fijo: con «every 60 minutes» cada despliegue reinicia la cuenta.
 - El trabajador de MapLibre se importa con `?url`. Con `?worker&url` Vite lo reempaqueta y el mapa falla con «e is not defined».
 - `.maplibregl-map` fija `position: relative`: el contenedor necesita alto propio.
 - No poner nada opaco encima del mapa: en Chrome sin pantalla recorta el lienzo.

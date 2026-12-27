@@ -31,9 +31,11 @@ export function barras(p: Periodo, primera: number, hoy = new Date()): { paso: P
   const [a, b] = rango(p, primera, hoy), paso = pasoDe(p, a, b), l: Barra[] = [];
   for (let x = suelo(new Date(a), paso); x.getTime() < b; x = suma(x, paso, 1)) {
     const y = suma(x, paso, 1), f = iso(x), n = `${x.getDate()}/${x.getMonth() + 1}`;
-    l.push({ ini: Math.max(a, x.getTime()), fin: Math.min(b, y.getTime()), corta: paso === 'anio' ? String(x.getFullYear()) : paso === 'mes' ? mesTxt(x, { month: 'short' }) : p.tipo === 'semana' ? mesTxt(x, { weekday: 'short' }) : paso === 'dia' && p.tipo === 'mes' ? String(x.getDate()) : n,
+    l.push({ ini: Math.max(a, x.getTime()), fin: Math.min(b, y.getTime()), corta: paso === 'anio' ? String(x.getFullYear()) : paso === 'mes' ? mesTxt(x, { month: 'short' }).slice(0, 3) : p.tipo === 'semana' ? mesTxt(x, { weekday: 'short' }) : paso === 'dia' && p.tipo === 'mes' ? String(x.getDate()) : n,
       larga: paso === 'anio' ? String(x.getFullYear()) : paso === 'mes' ? mayus(mesTxt(x, { month: 'long', year: 'numeric' })) : paso === 'semana' ? t.salidas.semanaDe(fechaCorta(f)) : fechaCorta(f), ...(paso === 'dia' ? {} : { ir: { tipo: paso, ref: f } as Periodo }) });
   }
+  // Con varios años a la vista, los meses solos confunden: se rotula el año en cada enero.
+  if (paso === 'mes' && l.length > 12) l.forEach((x) => { const d = new Date(x.ini); x.corta = d.getMonth() === 0 ? String(d.getFullYear()) : ''; });
   return { paso, l };
 }
 const CLAVE = 'tudons-periodo';

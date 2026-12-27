@@ -32,7 +32,7 @@ function Datos({ w }: { w: DatosWhoop }) {
   const entr = useMemo(() => Object.entries(w.entrenos ?? {}).filter(([, e]) => e.ini && e.fin).sort(([, a], [, b]) => b.ini! - a.ini!), [w]);
   const i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return <Healthspan />;
   const d = l[i], ant = l.slice(i + 1, i + 31), dia = diaLocal((d.s?.fin ?? d.c!.ini!) / 1000), hoy = dia === diaLocal(Date.now() / 1000), s = d.s;
-  const m30 = (k: string) => { const m = med(k), v = mediaDe(ant, m.f); return v === null ? '' : `. ${W.media(`${m.tx(v)}${m.u ? ` ${m.u}` : ''}`)}`; };
+  const m30 = (k: string) => { const m = med(k), v = mediaDe(ant, m.f); return v === null ? '' : `. ${W.media(`${m.tx(v)}${m.u ? `\u00a0${m.u}` : ''}`)}`; };
   const caja = (k: string, v: number | undefined, nombre?: string) => v === undefined ? null : <Dato key={k} n={(nombre ?? med(k).n) + m30(k)} v={med(k).tx(v)} u={med(k).u || undefined} />;
   const ahora = Date.now(), primero = Math.min(...l.filter((x) => x.r || x.s).map((x) => x.c!.ini!)), desde = per ? Math.max(primero, ahora - per * DIA) : primero;
   const fases = [s?.lig, s?.prof, s?.rem, s?.des], tot = fases.reduce<number>((a, b) => a + (b ?? 0), 0), tope = Math.max(1, ...fases.map((x) => x ?? 0));

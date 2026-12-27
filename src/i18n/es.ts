@@ -74,6 +74,7 @@ export const es = {
     estable: 'El pulso se mantuvo estable de la primera a la segunda mitad.', sube: (p: string) => `En la segunda mitad, los mismos vatios te costaron un ${p} más de pulso. Suele pasar con calor, poca agua o cansancio.`,
     nota: 'Cálculos orientativos. No son un consejo médico.',
   },
+  barras: 'Toca una barra para ver la cifra.',
   periodo: {
     titulo: 'Periodo', t: { semana: 'Semana', mes: 'Mes', anio: 'Año', todo: 'Todo', fechas: 'Fechas' }, todo: 'Todo', entre: (a: string, b: string) => `Del ${a} al ${b}`, desde: 'Desde', hasta: 'Hasta', mal: 'Elige una fecha de inicio y otra de final, en ese orden.', vacio: 'No hay salidas en este periodo.',
     antes: { semana: 'Semana anterior', mes: 'Mes anterior', anio: 'Año anterior' }, despues: { semana: 'Semana siguiente', mes: 'Mes siguiente', anio: 'Año siguiente' }, horas: { dia: 'Horas por día', semana: 'Horas por semana', mes: 'Horas por mes', anio: 'Horas por año' },
@@ -88,7 +89,7 @@ export const es = {
     txt: { afloja: 'En tu próxima salida, descansa o rueda suave. Deja las series y los puertos fuertes para cuando te recuperes.', calma: 'Hay una señal fuera de lo normal. Puedes salir, pero sin buscar el límite.', normal: 'Nada se sale de lo habitual en ti.', aprieta: 'Estás bien recuperado y nada se sale de lo habitual. Si tenías una sesión dura, este es buen día.' },
     ojo: 'Ojo', bien: 'Bien', nota: 'Compara tus últimos 7 días con tus 30 anteriores, no con otras personas. Es orientativo y no es un consejo médico: mandan tus sensaciones. Si te encuentras mal, no salgas.',
     s: { rec: (a: string) => `Última recuperación: ${a} %.`, vfc: (a: string, n: string) => `Variabilidad del pulso: ${a} ms esta semana. Lo tuyo son ${n}.`, rep: (a: string, n: string) => `Pulso en reposo: ${a} lpm esta semana. Lo tuyo son ${n}.`, sueno: (a: string, n: string) => `Sueño: ${a} de media esta semana. Lo tuyo son ${n}.`, carga: (a: string, n: string, p: number) => `Carga: ${a} puntos en 7 días, ${p === 0 ? 'lo mismo que' : `un ${Math.abs(p)} % ${p > 0 ? 'más' : 'menos'} que`} tu media de las 4 semanas anteriores (${n}).` },
-    semanas: 'Carga y recuperación por semanas', queEs: 'La carga junta cuánto tiempo pedaleas y con qué intensidad: 100 puntos equivalen a una hora a tope de tu FTP.', estimada: 'En las salidas sin vatios se estima por su duración.', barra: (d: string, c: string) => `Semana del ${d}: ${c} puntos de carga`, esta: '(en curso)', col: ['Semana', 'Carga', 'Horas', 'Recup.', 'Sueño'],
+    semanas: 'Carga y recuperación por semanas', queEs: 'La carga junta cuánto tiempo pedaleas y con qué intensidad: 100 puntos equivalen a una hora a tope de tu FTP.', estimada: 'En las salidas sin vatios se estima por su duración.', barras: 'Puntos de carga por semana', barra: (d: string) => `puntos, semana del ${d}`, esta: '(en curso)', col: ['Semana', 'Carga', 'Horas', 'Recup.', 'Sueño'],
     despues: (a: string, na: number, b: string, nb: number) => `Tras tus días más duros (${na}), a la mañana siguiente te recuperas al ${a} % de media. Tras los días sin bici (${nb}), al ${b} %. Son pocos días: tómalo como una pista.`,
   },
   cuerpo: {

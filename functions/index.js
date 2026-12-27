@@ -10,8 +10,9 @@ initializeApp();
 /** Clave personal de Garmin Connect. Solo sirve para la cuenta de su dueño; dura como máximo un año. */
 const CLAVE = defineSecret('GARMIN_PERSONAL_API_KEY');
 
+// A minuto fijo: con «cada 60 minutos», cada despliegue volvía a contar desde cero.
 export const traerGarmin = onSchedule(
-  { schedule: 'every 60 minutes', timeZone: 'Europe/Madrid', region: 'europe-west1', secrets: [CLAVE], timeoutSeconds: 540, memory: '256MiB', maxInstances: 1, retryCount: 0 },
+  { schedule: '17 * * * *', timeZone: 'Europe/Madrid', region: 'europe-west1', secrets: [CLAVE], timeoutSeconds: 540, memory: '256MiB', maxInstances: 1, retryCount: 0 },
   async () => {
     const db = getDatabase(), uid = (await db.ref('servidor/garmin/uid').get()).val();
     if (typeof uid !== 'string' || !uid) { console.warn('Falta servidor/garmin/uid'); return; }
@@ -41,7 +42,7 @@ export const whoop = onCall(
   },
 );
 export const sincronizarWhoop = onSchedule(
-  { schedule: 'every 60 minutes', timeZone: 'Europe/Madrid', region: 'europe-west1', secrets: [W_ID, W_SECRETO], timeoutSeconds: 540, memory: '256MiB', maxInstances: 1, retryCount: 0 },
+  { schedule: '47 * * * *', timeZone: 'Europe/Madrid', region: 'europe-west1', secrets: [W_ID, W_SECRETO], timeoutSeconds: 540, memory: '256MiB', maxInstances: 1, retryCount: 0 },
   async () => {
     const db = getDatabase(), t0 = Date.now();
     for (const uid of Object.keys((await db.ref('servidor/whoop').get()).val() ?? {})) {
