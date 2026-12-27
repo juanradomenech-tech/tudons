@@ -15,7 +15,9 @@
 - Horas de paso: reparto del tiempo objetivo según la pendiente (`factorPendiente`). Son coeficientes propios. Contrastados con una sola salida real de 48 km (27-12-2026): error medio de 0,7 min y máximo de 1,4. Repetir con salidas largas en la fase 4.
 
 ## Salidas (análisis)
-- Lector FIT propio (`fit.ts`). **No usar `@garmin/fitsdk` en el proyecto**: su licencia prohíbe distribuirlo y la web y el repo son públicos. El lector se contrastó con un FIT del codificador oficial (27-12-2026); falta un FIT real.
+- Lector FIT propio (`fit.ts`). **No usar `@garmin/fitsdk` en el proyecto**: su licencia prohíbe distribuirlo y la web y el repo son públicos. Contrastado con el lector oficial en un FIT real del Edge 840 (6.916 registros idénticos, 27-12-2026).
+- **Vatios: medias de 1 minuto o más con la energía acumulada** (campo 29), como hace Garmin. Los instantáneos pierden mensajes ANT+ y se quedaban un 4 % cortos. Los de menos de 1 minuto y las zonas usan los instantáneos.
+- FTP: perfil → el puesto en el aparato (mensaje 7) → estimado. Se dice siempre de dónde sale.
 - Todo se guarda en el dispositivo (IndexedDB): resumen, series y archivo original. Al cambiar un cálculo, subir `VERSION_CALCULO` y los resúmenes se rehacen solos.
 - Misma salida = 80 % de tiempo en común. Manda la grabación con vatios; el pulso puede venir de otra, alineado por hora UTC. Nunca se promedian aparatos.
 - Pausa = hueco de más de 10 s. En marcha = más de 3 km/h. Distancia y desnivel: los del dispositivo si los trae.

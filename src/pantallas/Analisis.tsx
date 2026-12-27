@@ -40,17 +40,19 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
   const rec = useMemo(() => recorridoDe(d), [d]), enMin = useMemo(() => d.t.map((x) => x / 60), [d]);
   const conPerfil = !!rec?.r.ele.length, x = rec ? rec.km : enMin, principal = s.grabaciones.find((g) => g.id === s.principal)!;
   const ded = useMemo(() => deducir([s, ...otras], s.ejemplo), [s, otras]), usaYo = !s.ejemplo;
-  const fcMax = (usaYo && yo.fcMax) || ded.fcMax, ftp = (usaYo && yo.ftp) || ded.ftp, peso = usaYo ? yo.peso : null;
+  const fcMax = (usaYo && yo.fcMax) || ded.fcMax, ftp = (usaYo && yo.ftp) || ded.aparato.ftp || ded.ftp, ftpDe = usaYo && yo.ftp ? 'perfil' : ded.aparato.ftp ? 'aparato' : 'estimado', peso = usaYo ? yo.peso : null;
   const zFc = useMemo(() => (fcMax && hay(r.fcMedia) ? tiempoEnZonas(porSegundo(d.t, d.fc), fcMax, LIMITES_FC) : null), [d, fcMax]);
   const zW = useMemo(() => (ftp && hay(r.wMedia) ? tiempoEnZonas(porSegundo(d.t, d.w), ftp, LIMITES_W) : null), [d, ftp]);
   const cg = ftp && hay(r.wNorm) ? carga(r.wNorm, ftp, r.marcha) : null, puertos = r.puertos.map((p) => ({ p, c: comparar(p, otras) }));
 
   const frases: string[] = [];
-  if (cg) frases.push(T.ritmoTxt(T.ritmo[cg.intensidad < 0.7 ? 0 : cg.intensidad < 0.83 ? 1 : cg.intensidad < 0.95 ? 2 : 3], `${ent(cg.intensidad * 100)} %`, ent(cg.carga), !(usaYo && yo.ftp)));
+  if (cg) frases.push(T.ritmoTxt(T.ritmo[cg.intensidad < 0.7 ? 0 : cg.intensidad < 0.83 ? 1 : cg.intensidad < 0.95 ? 2 : 3], `${ent(cg.intensidad * 100)} %`, ent(cg.carga), ftpDe === 'estimado'));
   else if (zFc && usaYo && yo.fcMax) { const tot = zFc.reduce((a, b) => a + b, 0); frases.push(T.fuerte(`${ent(((zFc[3] + zFc[4]) / tot) * 100)} %`)); }
   if (derivaFiable(r)) frases.push(r.deriva >= 5 ? T.sube(pct(r.deriva)) : T.estable);
   if (hay(r.wNorm)) { const v = r.wNorm / r.wMedia; if (v > 1.2) frases.push(T.irregular); else if (v < 1.05) frases.push(T.parejo); }
   if (!hay(r.fcMedia) && !hay(r.wMedia)) frases.push(T.faltan);
+
+  else if (!hay(r.fcMedia)) frases.push(T.sinPulso);
 
   const cambia = async (c: Partial<Salida>) => { try { await guardarSalida({ ...s, ...c }); await recargar(); setFallo(false); } catch { setFallo(true); } };
   const ficha = (g: Grabacion) => [g.dispositivo ?? g.marca ?? g.archivo, g.dispositivo && g.marca].filter(Boolean).reverse().join(' ');
@@ -89,7 +91,7 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
               <span className="cat">{p.categoria ?? '–'}<span className="oculto">{p.categoria ? t.evento.categoria(p.categoria) : t.evento.sinCategoria}</span></span>
               <span className="r-txt"><b>{t.evento.tramo(km1(p.iniKm), km1(p.finKm))}</b><small>{km1(p.longitudKm)} km al {pct(p.pendienteMedia)}. {T.vam(ent(p.vam))}</small><small>{[hay(p.w) && `${ent(p.w)} W${peso ? ` (${km1(p.w / peso)} W/kg)` : ''}`, hay(p.fc) && `${ent(p.fc)} lpm`, hay(p.cad) && `${ent(p.cad)} rpm`].filter(Boolean).join(', ')}</small>{c && <small className={c.bien ? 'bien' : ''}>{c.texto}</small>}</span>
               <span className="r-hora"><b>{crono(p.seg)}</b></span></button></li>))}</ul><p className="ayuda">{t.evento.notaPuertos}</p></section>}
-          {zW && <Zonas titulo={T.zonasW} seg={zW} nombres={T.nW} limites={LIMITES_W} refe={ftp!} unidad="W" nota={T.notaW(ent(ftp!), !(usaYo && yo.ftp))} />}
+          {zW && <Zonas titulo={T.zonasW} seg={zW} nombres={T.nW} limites={LIMITES_W} refe={ftp!} unidad="W" nota={T.notaW(ent(ftp!), ftpDe)} />}
           {zFc && <Zonas titulo={T.zonasFc} seg={zFc} nombres={T.nFc} limites={LIMITES_FC} refe={fcMax!} unidad="lpm" nota={`${T.notaFc(ent(fcMax!), !(usaYo && yo.fcMax))} ${T.nota}`} />}
           {Object.keys(r.mejores).length > 0 && <section><h2>{T.mejores}</h2><table className="tabla"><thead><tr><th scope="col">{T.tiempo}</th><th scope="col">W</th>{peso && <th scope="col">W/kg</th>}<th scope="col">{T.deMarca}</th></tr></thead><tbody>
             {DURACIONES.filter((x) => r.mejores[x]).map((x) => { const m = r.mejores[x], ant = Math.max(0, ...otras.map((o) => o.resumen.mejores[x] ?? 0)), rec = m >= ant; return <tr key={x}><td>{T.dur(x)}</td><td>{ent(m)}</td>{peso && <td>{km1(m / peso)}</td>}<td>{rec ? <span className="marca">{ant > 0 ? T.record : T.primeraMarca}</span> : ent(ant)}</td></tr>; })}</tbody></table>{!peso && usaYo && <p className="ayuda">{T.notaPeso}</p>}</section>}

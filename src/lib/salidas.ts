@@ -36,9 +36,17 @@ export async function guardarSalida(s: Salida): Promise<Salida> {
   const n: Salida = { ...s, inicio: g.inicio, resumen: resumir(g, d), trazo: r ? { km: cada(r.km), lat: cada(r.lat), lon: cada(r.lon), esBucle: r.esBucle } : null };
   await set(n.id, n, salidas); return n;
 }
+/** Tras mejorar un cálculo, vuelve a leer los archivos originales y rehace la salida. */
+async function rehacer(s: Salida): Promise<Salida> {
+  const gs = await Promise.all(s.grabaciones.map(async (g) => {
+    const o = await get<Blob>(g.id, originales); if (!o) return g;
+    try { const a = leerSalida({ archivo: g.archivo, bytes: new Uint8Array(await o.arrayBuffer()) }); await set(g.id, a.series, series); return { ...a.grabacion, id: g.id, importado: g.importado }; } catch { return g; }
+  }));
+  return guardarSalida({ ...s, grabaciones: gs });
+}
 export async function leerSalidas(): Promise<Salida[]> {
   const v = (await values(salidas)) as Salida[];
-  return (await Promise.all(v.map((s) => (s.resumen.version === VERSION_CALCULO ? s : guardarSalida(s))))).sort((a, b) => b.inicio - a.inicio);
+  return (await Promise.all(v.map((s) => (s.resumen.version === VERSION_CALCULO ? s : rehacer(s))))).sort((a, b) => b.inicio - a.inicio);
 }
 export async function borrarSalida(s: Salida) { await del(s.id, salidas); for (const g of s.grabaciones) { await del(g.id, series); await del(g.id, originales); } }
 
@@ -54,7 +62,7 @@ export async function anadir(a: Actividad, id: string, bytes: Uint8Array | null,
   const otra = todas.find((s) => !s.ejemplo === !ejemplo && s.grabaciones.some((x) => mismaSalida(x, g)));
   if (otra) {
     const gs = [...otra.grabaciones, g], p = otra.elegida ? gs.find((x) => x.id === otra.principal)! : gs.reduce((x, y) => (valorGrabacion(y) > valorGrabacion(x) ? y : x));
-    return { tipo: 'unida', s: await guardarSalida({ ...otra, grabaciones: gs, principal: p.id, pulso: otra.elegida ? otra.pulso : pulsoAuto(p, gs) }) };
+    return { tipo: 'unida', s: await guardarSalida({ ...otra, nombre: g.nombre && otra.nombre === nombreAuto(otra.inicio) ? g.nombre : otra.nombre, grabaciones: gs, principal: p.id, pulso: otra.elegida ? otra.pulso : pulsoAuto(p, gs) }) };
   }
   return { tipo: 'ok', s: await guardarSalida({ id: nuevoId(), inicio: g.inicio, nombre: ejemplo?.nombre ?? g.nombre ?? nombreAuto(g.inicio), grabaciones: [g], principal: id, pulso: id, resumen: null as unknown as Resumen, trazo: null, ...(ejemplo ? { ejemplo: true } : {}) }) };
 }
@@ -77,5 +85,7 @@ export const guardarCiclista = (c: Ciclista) => set('yo', c, perfil);
 /** Lo que se deduce de las salidas cuando el perfil está vacío. Los ejemplos no cuentan. */
 export function deducir(ss: Salida[], ejemplo = false) {
   const v = ss.filter((s) => !s.ejemplo === !ejemplo), hace90 = Date.now() / 1000 - 90 * 86400, fc = v.map((s) => s.resumen.fcMax).filter((x) => !Number.isNaN(x));
-  return { fcMax: fc.length ? Math.max(...fc) : null, ftp: ftpEstimado(v.filter((s) => ejemplo || s.inicio > hace90).map((s) => s.resumen)) };
+  // Lo último que el ciclista tenía puesto en su aparato.
+  const aj = v.sort((a, b) => b.inicio - a.inicio).flatMap((s) => s.grabaciones.map((g) => g.ajustes ?? {})), del = (k: 'ftp' | 'fcMax' | 'peso') => aj.find((x) => x[k])?.[k] ?? null;
+  return { aparato: { ftp: del('ftp'), fcMax: del('fcMax'), peso: del('peso') }, fcMax: fc.length ? Math.max(...fc) : null, ftp: ftpEstimado(v.filter((s) => ejemplo || s.inicio > hace90).map((s) => s.resumen)) };
 }

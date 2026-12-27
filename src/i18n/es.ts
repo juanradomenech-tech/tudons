@@ -18,12 +18,13 @@ export const es = {
     distancia: 'Distancia', desnivel: 'Desnivel', marcha: 'En marcha', media: 'Media', pulso: 'Pulso medio', pulsoMax: (n: string) => `Máximo: ${n}`, vatios: 'Vatios medios', norm: 'Potencia normalizada', cad: 'Cadencia media', kj: 'Trabajo', carga: 'Carga', intensidad: 'Intensidad',
     graficas: 'Tu salida, kilómetro a kilómetro', ayuda: 'Desliza por cualquier gráfica para ver ese punto en todas.', gPulso: 'Pulso', gVatios: 'Vatios', gVel: 'Velocidad', gCad: 'Cadencia', gMedia: 'de media', min: 'min', leido: (n: string, m: string, a: string, b: string) => `${n}: media ${m}, entre ${a} y ${b}`, punto: (x: string) => `Punto ${x}`,
     zonasFc: 'Zonas de pulso', zonasW: 'Zonas de potencia', nFc: ['Muy suave', 'Suave', 'Medio', 'Fuerte', 'Máximo'], nW: ['Recuperación', 'Fondo', 'Ritmo', 'Umbral', 'Consumo máximo', 'Anaeróbico', 'Esprint'],
-    notaFc: (n: string, p: boolean) => `Calculadas con ${n} lpm de pulso máximo${p ? ', el más alto de tus salidas. Pon el tuyo en Perfil para afinar' : ''}.`, notaW: (n: string, p: boolean) => `Calculadas con un FTP de ${n} W${p ? ', estimado con tu mejor media de 20 minutos. Pon el tuyo en Perfil para afinar' : ''}.`,
+    notaFc: (n: string, p: boolean) => `Calculadas con ${n} lpm de pulso máximo${p ? ', el más alto de tus salidas. Pon el tuyo en Perfil para afinar' : ''}.`, notaW: (n: string, de: string) => `Calculadas con un FTP de ${n} W${de === 'aparato' ? ', el que tienes puesto en tu ciclocomputador' : de === 'estimado' ? ', estimado con tu mejor media de 20 minutos. Pon el tuyo en Perfil para afinar' : ''}.`,
     mejores: 'Tus mejores vatios', tiempo: 'Tiempo', record: 'Tu mejor marca', primeraMarca: 'Primera marca', deMarca: 'Mejor', dur: (s: number) => (s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : `${s / 3600} h`), notaPeso: 'Pon tu peso en Perfil para ver también los vatios por kilo.',
     puertos: 'Puertos', mejor: (d: string) => `Tu mejor tiempo, ${d} menos que antes`, peor: (d: string, f: string) => `A ${d} de tu mejor tiempo (${f})`, igual: 'Igualas tu mejor tiempo', vam: (n: string) => `${n} m/h de ascenso`,
     fuentes: 'De dónde salen los datos', fuentePral: 'Datos principales', fuentePulso: 'Pulso', trae: 'Trae', deAqui: 'De aquí sale el pulso', nada: 'solo recorrido', cosas: { fc: 'pulso', w: 'vatios', cad: 'cadencia', alt: 'altitud' }, notaFuentes: 'Si grabas la misma salida con otro aparato, impórtala y se unirá aquí sin contar dos veces.', diferencia: (n: string) => `De media, los dos pulsos se diferencian en ${n} lpm.`,
     nombre: 'Nombre', renombrar: 'Cambiar nombre', borrar: (n: string) => `¿Borrar «${n}»?`, borrarTexto: 'Se borrarán sus datos y los archivos importados de este dispositivo.',
     faltan: 'Este archivo no trae ni pulso ni vatios. Si es un GPX, prueba con el original en FIT, que suele traer más datos.',
+    sinPulso: 'Esta grabación no trae pulso. Si lo registró otro aparato, importa también su archivo.',
     ritmo: ['Salida suave', 'Salida a ritmo medio', 'Salida exigente', 'Salida muy exigente'], ritmoTxt: (r: string, p: string, c: string, e: boolean) => `${r}: al ${p} de tu FTP${e ? ' estimado' : ''}, con ${c} puntos de carga.`,
     fuerte: (p: string) => `Pasaste el ${p} del tiempo en las zonas fuerte y máxima de pulso.`,
     irregular: 'Esfuerzo irregular, con muchos cambios de ritmo.', parejo: 'Esfuerzo muy parejo: apenas hubo cambios de ritmo.',
@@ -32,7 +33,7 @@ export const es = {
   },
   perfil: {
     titulo: 'Tu perfil', intro: 'Con estos datos se calculan tus zonas, la carga y los vatios por kilo. Son opcionales.', privado: 'Se guardan solo en este dispositivo.',
-    peso: 'Peso (kg)', fcMax: 'Pulso máximo (lpm)', ftp: 'FTP (vatios)', ayudaFtp: 'Los vatios que puedes mantener durante una hora.', visto: (n: string) => `El más alto de tus salidas: ${n} lpm.`, estimado: (n: string) => `Estimado con tus salidas de los últimos 90 días: ${n} W.`, usar: 'Usar este', guardado: 'Guardado.',
+    peso: 'Peso (kg)', fcMax: 'Pulso máximo (lpm)', ftp: 'FTP (vatios)', ayudaFtp: 'Los vatios que puedes mantener durante una hora.', visto: (n: string) => `El más alto de tus salidas: ${n} lpm.`, estimado: (n: string) => `Estimado con tus salidas de los últimos 90 días: ${n} W.`, aparato: (n: string) => `En tu ciclocomputador: ${n}.`, usar: 'Usar este', guardado: 'Guardado.',
     e: { peso: 'Escribe un peso entre 30 y 200 kg.', fcMax: 'Escribe un pulso entre 120 y 230.', ftp: 'Escribe un FTP entre 50 y 600 W.', guardar: 'No se ha podido guardar en este dispositivo.' },
   },
   inicio: {

@@ -23,6 +23,11 @@ describe('leer FIT', () => {
   it('sin potencia ni pulso no inventa nada', () => {
     const r = res(lee(crearFit({}))); expect(r.wMedia).toBeNaN(); expect(r.wNorm).toBeNaN(); expect(r.fcMedia).toBeNaN(); expect(r.mejores).toEqual({}); expect(r.kj).toBe(0);
   });
+  it('las medias usan la energía acumulada aunque se pierdan mensajes', () => {
+    const w = (s: number) => (s % 4 === 0 ? 400 : 100), a = lee(crearFit({ w, pierde: 4, ftp: 240 })), r = res(a);
+    expect(a.grabacion.ajustes?.ftp).toBe(240); expect(r.wMedia).toBeLessThan(110); // descuadre del 75 %: se descarta la energía
+    const v = (s: number) => (s % 10 === 0 ? 200 : 100), q = res(lee(crearFit({ w: v, pierde: 10 }))); expect(q.wMedia).toBeCloseTo(110, 0); expect(q.mejores[300]).toBeCloseTo(110, 0); expect(q.mejores[5]).toBeLessThanOrEqual(200);
+  });
   it('un pulso a 0 es un sensor sin señal', () => { const x = lee(crearFit({ fc: () => 0 })); expect(x.grabacion.tiene.fc).toBe(false); });
   it('la pausa no cuenta como tiempo en marcha', () => { const r = res(lee(crearFit({ pausa: [1000, 1600], w: () => 200 }))); expect(r.marcha).toBeCloseTo(3000, -1); expect(r.wMedia).toBeCloseTo(200, 5); expect(r.total).toBe(3600); });
   it('un hueco de GPS no cambia la distancia ni parte la salida', () => { const x = lee(crearFit({ sinGps: [1000, 1300] })); expect(x.series.lat[1100]).toBeNaN(); expect(res(x).distanciaKm).toBeCloseTo(28.8, 1); });

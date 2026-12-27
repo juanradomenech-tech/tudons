@@ -6,6 +6,8 @@ export interface Series {
   /** Kilómetros acumulados. */
   km: number[];
   vel: number[]; fc: number[]; w: number[]; cad: number[]; temp: number[];
+  /** Vatios según la energía acumulada del potenciómetro: no pierde los mensajes que no llegaron. Solo para medias de 1 minuto o más. */
+  ene?: number[];
 }
 export type FormatoOrigen = 'fit' | 'gpx';
 export interface Grabacion {
@@ -17,6 +19,8 @@ export interface Grabacion {
   marca: string | null; dispositivo: string | null; deporte: string | null; nombre: string | null;
   /** Totales que da el propio dispositivo, si vienen en el archivo. */
   propio: { distanciaKm?: number; desnivel?: number };
+  /** Lo que el ciclista tiene puesto en su aparato. Solo se ofrece como sugerencia o a falta de perfil. */
+  ajustes?: { ftp?: number; fcMax?: number; peso?: number };
   tiene: { gps: boolean; alt: boolean; fc: boolean; w: boolean; cad: boolean };
 }
 export interface Actividad { grabacion: Omit<Grabacion, 'id' | 'importado'>; series: Series }

@@ -24,7 +24,7 @@ function completar(s: Series): Series {
   if (!algo(s.vel)) for (let i = 0; i < n; i++) { const a = Math.max(0, i - 2), b = Math.min(n - 1, i + 2), dt = s.t[b] - s.t[a]; s.vel[i] = dt > 0 ? ((s.km[b] - s.km[a]) / dt) * 3600 : 0; }
   return s;
 }
-function cerrar(s: Series, datos: Pick<Actividad['grabacion'], 'inicio' | 'formato' | 'archivo' | 'marca' | 'dispositivo' | 'deporte' | 'nombre' | 'propio'>): Actividad {
+function cerrar(s: Series, datos: Pick<Actividad['grabacion'], 'inicio' | 'formato' | 'archivo' | 'marca' | 'dispositivo' | 'deporte' | 'nombre' | 'propio' | 'ajustes'>): Actividad {
   if (datos.deporte && /run|walk|hik|swim/i.test(datos.deporte)) throw new ErrorSalida('otro-deporte');
   if (s.t.length < 10) throw new ErrorSalida('sin-datos');
   return { series: completar(s), grabacion: { ...datos, duracion: s.t[s.t.length - 1], tiene: { gps: algo(s.lat), alt: algo(s.alt), fc: algo(s.fc), w: algo(s.w), cad: algo(s.cad) } } };
@@ -32,6 +32,17 @@ function cerrar(s: Series, datos: Pick<Actividad['grabacion'], 'inicio' | 'forma
 
 const palabra = (x: unknown) => { const t = String(x ?? '').replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/_/g, ' ').trim(); return t && t !== '0' && !/^\d+$/.test(t) ? t[0].toUpperCase() + t.slice(1) : null; };
 
+/** Vatios entre registros según la energía acumulada. Si no cuadra con los instantáneos (contador reiniciado), no se usa. */
+function energia(s: Series, acum: number[]): number[] | undefined {
+  if (!algo(acum)) return undefined;
+  let a = 0, b = 0;
+  const r = s.w.map((w, i) => {
+    const dt = i ? s.t[i] - s.t[i - 1] : 0, d = i ? acum[i] - acum[i - 1] : NaN, v = dt > 0 && dt <= 10 && d >= 0 && d < 1e5 ? d / dt : w;
+    if (!Number.isNaN(w) && !Number.isNaN(v)) { a += w; b += v; }
+    return v;
+  });
+  return a > 0 && Math.abs(b / a - 1) <= 0.15 ? r : undefined;
+}
 const MARCAS: Record<number, string> = { 1: 'Garmin', 23: 'Suunto', 32: 'Wahoo', 70: 'Sigma', 115: 'iGPSPORT', 123: 'Polar', 260: 'Zwift', 265: 'Strava', 267: 'Bryton', 268: 'SRAM', 289: 'Hammerhead', 294: 'COROS', 305: 'WHOOP' };
 const GARMIN: Record<number, string> = { 2067: 'Edge 520', 2530: 'Edge 820', 2713: 'Edge 1030', 3112: 'Edge 520 Plus', 3570: 'Edge 1030 Plus', 4169: 'Edge Explore 2', 4633: 'Edge 550', 4634: 'Edge 850', 3121: 'Edge 530', 3122: 'Edge 830', 3843: 'Edge 1040', 4061: 'Edge 540', 4062: 'Edge 840', 4440: 'Edge 1050' };
 const DEPORTES: Record<number, string> = { 1: 'running', 2: 'cycling', 5: 'swimming', 11: 'walking', 17: 'hiking' };
@@ -42,7 +53,7 @@ export function leerFit(bytes: Uint8Array, archivo: string): Actividad {
   try { m = decodificarFit(bytes); } catch { throw new ErrorSalida('dañado'); }
   const rec = m.filter((x) => x.tipo === 20 && x.c[253] !== undefined).sort((a, b) => num(a.c[253]) - num(b.c[253]));
   if (!rec.length) throw new ErrorSalida('sin-datos');
-  const EPOCA = 631065600, inicio = num(rec[0].c[253]) + EPOCA, s = vacias();
+  const EPOCA = 631065600, inicio = num(rec[0].c[253]) + EPOCA, s = vacias(), acum: number[] = [];
   for (const { c } of rec) {
     const t = num(c[253]) + EPOCA - inicio;
     if (s.t.length && t <= s.t[s.t.length - 1]) continue; // registros repetidos en el mismo segundo
@@ -50,12 +61,15 @@ export function leerFit(bytes: Uint8Array, archivo: string): Actividad {
     s.t.push(t); s.lat.push(ok ? la : NaN); s.lon.push(ok ? lo : NaN);
     s.alt.push(num(c[78] ?? c[2]) / 5 - 500); s.km.push(num(c[5]) / 100000); s.vel.push((num(c[73] ?? c[6]) / 1000) * 3.6);
     const fc = num(c[3]); s.fc.push(fc > 25 ? fc : NaN); // 0 = sensor sin señal
-    s.w.push(num(c[7])); s.cad.push(num(c[4])); s.temp.push(num(c[13]));
+    s.w.push(num(c[7])); acum.push(num(c[29])); s.cad.push(num(c[4])); s.temp.push(num(c[13]));
   }
+  s.ene = energia(s, acum);
   const ses = m.filter((x) => x.tipo === 18), id = m.find((x) => x.tipo === 0)?.c ?? {}, suma = (k: number) => { const v = ses.map((x) => num(x.c[k])).filter((x) => !Number.isNaN(x)); return v.length ? v.reduce((a, b) => a + b, 0) : undefined; };
+  const z = m.find((x) => x.tipo === 7)?.c ?? {}, u = m.find((x) => x.tipo === 3)?.c ?? {}, entre = (x: number, a: number, b: number) => (x >= a && x <= b ? x : undefined);
+  const ajustes = { ftp: entre(num(z[3]), 50, 600), fcMax: entre(num(z[1] ?? u[10] ?? u[11]), 120, 230), peso: entre(num(u[4]) / 10, 30, 200) };
   const dist = suma(9), sube = suma(22), marca = MARCAS[num(id[1])] ?? null;
   return cerrar(s, {
-    inicio, formato: 'fit', archivo, marca, dispositivo: palabra(id[8]) ?? (marca === 'Garmin' ? GARMIN[num(id[2])] ?? null : null), deporte: DEPORTES[num(ses[0]?.c[5])] ?? null, nombre: null,
+    inicio, formato: 'fit', archivo, marca, dispositivo: palabra(id[8]) ?? (marca === 'Garmin' ? GARMIN[num(id[2])] ?? null : null), deporte: DEPORTES[num(ses[0]?.c[5])] ?? null, nombre: null, ajustes,
     propio: { ...(dist ? { distanciaKm: dist / 100000 } : {}), ...(sube !== undefined ? { desnivel: sube } : {}) },
   });
 }

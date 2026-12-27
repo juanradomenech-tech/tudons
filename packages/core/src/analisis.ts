@@ -4,7 +4,7 @@ import type { Puerto, Recorrido } from './tipos';
 import type { Grabacion, Series } from './salida';
 
 /** Al cambiar un cálculo se sube este número y los resúmenes guardados se rehacen solos. */
-export const VERSION_CALCULO = 1;
+export const VERSION_CALCULO = 2;
 /** Un hueco de más de 10 s sin registros es una pausa del dispositivo. */
 const PAUSA = 10;
 /** Por debajo de 3 km/h se considera parado. */
@@ -34,10 +34,10 @@ export function potenciaNormalizada(w1: number[]): number {
 }
 export const DURACIONES = [5, 15, 60, 300, 600, 1200, 3600] as const;
 /** Mejor media de potencia para cada duración, en segundos. */
-export function mejoresPotencias(w1: number[]): Record<number, number> {
-  const ac = [0]; for (const x of w1) ac.push(ac[ac.length - 1] + (ok(x) ? x : 0));
-  const r: Record<number, number> = {};
-  for (const d of DURACIONES) { if (w1.length < d) continue; let m = 0; for (let i = d; i < ac.length; i++) m = Math.max(m, ac[i] - ac[i - d]); r[d] = m / d; }
+export function mejoresPotencias(w1: number[], e1 = w1): Record<number, number> {
+  const suma = (v: number[]) => { const ac = [0]; for (const x of v) ac.push(ac[ac.length - 1] + (ok(x) ? x : 0)); return ac; };
+  const corta = suma(w1), larga = e1 === w1 ? corta : suma(e1), r: Record<number, number> = {};
+  for (const d of DURACIONES) { const ac = d < 60 ? corta : larga; if (w1.length < d) continue; let m = 0; for (let i = d; i < ac.length; i++) m = Math.max(m, ac[i] - ac[i - d]); r[d] = m / d; }
   return r;
 }
 
@@ -104,20 +104,20 @@ export function resumir(g: Grabacion, s: Series): Resumen {
   for (let i = 1; i < n; i++) { const dt = s.t[i] - s.t[i - 1]; if (dt <= PAUSA && s.vel[i] >= VEL_PARADO) marcha += dt; }
   // Sin velocidad (rodillo sin sensor) cuenta todo el tiempo grabado.
   if (!marcha) for (let i = 1; i < n; i++) { const dt = s.t[i] - s.t[i - 1]; if (dt <= PAUSA) marcha += dt; }
-  const w1 = g.tiene.w ? porSegundo(s.t, s.w) : [], fc1 = porSegundo(s.t, s.fc);
+  const w1 = g.tiene.w ? porSegundo(s.t, s.w) : [], e1 = g.tiene.w && s.ene ? porSegundo(s.t, s.ene) : w1, fc1 = porSegundo(s.t, s.fc);
   const dist = g.propio.distanciaKm ?? s.km[n - 1];
   const puertos = !rec || !g.tiene.alt ? [] : buscarPuertos(rec.r).map((p): PuertoSubido => {
     const a = indiceKm(rec.km, p.iniKm), b = Math.max(a + 1, indiceKm(rec.km, p.finKm)), tr = (v: number[]) => v.slice(a, b + 1);
     let seg = 0; for (let i = a + 1; i <= b; i++) { const dt = s.t[i] - s.t[i - 1]; if (dt <= PAUSA) seg += dt; }
     const i0 = Math.min(rec.r.km.length - 1, Math.round((p.iniKm / rec.r.distanciaKm) * (rec.r.km.length - 1))), i1 = Math.min(rec.r.km.length - 1, Math.round((p.finKm / rec.r.distanciaKm) * (rec.r.km.length - 1)));
-    return { ...p, seg, w: g.tiene.w ? media(porSegundo(tr(s.t), tr(s.w))) : NaN, fc: media(porSegundo(tr(s.t), tr(s.fc))), cad: media(tr(s.cad).map((x) => (x > 0 ? x : NaN))), vel: seg ? (p.longitudKm / seg) * 3600 : NaN, vam: seg ? (p.desnivel / seg) * 3600 : NaN, ini: [rec.r.lat[i0], rec.r.lon[i0]], fin: [rec.r.lat[i1], rec.r.lon[i1]] };
+    return { ...p, seg, w: g.tiene.w ? media(porSegundo(tr(s.t), tr(s.ene ?? s.w))) : NaN, fc: media(porSegundo(tr(s.t), tr(s.fc))), cad: media(tr(s.cad).map((x) => (x > 0 ? x : NaN))), vel: seg ? (p.longitudKm / seg) * 3600 : NaN, vam: seg ? (p.desnivel / seg) * 3600 : NaN, ini: [rec.r.lat[i0], rec.r.lon[i0]], fin: [rec.r.lat[i1], rec.r.lon[i1]] };
   });
   return {
     version: VERSION_CALCULO, distanciaKm: dist, desnivel: g.propio.desnivel ?? (g.tiene.alt ? rec?.r.desnivelPos ?? null : null), desnivelPropio: g.propio.desnivel !== undefined,
     total: s.t[n - 1], marcha, velMedia: marcha ? (dist / marcha) * 3600 : NaN, velMax: maximo(s.vel),
-    fcMedia: media(fc1), fcMax: maximo(s.fc), wMedia: w1.length ? media(w1) : NaN, wMax: maximo(s.w), wNorm: w1.length ? potenciaNormalizada(w1) : NaN,
-    cadMedia: media(s.cad.map((x) => (x > 0 ? x : NaN))), kj: w1.reduce((a, x) => a + (ok(x) ? x : 0), 0) / 1000, tempMedia: media(s.temp),
-    mejores: w1.length ? mejoresPotencias(w1) : {}, deriva: g.tiene.w ? deriva(w1, fc1) : NaN, puertos,
+    fcMedia: media(fc1), fcMax: maximo(s.fc), wMedia: e1.length ? media(e1) : NaN, wMax: maximo(s.w), wNorm: e1.length ? potenciaNormalizada(e1) : NaN,
+    cadMedia: media(s.cad.map((x) => (x > 0 ? x : NaN))), kj: e1.reduce((a, x) => a + (ok(x) ? x : 0), 0) / 1000, tempMedia: media(s.temp),
+    mejores: w1.length ? mejoresPotencias(w1, e1) : {}, deriva: g.tiene.w ? deriva(w1, fc1) : NaN, puertos,
   };
 }
 
