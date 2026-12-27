@@ -5,7 +5,8 @@ import { diaLocal, ent, fechaCorta, horasMin, km1 } from '../lib/formato';
 import { importar, leerSalidas, type Resultado, type Salida } from '../lib/salidas';
 import { ponerSalidasEjemplo } from '../lib/ejemploSalidas';
 import { HAY_NUBE } from '../lib/nube';
-import { ConSesion } from '../lib/sesion';
+import { alLlegar } from '../lib/cambios';
+import { Guardado } from '../componentes/Guardado';
 import { Garmin } from '../componentes/Garmin';
 import { Trazo } from '../componentes/Trazo';
 
@@ -20,7 +21,7 @@ function semanas(ss: Salida[]) {
 export function Salidas() {
   const [ss, setSs] = useState<Salida[] | null>(null), [res, setRes] = useState<Resultado[]>([]), [lee, setLee] = useState(false);
   const cargar = () => leerSalidas().then(setSs, () => setSs([]));
-  useEffect(() => { document.title = `${t.salidas.titulo} · ${t.app}`; cargar(); }, []);
+  useEffect(() => { document.title = `${t.salidas.titulo} · ${t.app}`; cargar(); return alLlegar(cargar); }, []);
   const sem = useMemo(() => semanas(ss ?? []), [ss]), tope = Math.max(1, ...sem.map((s) => s.seg));
   if (!ss) return null;
   const elegir = async (l: FileList | null) => { if (!l?.length) return; const f = [...l]; setLee(true); setRes([]); setRes(await importar(f)); await cargar(); setLee(false); };
@@ -28,7 +29,8 @@ export function Salidas() {
   return (
     <main className="hoja" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); elegir(e.dataTransfer.files); }}>
       <div className="titular"><h1>{t.salidas.titulo}</h1>{ss.length > 0 && boton}</div>
-      {HAY_NUBE && <ConSesion><Garmin alCambiar={cargar} /></ConSesion>}
+      <Guardado />
+      {HAY_NUBE && <Garmin alCambiar={cargar} />}
       <ul className="resultados" role="status">{res.map((r, i) => <li key={i} className={r.mal ? 'mal' : ''}>{r.id ? <Link to={`/salida/${r.id}`}>{r.texto}</Link> : r.texto}</li>)}</ul>
       {ss.length === 0 && <section className="vacio"><h2>{t.salidas.vacioTitulo}</h2><p>{t.salidas.vacio}</p><p>{t.salidas.donde}</p><div className="acciones izq">{boton}<button className="b sec" disabled={lee} onClick={async () => { setLee(true); await ponerSalidasEjemplo(); await cargar(); setLee(false); }}>{t.salidas.ejemplo}</button></div></section>}
       {ss.length > 1 && <section className="semanas"><h2>{t.salidas.semanas}</h2><ol>{sem.map((s) => { const [, m, d] = diaLocal(s.ini).split('-'); return <li key={s.ini} aria-label={`${t.salidas.semanaDe(fechaCorta(diaLocal(s.ini)))}: ${horasMin(s.seg)} h`}><b>{s.seg ? horasMin(s.seg) : ''}</b><span style={{ ['--v' as string]: `${(s.seg / tope) * 100}%` }} /><small>{Number(d)}/{Number(m)}</small></li>; })}</ol></section>}

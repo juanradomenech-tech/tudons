@@ -15,6 +15,9 @@
         },
         "$otro": {
           ".validate": false
+        },
+        "datos": {
+          ".validate": "newData.isNumber()"
         }
       }
     },
@@ -236,6 +239,74 @@
         ".write": "auth != null && auth.uid === $u",
         "$id": {
           ".validate": "newData.val() === true && $id.matches(/^[0-9]{1,20}$/)"
+        }
+      }
+    },
+    "cuenta": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && auth.uid === $u && !newData.exists()",
+        "eventos": {
+          "$id": {
+            ".write": "auth != null && auth.uid === $u && (!newData.exists() || root.child('usuarios/'+$u+'/datos').exists())",
+            ".validate": "$id.length <= 40 && newData.hasChild('t') && (newData.hasChild('d') || newData.child('borrado').val() === true)",
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 86400000"
+            },
+            "d": {
+              ".validate": "newData.isString() && newData.val().length <= 1600000"
+            },
+            "borrado": {
+              ".validate": "newData.val() === true"
+            },
+            "$otro": {
+              ".validate": false
+            }
+          }
+        },
+        "salidas": {
+          "$id": {
+            ".write": "auth != null && auth.uid === $u && (!newData.exists() || root.child('usuarios/'+$u+'/datos').exists())",
+            ".validate": "$id.length <= 40 && newData.hasChild('t') && (newData.hasChild('d') || newData.child('borrado').val() === true)",
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 86400000"
+            },
+            "d": {
+              ".validate": "newData.isString() && newData.val().length <= 20000"
+            },
+            "borrado": {
+              ".validate": "newData.val() === true"
+            },
+            "$otro": {
+              ".validate": false
+            }
+          }
+        },
+        "perfil": {
+          ".write": "auth != null && auth.uid === $u && (!newData.exists() || root.child('usuarios/'+$u+'/datos').exists())",
+          ".validate": "newData.hasChild('t') && (newData.hasChild('d') || newData.child('borrado').val() === true)",
+          "t": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 86400000"
+          },
+          "d": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "borrado": {
+            ".validate": "newData.val() === true"
+          },
+          "$otro": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "cuentaArchivos": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && auth.uid === $u && !newData.exists()",
+        "$h": {
+          ".write": "auth != null && auth.uid === $u && (!newData.exists() || root.child('usuarios/'+$u+'/datos').exists())",
+          ".validate": "$h.matches(/^[0-9a-f]{64}$/) && newData.isString() && newData.val().length <= 9000000"
         }
       }
     }

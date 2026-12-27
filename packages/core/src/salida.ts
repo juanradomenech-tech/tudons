@@ -20,6 +20,8 @@ export interface Extra {
 }
 export interface Grabacion {
   id: string;
+  /** Actividad de Garmin Connect de la que se trajo. */
+  garmin?: string;
   /** Inicio en segundos UTC desde 1970. */
   inicio: number;
   duracion: number;

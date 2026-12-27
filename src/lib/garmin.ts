@@ -16,7 +16,7 @@ export async function cargarGarmin(n: Nube, uid: string, fichas: Record<string, 
   const l = Object.entries(fichas).filter(([id, f]) => f.fit && !fuera.has(id) && (f.inicio ?? Infinity) >= desde).sort((a, b) => (b[1].inicio ?? 0) - (a[1].inicio ?? 0));
   for (let i = 0; i < l.length && sigue(); i++) {
     avance(i, l.length); const id = l[i][0], x = await n.leer<string>(`garminFit/${uid}/${id}`); if (!x) continue;
-    try { for (const a of desempaquetar(`${id}.fit`, Uint8Array.from(atob(x), (c) => c.charCodeAt(0)))) { const { s } = await anadir(leerSalida(a), await huella(a.bytes), a.bytes); await marcarGarmin(s, id); } }
+    try { for (const a of desempaquetar(`${id}.fit`, Uint8Array.from(atob(x), (c) => c.charCodeAt(0)))) { const { s } = await anadir(leerSalida(a), await huella(a.bytes), a.bytes, undefined, id); await marcarGarmin(s, id); } }
     catch (e) { if (!(e instanceof ErrorSalida)) throw e; try { localStorage.setItem(MALAS, JSON.stringify([...malas(), id])); } catch { /* sin espacio */ } }
   }
   return l.length;

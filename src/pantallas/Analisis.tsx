@@ -4,6 +4,7 @@ import { carga, derivaFiable, DURACIONES, LIMITES_FC, LIMITES_W, media, mismoPue
 import { t } from '../i18n/es';
 import { crono, diaLocal, duracion, ent, fechaCorta, fechaLarga, horaLocal, horasMin, km1, pct } from '../lib/formato';
 import { borrarSalida, deducir, diferenciaPulso, guardarSalida, leerCiclista, leerSalidas, leerSeries, type Salida } from '../lib/salidas';
+import { alLlegar } from '../lib/cambios';
 import { Dato } from '../componentes/Dato';
 import { Dialogo } from '../componentes/Dialogo';
 import { Grafica } from '../componentes/Grafica';
@@ -15,7 +16,7 @@ interface Todo { s: Salida; d: Series; otras: Salida[]; yo: Ciclista; dif: numbe
 export function Analisis() {
   const { id } = useParams(), [v, setV] = useState<Todo | null | undefined>();
   const cargar = async () => { const todas = await leerSalidas(), s = todas.find((x) => x.id === id); if (!s) return setV(null); document.title = `${s.nombre} · ${t.app}`; setV({ s, d: await leerSeries(s), otras: todas.filter((x) => x.id !== id && !x.ejemplo === !s.ejemplo), yo: await leerCiclista(), dif: await diferenciaPulso(s) }); };
-  useEffect(() => { setV(undefined); cargar().catch(() => setV(null)); }, [id]);
+  useEffect(() => { setV(undefined); cargar().catch(() => setV(null)); return alLlegar(() => { cargar().catch(() => {}); }); }, [id]);
   if (v === undefined) return null;
   if (v === null) return <main className="hoja"><p>{T.noExiste}</p><Link className="b" to="/salidas">{t.salidas.volver}</Link></main>;
   return <Vista {...v} recargar={cargar} />;

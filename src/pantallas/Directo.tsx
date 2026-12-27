@@ -6,7 +6,6 @@ import { duracion, ent, fechaLarga, horaZona, km1 } from '../lib/formato';
 import { guardarEvento, leerEvento, leerEventos } from '../lib/eventos';
 import { abrir, borrarDirecto, dejar, enlace, publicar, quitar, renovarEnlace, textoError, unirse, type EventoNube, type EventoVivo, type Miembro, type Yo } from '../lib/directo';
 import type { Nube } from '../lib/nube';
-import { ConSesion } from '../lib/sesion';
 import { useEmision } from '../lib/useEmision';
 import { Chat } from '../componentes/Chat';
 import { Dato } from '../componentes/Dato';
@@ -25,15 +24,15 @@ function Paso({ hacer }: { hacer: () => Promise<string> }) {
 }
 export function Publicar() {
   const { id } = useParams();
-  return <ConSesion><Puerta motivo="compartir">{(n, uid, yo) => <Paso hacer={async () => { const e = await leerEvento(id!); if (!e) throw new Error('no'); const nube = await publicar(n, e, uid, yo); await guardarEvento({ ...e, nube }); return nube; }} />}</Puerta></ConSesion>;
+  return <Puerta motivo="compartir">{(n, uid, yo) => <Paso hacer={async () => { const e = await leerEvento(id!); if (!e) throw new Error('no'); const nube = await publicar(n, e, uid, yo); await guardarEvento({ ...e, nube }); return nube; }} />}</Puerta>;
 }
 export function Seguir() {
   const { id, codigo } = useParams();
-  return <ConSesion><Puerta motivo="seguir">{(n, uid, yo) => <Paso hacer={async () => { await unirse(n, id!, codigo!, uid, yo); return id!; }} />}</Puerta></ConSesion>;
+  return <Puerta motivo="seguir">{(n, uid, yo) => <Paso hacer={async () => { await unirse(n, id!, codigo!, uid, yo); return id!; }} />}</Puerta>;
 }
-export function Entrar() { const ir = useNavigate(); return <ConSesion><Puerta motivo="cuenta">{() => <Volver ir={() => ir('/perfil', { replace: true })} />}</Puerta></ConSesion>; }
+export function Entrar() { const ir = useNavigate(); return <Puerta motivo="cuenta">{() => <Volver ir={() => ir('/perfil', { replace: true })} />}</Puerta>; }
 function Volver({ ir }: { ir: () => void }) { useEffect(ir, []); return null; }
-export function Directo() { const { id } = useParams(); return <ConSesion><Puerta motivo="seguir">{(n, uid, yo) => <Carga key={id} n={n} uid={uid} yo={yo} id={id!} />}</Puerta></ConSesion>; }
+export function Directo() { const { id } = useParams(); return <Puerta motivo="seguir">{(n, uid, yo) => <Carga key={id} n={n} uid={uid} yo={yo} id={id!} />}</Puerta>; }
 
 interface Base { n: Nube; uid: string; yo: Yo; id: string }
 function Carga({ n, uid, yo, id }: Base) {

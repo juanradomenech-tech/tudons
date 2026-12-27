@@ -1,4 +1,4 @@
-import { ErrorNube, type Nube } from './tipos';
+import { ErrorNube, type Accesos, type Nube } from './tipos';
 /** Servidor de mentira para probar en un solo navegador: cada pestaña es una persona. No aplica permisos. Código: 123456. */
 const K = 'tudons-nube', S = 'tudons-sesion', canal = new BroadcastChannel(K), AHORA = { '.ahora': true };
 const arbol = (): Record<string, any> => JSON.parse(localStorage.getItem(K) ?? '{}');
@@ -6,10 +6,18 @@ const coger = (o: any, ruta: string) => ruta.split('/').reduce((a, k) => a?.[k],
 const oyentes = new Set<() => void>(), sesiones = new Set<(u: string | null) => void>();
 const avisa = () => oyentes.forEach((f) => f()); canal.onmessage = avisa; addEventListener('storage', avisa);
 const entra = (u: string | null) => { if (u) sessionStorage.setItem(S, u); else sessionStorage.removeItem(S); sesiones.forEach((f) => f(u)); };
+const C = 'tudons-correos', A = 'tudons-accesos', cuentas = (): Record<string, { u: string; k: string }> => JSON.parse(localStorage.getItem(C) ?? '{}');
+const ponAcceso = (u: string, x: Accesos) => { const a = JSON.parse(localStorage.getItem(A) ?? '{}'); a[u] = { ...a[u], ...x }; localStorage.setItem(A, JSON.stringify(a)); };
 export const nube: Nube = {
   AHORA, desfase: () => 0,
   oirSesion: (cb) => { sesiones.add(cb); queueMicrotask(() => cb(sessionStorage.getItem(S))); return () => sesiones.delete(cb); },
-  pedirCodigo: async (tel) => async (c) => { if (c !== '123456') throw new ErrorNube('codigo'); entra(`u${tel.slice(1)}`); },
+  pedirCodigo: async (tel) => async (c) => { if (c !== '123456') throw new ErrorNube('codigo'); const u = `u${tel.slice(1)}`; ponAcceso(u, { movil: tel }); entra(u); },
+  entrarGoogle: async () => { ponAcceso('ugoogle', { google: 'ana@example.com' }); entra('ugoogle'); },
+  crearCorreo: async (c, k) => { const m = cuentas(); if (m[c]) throw new ErrorNube('correoUsado'); const u = `uc${c.replace(/\W/g, '')}`; localStorage.setItem(C, JSON.stringify({ ...m, [c]: { u, k } })); ponAcceso(u, { correo: c }); entra(u); },
+  entrarCorreo: async (c, k) => { const m = cuentas()[c]; if (!m || m.k !== k) throw new ErrorNube('clave'); entra(m.u); },
+  recuperarClave: async () => {}, accesos: () => JSON.parse(localStorage.getItem(A) ?? '{}')[sessionStorage.getItem(S) ?? ''] ?? {},
+  unirGoogle: async () => ponAcceso(sessionStorage.getItem(S)!, { google: 'ana@example.com' }), unirCorreo: async (c, k) => { const u = sessionStorage.getItem(S)!, m = cuentas(); if (m[c]) throw new ErrorNube('correoUsado'); localStorage.setItem(C, JSON.stringify({ ...m, [c]: { u, k } })); ponAcceso(u, { correo: c }); },
+  unirMovil: async (tel) => async (c) => { if (c !== '123456') throw new ErrorNube('codigo'); ponAcceso(sessionStorage.getItem(S)!, { movil: tel }); },
   salir: async () => entra(null), borrarAcceso: async () => entra(null),
   poner: async (r) => {
     const a = arbol(), t = Date.now();

@@ -35,6 +35,14 @@
 - En la web, el GPS exige pantalla encendida. El segundo plano llega con la app de iPhone.
 - La clave web va en la variable `VITE_FIREBASE_API_KEY` del repositorio, nunca en el código.
 
+## Cuenta y datos guardados
+- Se entra con Google, correo y contraseña o móvil. Son la misma cuenta solo si se unen en Perfil → «Formas de entrar».
+- `cuenta.ts` iguala dispositivo y cuenta: cada dato lleva `mod` (hora del último cambio) y gana el más reciente; lo borrado deja marca. De las salidas se guarda una ficha y el archivo original (`cuentaArchivos`, GZ en base64); el resto se recalcula.
+- Son datos de salud: solo se guardan si la persona lo acepta (`usuarios/{uid}/datos`), y las reglas lo exigen. Se puede retirar en Perfil.
+- Al cerrar sesión se quitan del dispositivo, después de guardarlos.
+- Todo lo que escriba en el almacén desde la red pasa por `enCola`.
+- App de iPhone: con acceso de Google, Apple pide ofrecer también «Entrar con Apple» u otra opción equivalente.
+
 ## Garmin automático (solo la cuenta de Juanra)
 - `functions/`: `traerGarmin` consulta cada hora con la clave personal de Garmin (secreto `GARMIN_PERSONAL_API_KEY` en Secret Manager; caduca como máximo al año). Es de solo lectura y sus términos prohíben usar claves de otras personas: para más usuarios hace falta el nivel Starter.
 - `servidor/garmin/uid` dice de quién es. El servicio guarda `garmin/{uid}` (índice y estado) y `garminFit/{uid}` (ZIP original en base64). Solo los lee su dueño.

@@ -22,7 +22,7 @@ def probar(b, nombre, base, **ctx):
         if malo: foto(p, "1-movil")
         m.fill(tel); p.get_by_role("button", name="Enviar código").click(); k = p.get_by_label("Código de 6 cifras"); expect(k).to_be_visible(); ok = codigo(tel)
         if malo: k.fill("000000" if ok != "000000" else "111111"); p.get_by_role("button", name="Entrar").click(); expect(p.get_by_text("El código no es correcto")).to_be_visible(); foto(p, "2-codigo")
-        k.fill(ok); p.get_by_role("button", name="Entrar").click(); p.get_by_label("Nombre").fill(quien); p.get_by_role("button", name="Continuar").click(); expect(p.get_by_text("Tienes que aceptar")).to_be_visible(); p.get_by_role("checkbox").check(); p.get_by_role("button", name="Continuar").click()
+        k.fill(ok); p.get_by_role("button", name="Entrar").click(); p.get_by_label("Nombre").fill(quien); p.get_by_role("button", name="Continuar").click(); expect(p.get_by_text("Tienes que aceptar")).to_be_visible(); p.get_by_role("checkbox").first.check(); p.get_by_role("button", name="Continuar").click()
     a = pag(c1); a.goto(URL); a.get_by_role("button", name="Ver con recorridos de ejemplo").click(); a.get_by_text("Marcha de las Torcaces").click(); a.get_by_role("link", name="Compartir en directo").click()
     entrar(a, f"6000000{base}1", "Juanra", True); expect(a.get_by_text("Aún no has empezado")).to_be_visible(); expect(a.get_by_text("Todavía no te sigue nadie")).to_be_visible(); foto(a, "3-ciclista")
     a.get_by_role("button", name="Invitar").click(); expect(a.get_by_text("Enlace copiado")).to_be_visible(); link = re.search(r"http\S+", a.evaluate("navigator.clipboard.readText()")).group()
@@ -47,7 +47,7 @@ def probar(b, nombre, base, **ctx):
     if EMU: # solo el servidor real aplica permisos
         expect(s.get_by_text("no tienes acceso")).to_be_visible(); s.goto(URL); s.goto(link); expect(s.get_by_text("Este enlace ya no sirve")).to_be_visible(); s.goto(URL.replace("#/", "#/perfil")); s.reload()
     else: s.goto(URL + "perfil")
-    expect(s.get_by_text("Has entrado como Marta")).to_be_visible(); s.get_by_role("button", name="Borrar mi cuenta").click(); s.get_by_role("dialog").get_by_role("button", name="Borrar").click(); expect(s.get_by_role("link", name="Entra con tu móvil")).to_be_visible(); foto(s, "6-perfil")
+    expect(s.get_by_text("Has entrado como Marta")).to_be_visible(); s.get_by_role("button", name="Borrar mi cuenta").click(); s.get_by_role("dialog").get_by_role("button", name="Borrar").click(); expect(s.get_by_role("link", name="Entrar o registrarme")).to_be_visible(); foto(s, "6-perfil")
     a.get_by_role("button", name="Dejar de compartir").click(); a.get_by_role("dialog").get_by_role("button", name="Borrar").click(); a.get_by_text("Marcha de las Torcaces").click(); expect(a.get_by_role("link", name="Compartir en directo")).to_be_visible()
     a.goto(URL + "legal"); expect(a.get_by_text("Quién responde")).to_be_visible(); foto(a, "7-legal")
     assert not fallos, fallos; print(nombre, "bien"); c1.close(); c2.close() if EMU else None

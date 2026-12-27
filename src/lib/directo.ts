@@ -3,7 +3,8 @@ import { t } from '../i18n/es';
 import { nuevoId, type Evento } from './eventos';
 import type { Nube } from './nube';
 
-export interface Yo { nombre: string; condiciones: number }
+/** `datos`: cuándo aceptó guardar sus eventos, salidas y perfil en la cuenta. */
+export interface Yo { nombre: string; condiciones: number; datos?: number }
 export interface EventoNube { dueno: string; ciclista: string; nombre: string; fecha: string; salida: string; zona: string; inicio: number; chatHasta: number; objetivoMin?: number; recorrido: string; puntos: string }
 export interface Miembro { nombre: string; papel: 'ciclista' | 'seguidor'; alta: number }
 export type TipoMensaje = 'texto' | 'rapido' | 'ayuda' | 'auto';
@@ -66,7 +67,7 @@ export async function borrarCuenta(n: Nube, uid: string) {
     try { const c = (await n.leer<Record<string, Mensaje>>(`chat/${id}`)) ?? {}; const b = Object.entries(c).filter(([, m]) => m.uid === uid).map(([k]) => [`chat/${id}/${k}`, null]); if (b.length) await n.poner(Object.fromEntries(b)); } catch { /* ya no es miembro */ }
     await n.poner({ [`entradas/${id}/${uid}`]: null }); await dejar(n, id, uid);
   }
-  await n.poner({ [`usuarios/${uid}`]: null, [`bloqueados/${uid}`]: null, [`misEventos/${uid}`]: null, [`garmin/${uid}`]: null, [`garminFit/${uid}`]: null, [`garminOmitidas/${uid}`]: null });
+  await n.poner({ [`usuarios/${uid}`]: null, [`bloqueados/${uid}`]: null, [`misEventos/${uid}`]: null, [`garmin/${uid}`]: null, [`garminFit/${uid}`]: null, [`garminOmitidas/${uid}`]: null, [`cuenta/${uid}`]: null, [`cuentaArchivos/${uid}`]: null });
   ponPend([]); await n.borrarAcceso();
 }
 export const textoError = (e: unknown) => t.nube.e[(e as { codigo?: keyof typeof t.nube.e })?.codigo ?? 'otro'] ?? t.nube.e.otro;

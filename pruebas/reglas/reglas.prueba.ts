@@ -42,6 +42,18 @@ describe('plazos', () => {
   it('a los 30 días deja de verse', async () => { await si(pasar(31)); await no(lee('ana', `chat/${E}`)); });
   it('no se puede alargar sin límite', () => no(crear({ chatHasta: Date.now() + 40 * 864e5 })));
 });
+describe('datos guardados en la cuenta', () => {
+  const reg = (x = {}) => ({ t: 5, d: '{}', ...x }), H = 'a'.repeat(64), ficha = (d?: number) => ({ nombre: 'Ana', condiciones: 1, ...(d ? { datos: d } : {}) });
+  it('solo con consentimiento, y solo su dueño', async () => {
+    await si(pon('ana', { 'usuarios/ana': ficha() })); for (const r of ['cuenta/ana/eventos/e1', 'cuenta/ana/salidas/s1', 'cuenta/ana/perfil']) await no(pon('ana', { [r]: reg() })); await no(pon('ana', { [`cuentaArchivos/ana/${H}`]: 'UEs=' }));
+    await si(pon('ana', { 'usuarios/ana/datos': AH })); await si(pon('ana', { 'cuenta/ana/eventos/e1': reg(), 'cuenta/ana/salidas/s1': reg(), 'cuenta/ana/perfil': reg(), [`cuentaArchivos/ana/${H}`]: 'UEs=' })); await si(lee('ana', 'cuenta/ana'));
+    for (const u of [undefined, 'eva']) { for (const r of ['cuenta/ana', 'cuenta', `cuentaArchivos/ana/${H}`, 'cuentaArchivos/ana']) await no(lee(u, r)); await no(pon(u, { 'cuenta/ana/perfil': reg() })); await no(pon(u, { 'cuenta/ana': null })); }
+  });
+  it('rechaza datos raros y deja borrarlo todo', async () => {
+    await pon('ana', { 'usuarios/ana': ficha(1) }); for (const x of [{ d: 5 }, { t: 'x' }, { otro: 1 }, { t: Date.now() + 9e9 }, { d: 'x'.repeat(20001) }]) await no(pon('ana', { 'cuenta/ana/salidas/s1': reg(x) })); await no(pon('ana', { 'cuentaArchivos/ana/corto': 'a' }));
+    await si(pon('ana', { 'cuenta/ana/salidas/s1': { t: 5, borrado: true } })); await si(pon('ana', { 'cuenta/ana': null, 'cuentaArchivos/ana': null, 'usuarios/ana/datos': null }));
+  });
+});
 describe('salidas de Garmin', () => {
   it('solo las ve su dueño, que puede borrarlas pero no inventarlas', async () => {
     await env.withSecurityRulesDisabled((c) => update(ref(c.database() as any), { 'garmin/ana/salidas/1': { nombre: 'S', fit: true }, 'garminFit/ana/1': 'UEs=', 'servidor/garmin/uid': 'ana' }));
