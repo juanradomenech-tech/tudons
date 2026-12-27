@@ -1,0 +1,222 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "usuarios": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && auth.uid === $u",
+        ".validate": "newData.hasChildren(['nombre','condiciones'])",
+        "nombre": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+        },
+        "condiciones": {
+          ".validate": "newData.isNumber()"
+        },
+        "$otro": {
+          ".validate": false
+        }
+      }
+    },
+    "misEventos": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && auth.uid === $u",
+        "$e": {
+          ".validate": "newData.val() === 'ciclista' || newData.val() === 'seguidor'"
+        }
+      }
+    },
+    "bloqueados": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && auth.uid === $u",
+        "$b": {
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "eventos": {
+      "$e": {
+        ".read": "auth != null && root.child('miembros/'+$e+'/'+auth.uid).exists()",
+        ".write": "auth != null && (data.exists() ? data.child('dueno').val() === auth.uid && (!newData.exists() || newData.child('dueno').val() === auth.uid) : newData.child('dueno').val() === auth.uid)",
+        ".validate": "$e.length >= 20 && newData.hasChildren(['dueno','ciclista','nombre','fecha','salida','zona','inicio','chatHasta','recorrido','puntos'])",
+        "dueno": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 128"
+        },
+        "ciclista": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+        },
+        "nombre": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+        },
+        "fecha": {
+          ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 10"
+        },
+        "salida": {
+          ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 5"
+        },
+        "zona": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+        },
+        "inicio": {
+          ".validate": "newData.isNumber()"
+        },
+        "chatHasta": {
+          ".validate": "newData.isNumber() && newData.val() > newData.parent().child('inicio').val() && newData.val() <= newData.parent().child('inicio').val() + 864000000"
+        },
+        "objetivoMin": {
+          ".validate": "newData.isNumber()"
+        },
+        "recorrido": {
+          ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 1500000"
+        },
+        "puntos": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 60000"
+        },
+        "$otro": {
+          ".validate": false
+        }
+      }
+    },
+    "invitaciones": {
+      "$e": {
+        ".read": "auth != null && root.child('eventos/'+$e+'/dueno').val() === auth.uid",
+        ".write": "auth != null && (root.child('eventos/'+$e+'/dueno').val() === auth.uid || (!root.child('eventos/'+$e).exists() && newData.parent().parent().child('eventos/'+$e+'/dueno').val() === auth.uid))",
+        ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 64"
+      }
+    },
+    "entradas": {
+      "$e": {
+        ".write": "auth != null && (root.child('eventos/'+$e+'/dueno').val() === auth.uid || (!root.child('eventos/'+$e).exists() && newData.parent().parent().child('eventos/'+$e+'/dueno').val() === auth.uid)) && !newData.exists()",
+        "$u": {
+          ".write": "auth != null && auth.uid === $u",
+          ".validate": "newData.isString() && newData.val().length <= 64"
+        }
+      }
+    },
+    "vetados": {
+      "$e": {
+        ".read": "auth != null && root.child('eventos/'+$e+'/dueno').val() === auth.uid",
+        ".write": "auth != null && (root.child('eventos/'+$e+'/dueno').val() === auth.uid || (!root.child('eventos/'+$e).exists() && newData.parent().parent().child('eventos/'+$e+'/dueno').val() === auth.uid)) && !newData.exists()",
+        "$u": {
+          ".write": "auth != null && (root.child('eventos/'+$e+'/dueno').val() === auth.uid || (!root.child('eventos/'+$e).exists() && newData.parent().parent().parent().child('eventos/'+$e+'/dueno').val() === auth.uid))",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "miembros": {
+      "$e": {
+        ".read": "auth != null && root.child('miembros/'+$e+'/'+auth.uid).exists()",
+        ".write": "auth != null && (root.child('eventos/'+$e+'/dueno').val() === auth.uid || (!root.child('eventos/'+$e).exists() && newData.parent().parent().child('eventos/'+$e+'/dueno').val() === auth.uid)) && !newData.exists()",
+        "$u": {
+          ".write": "auth != null && ((auth.uid === $u && (!newData.exists() || (data.exists() ? newData.child('papel').val() === data.child('papel').val() : ((newData.child('papel').val() === 'ciclista' && (root.child('eventos/'+$e+'/dueno').val() === auth.uid || (!root.child('eventos/'+$e).exists() && newData.parent().parent().parent().child('eventos/'+$e+'/dueno').val() === auth.uid))) || (newData.child('papel').val() === 'seguidor' && !root.child('vetados/'+$e+'/'+$u).exists() && root.child('invitaciones/'+$e).exists() && newData.parent().parent().parent().child('entradas/'+$e+'/'+$u).val() === root.child('invitaciones/'+$e).val()))))) || (root.child('eventos/'+$e+'/dueno').val() === auth.uid && !newData.exists()))",
+          ".validate": "newData.hasChildren(['nombre','papel','alta'])",
+          "nombre": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+          },
+          "papel": {
+            ".validate": "newData.val() === 'ciclista' || newData.val() === 'seguidor'"
+          },
+          "alta": {
+            ".validate": "newData.isNumber()"
+          },
+          "$otro": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "directo": {
+      "$e": {
+        ".read": "auth != null && root.child('miembros/'+$e+'/'+auth.uid).exists()",
+        ".write": "auth != null && (root.child('eventos/'+$e+'/dueno').val() === auth.uid || (!root.child('eventos/'+$e).exists() && newData.parent().parent().child('eventos/'+$e+'/dueno').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['lat','lon','km','t','ini','estado','fuera'])",
+        "lat": {
+          ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+        },
+        "lon": {
+          ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+        },
+        "km": {
+          ".validate": "newData.isNumber()"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "ini": {
+          ".validate": "newData.isNumber()"
+        },
+        "fuera": {
+          ".validate": "newData.isBoolean()"
+        },
+        "estado": {
+          ".validate": "newData.isString() && newData.val().matches(/^(marcha|parado|meta|fin)$/)"
+        },
+        "$otro": {
+          ".validate": false
+        }
+      }
+    },
+    "chat": {
+      "$e": {
+        ".read": "auth != null && root.child('miembros/'+$e+'/'+auth.uid).exists() && now < root.child('eventos/'+$e+'/chatHasta').val() + 2592000000",
+        ".write": "auth != null && (root.child('eventos/'+$e+'/dueno').val() === auth.uid || (!root.child('eventos/'+$e).exists() && newData.parent().parent().child('eventos/'+$e+'/dueno').val() === auth.uid)) && !newData.exists()",
+        "$m": {
+          ".write": "auth != null && root.child('miembros/'+$e+'/'+auth.uid).exists() && ((!data.exists() && newData.child('uid').val() === auth.uid && now < root.child('eventos/'+$e+'/chatHasta').val()) || (data.exists() && !newData.exists() && (data.child('uid').val() === auth.uid || root.child('eventos/'+$e+'/dueno').val() === auth.uid)))",
+          ".validate": "$m.length >= 12 && $m.length <= 40 && newData.hasChildren(['uid','nombre','texto','tipo','t','env'])",
+          "uid": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 128"
+          },
+          "nombre": {
+            ".validate": "newData.val() === root.child('miembros/'+$e+'/'+auth.uid+'/nombre').val()"
+          },
+          "texto": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
+          },
+          "tipo": {
+            ".validate": "newData.val() === 'texto' || (newData.isString() && newData.val().matches(/^(rapido|ayuda|auto)$/) && root.child('eventos/'+$e+'/dueno').val() === auth.uid)"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "env": {
+            ".validate": "newData.val() === now"
+          },
+          "lat": {
+            ".validate": "newData.isNumber()"
+          },
+          "lon": {
+            ".validate": "newData.isNumber()"
+          },
+          "$otro": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "denuncias": {
+      "$e": {
+        ".write": "auth != null && (root.child('eventos/'+$e+'/dueno').val() === auth.uid || (!root.child('eventos/'+$e).exists() && newData.parent().parent().child('eventos/'+$e+'/dueno').val() === auth.uid)) && !newData.exists()",
+        "$m": {
+          "$u": {
+            ".write": "auth != null && root.child('miembros/'+$e+'/'+auth.uid).exists() && auth.uid === $u && !data.exists() && root.child('chat/'+$e+'/'+$m).exists()",
+            ".validate": "newData.hasChildren(['texto','autor','env'])",
+            "texto": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
+            },
+            "autor": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 128"
+            },
+            "env": {
+              ".validate": "newData.val() === now"
+            },
+            "$otro": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

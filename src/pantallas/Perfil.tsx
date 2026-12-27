@@ -1,5 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Ciclista } from '@tudons/core';
+import { Cuenta } from '../componentes/Cuenta';
+import { HAY_NUBE } from '../lib/nube';
+import { ConSesion } from '../lib/sesion';
 import { t } from '../i18n/es';
 import { aNumero, ent } from '../lib/formato';
 import { deducir, guardarCiclista, leerCiclista, leerSalidas } from '../lib/salidas';
@@ -27,5 +30,6 @@ export function Perfil() {
       <form onSubmit={enviar} noValidate>{campo('peso')}{campo('fcMax')}{campo('ftp', t.perfil.ayudaFtp)}
         {e.guardar && <span className="error" role="alert">{e.guardar}</span>}
         <div className="acciones"><span role="status">{ok && t.perfil.guardado}</span><button className="b">{t.comun.guardar}</button></div></form>
+      {HAY_NUBE && <ConSesion><Cuenta /></ConSesion>}
     </main>);
 }

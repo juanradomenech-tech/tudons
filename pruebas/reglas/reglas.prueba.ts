@@ -1,0 +1,48 @@
+/** Permisos, contra el emulador oficial de Firebase. Se ejecuta en GitHub Actions. */
+import { readFileSync } from 'node:fs';
+import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
+import { assertFails as no, assertSucceeds as si, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
+import { get, ref, serverTimestamp, set, update } from 'firebase/database';
+let env: RulesTestEnvironment; const E = 'evento-de-prueba-000000001', C = 'c'.repeat(36), AH = serverTimestamp();
+const db = (u?: string) => (u ? env.authenticatedContext(u) : env.unauthenticatedContext()).database() as any;
+const lee = (u: string | undefined, r: string) => get(ref(db(u), r)), pon = (u: string | undefined, r: object) => update(ref(db(u)), r);
+const evento = (x = {}) => ({ dueno: 'ana', ciclista: 'Ana', nombre: 'Marcha', fecha: '2027-01-10', salida: '08:00', zona: 'Europe/Madrid', inicio: Date.now(), chatHasta: Date.now() + 9e7, recorrido: '[1,2,3,4,5]', puntos: '[]', ...x });
+const crear = (x = {}) => pon('ana', { [`eventos/${E}`]: evento(x), [`invitaciones/${E}`]: C, [`miembros/${E}/ana`]: { nombre: 'Ana', papel: 'ciclista', alta: AH }, [`misEventos/ana/${E}`]: 'ciclista' });
+const unir = (u: string, c = C, papel = 'seguidor') => pon(u, { [`entradas/${E}/${u}`]: c, [`miembros/${E}/${u}`]: { nombre: u, papel, alta: AH } });
+const msj = (u: string, x = {}) => ({ uid: u, nombre: u === 'ana' ? 'Ana' : u, texto: 'Hola', tipo: 'texto', t: 1, env: AH, ...x });
+const P = { lat: 40, lon: -1, km: 3, t: 5, ini: 1, estado: 'marcha', fuera: false };
+beforeAll(async () => { env = await initializeTestEnvironment({ projectId: 'demo-tudons', database: { host: '127.0.0.1', port: 9000, rules: readFileSync('database.rules.json', 'utf8') } }); });
+beforeEach(() => env.clearDatabase()); afterAll(() => env.cleanup());
+
+describe('sin invitación no se ve nada', () => {
+  it('ni anónimos ni otras personas', async () => {
+    await si(crear()); await si(pon('ana', { [`directo/${E}`]: P }));
+    for (const u of [undefined, 'eva']) for (const r of ['', 'eventos', `eventos/${E}`, `directo/${E}`, `chat/${E}`, `miembros/${E}`, `invitaciones/${E}`, `entradas/${E}`, 'usuarios/ana', 'usuarios']) await no(lee(u, r));
+    await no(pon('eva', { [`directo/${E}`]: P })); await no(pon('eva', { [`eventos/${E}`]: evento({ dueno: 'eva' }) })); await no(pon(undefined, { [`chat/${E}/000000000001`]: msj('x') }));
+  });
+  it('no se puede entrar con otro código, ni como ciclista, ni sin código', async () => { await si(crear()); await no(unir('eva', 'x'.repeat(36))); await no(unir('eva', C, 'ciclista')); await no(pon('eva', { [`miembros/${E}/eva`]: { nombre: 'eva', papel: 'seguidor', alta: AH } })); await no(pon('eva', { [`miembros/no-existe-este-evento-1/eva`]: { nombre: 'eva', papel: 'seguidor', alta: AH } })); });
+});
+describe('seguidor invitado', () => {
+  beforeEach(async () => { await crear(); await si(unir('eva')); });
+  it('ve el directo, pero no lo cambia ni ve la invitación', async () => { await si(lee('eva', `directo/${E}`)); await si(lee('eva', `eventos/${E}`)); await no(pon('eva', { [`directo/${E}`]: P })); await no(lee('eva', `invitaciones/${E}`)); await no(pon('eva', { [`miembros/${E}/ana`]: null })); await no(pon('eva', { [`miembros/${E}/eva/papel`]: 'ciclista' })); });
+  it('al quitarlo pierde el acceso y no puede volver', async () => { await si(pon('ana', { [`miembros/${E}/eva`]: null, [`vetados/${E}/eva`]: true })); for (const r of ['directo', 'chat', 'eventos']) await no(lee('eva', `${r}/${E}`)); await no(unir('eva')); await no(pon('eva', { [`vetados/${E}/eva`]: null })); });
+  it('con el enlace renovado, el viejo no sirve y quien estaba sigue', async () => { await si(pon('ana', { [`invitaciones/${E}`]: 'd'.repeat(36) })); await no(unir('leo')); await si(unir('leo', 'd'.repeat(36))); await si(lee('eva', `directo/${E}`)); });
+  it('puede salirse', async () => { await si(pon('eva', { [`miembros/${E}/eva`]: null })); await no(lee('eva', `chat/${E}`)); });
+});
+describe('chat', () => {
+  const m = `chat/${E}/000000000001`; beforeEach(async () => { await crear(); await unir('eva'); await unir('leo'); });
+  it('cada uno escribe con su nombre y no puede cambiar lo escrito', async () => { await si(pon('eva', { [m]: msj('eva') })); await no(pon('eva', { [m]: msj('eva', { texto: 'otro' }) })); await no(pon('leo', { [`${m}2`]: msj('eva') })); await no(pon('leo', { [`${m}2`]: msj('leo', { nombre: 'Ana' }) })); await no(pon('leo', { [`${m}2`]: msj('leo', { texto: 'x'.repeat(501) }) })); await no(pon('leo', { [`${m}2`]: msj('leo', { env: 5 }) })); });
+  it('solo el ciclista manda avisos de ayuda', async () => { await no(pon('eva', { [m]: msj('eva', { tipo: 'ayuda' }) })); await si(pon('ana', { [m]: msj('ana', { tipo: 'ayuda', lat: 40, lon: -1 }) })); });
+  it('borra el autor o el ciclista, nadie más', async () => { await si(pon('eva', { [m]: msj('eva') })); await no(pon('leo', { [m]: null })); await si(pon('ana', { [m]: null })); await si(pon('eva', { [m]: msj('eva') })); await si(pon('eva', { [m]: null })); });
+  it('denunciar: una vez, y nadie lo lee', async () => { await si(pon('eva', { [m]: msj('eva') })); const d = { texto: 'Hola', autor: 'eva', env: AH }; await si(set(ref(db('leo'), `denuncias/${E}/000000000001/leo`), d)); await no(set(ref(db('leo'), `denuncias/${E}/000000000001/leo`), d)); await no(lee('ana', `denuncias/${E}`)); });
+});
+describe('plazos', () => {
+  const pasar = (dias: number) => crear({ inicio: Date.now() - (dias + 1) * 864e5, chatHasta: Date.now() - dias * 864e5 });
+  it('cerrado: se lee y no se escribe', async () => { await si(pasar(1)); await si(lee('ana', `chat/${E}`)); await no(pon('ana', { [`chat/${E}/000000000001`]: msj('ana') })); });
+  it('a los 30 días deja de verse', async () => { await si(pasar(31)); await no(lee('ana', `chat/${E}`)); });
+  it('no se puede alargar sin límite', () => no(crear({ chatHasta: Date.now() + 40 * 864e5 })));
+});
+describe('borrar', () => {
+  it('el ciclista borra todo el evento de una vez; un seguidor no', async () => { await crear(); await unir('eva'); await pon('eva', { [`chat/${E}/000000000001`]: msj('eva') }); await pon('ana', { [`directo/${E}`]: P }); const t = Object.fromEntries(['eventos', 'invitaciones', 'entradas', 'vetados', 'miembros', 'directo', 'chat', 'denuncias'].map((k) => [`${k}/${E}`, null])); await no(pon('eva', t)); await si(pon('ana', { ...t, [`misEventos/ana/${E}`]: null })); });
+  it('cada uno solo toca su perfil', async () => { await si(pon('eva', { 'usuarios/eva': { nombre: 'Eva', condiciones: 1 } })); await no(pon('leo', { 'usuarios/eva': null })); await no(pon('eva', { 'usuarios/eva': { nombre: 'Eva', condiciones: 1, telefono: '600' } })); });
+});

@@ -20,7 +20,7 @@ async function estilo(): Promise<{ s: StyleSpecification; falla: boolean }> {
   } catch { return { s: VACIO, falla: true }; }
 }
 
-interface Props { r: Recorrido; puntos: PuntoRecorrido[]; km: number | null; marcha?: { km: number; viejo: boolean } | null }
+interface Props { r: Recorrido; puntos: PuntoRecorrido[]; km: number | null; marcha?: { km: number; viejo: boolean; lat?: number; lon?: number } | null }
 export default function Mapa({ r, puntos, km, marcha }: Props) {
   const caja = useRef<HTMLDivElement>(null), mapa = useRef<MapaGL | null>(null), [falla, setFalla] = useState(false), [listo, setListo] = useState(false);
   const cursor = useRef<Marker | null>(null), cic = useRef<Marker | null>(null);
@@ -62,16 +62,16 @@ export default function Mapa({ r, puntos, km, marcha }: Props) {
     (mapa.current?.getSource('puntos') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: [f(r.distanciaKm, 'extremo'), f(0, 'extremo'), ...puntos.map((p) => f(p.km, 'punto'))] });
   }, [listo, puntos, r]);
 
-  const poner = (ref: typeof cursor, k: number | null, clase: string) => {
+  const poner = (ref: typeof cursor, k: number | null, clase: string, fijo?: { lat?: number; lon?: number } | null) => {
     if (!listo || !mapa.current) return;
     if (k === null) { ref.current?.remove(); ref.current = null; return; }
-    const p = enKm(r, k);
+    const p = fijo?.lat !== undefined && fijo.lon !== undefined ? { lat: fijo.lat, lon: fijo.lon } : enKm(r, k);
     if (!ref.current) { const el = document.createElement('div'); ref.current = new Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(mapa.current); }
     ref.current.setLngLat([p.lon, p.lat]);
     const el = ref.current.getElement(); el.classList.remove('viejo'); clase.split(' ').forEach((c) => el.classList.add(c));
   };
   useEffect(() => poner(cursor, km, 'm-cursor'), [km, listo]);
-  useEffect(() => poner(cic, marcha ? marcha.km : null, marcha?.viejo ? 'm-ciclista viejo' : 'm-ciclista'), [marcha?.km, marcha?.viejo, listo]);
+  useEffect(() => poner(cic, marcha ? marcha.km : null, marcha?.viejo ? 'm-ciclista viejo' : 'm-ciclista', marcha), [marcha?.km, marcha?.lat, marcha?.lon, marcha?.viejo, listo]);
 
   return <div className="mapa-marco"><div className="mapa"><div ref={caja} className="mapa-caja" role="region" aria-label={t.evento.mapa} /></div>{falla && <p className="mapa-falla">{import.meta.env.VITE_DEMO ? t.evento.mapaDemo : t.evento.mapaFalla}</p>}</div>;
 }

@@ -9,6 +9,7 @@ export const horasMin = (seg: number) => { const m = Math.round(seg / 60); retur
 export const crono = (seg: number) => { const s = Math.round(seg), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 export const diaLocal = (seg: number) => { const d = new Date(seg * 1000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const horaLocal = (seg: number) => new Intl.DateTimeFormat(t.local, { hour: '2-digit', minute: '2-digit' }).format(new Date(seg * 1000));
+export const horaZona = (ms: number, zona: string) => new Intl.DateTimeFormat(t.local, { hour: '2-digit', minute: '2-digit', timeZone: zona }).format(new Date(ms));
 export const fechaLarga = (iso: string) => { const s = new Intl.DateTimeFormat(t.local, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z')); return s[0].toUpperCase() + s.slice(1); };
 export const hoyIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const diasHasta = (iso: string) => Math.round((Date.parse(iso + 'T00:00Z') - Date.parse(hoyIso() + 'T00:00Z')) / 86400000);

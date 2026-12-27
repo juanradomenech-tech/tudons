@@ -1,0 +1,21 @@
+import { ErrorNube, type Nube } from './tipos';
+/** Servidor de mentira para probar en un solo navegador: cada pestaña es una persona. No aplica permisos. Código: 123456. */
+const K = 'tudons-nube', S = 'tudons-sesion', canal = new BroadcastChannel(K), AHORA = { '.ahora': true };
+const arbol = (): Record<string, any> => JSON.parse(localStorage.getItem(K) ?? '{}');
+const coger = (o: any, ruta: string) => ruta.split('/').reduce((a, k) => a?.[k], o) ?? null;
+const oyentes = new Set<() => void>(), sesiones = new Set<(u: string | null) => void>();
+const avisa = () => oyentes.forEach((f) => f()); canal.onmessage = avisa; addEventListener('storage', avisa);
+const entra = (u: string | null) => { if (u) sessionStorage.setItem(S, u); else sessionStorage.removeItem(S); sesiones.forEach((f) => f(u)); };
+export const nube: Nube = {
+  AHORA, desfase: () => 0,
+  oirSesion: (cb) => { sesiones.add(cb); queueMicrotask(() => cb(sessionStorage.getItem(S))); return () => sesiones.delete(cb); },
+  pedirCodigo: async (tel) => async (c) => { if (c !== '123456') throw new ErrorNube('codigo'); entra(`u${tel.slice(1)}`); },
+  salir: async () => entra(null), borrarAcceso: async () => entra(null),
+  poner: async (r) => {
+    const a = arbol(), t = Date.now();
+    for (const [ruta, v] of Object.entries(r)) { const p = ruta.split('/'), u = p.pop()!; let o = a; for (const k of p) o = o[k] ??= {}; if (v === null) delete o[u]; else o[u] = JSON.parse(JSON.stringify(v), (_, x) => (x && x['.ahora'] ? t : x)); }
+    localStorage.setItem(K, JSON.stringify(a)); canal.postMessage(1); avisa();
+  },
+  leer: async (ruta) => coger(arbol(), ruta),
+  oir: (ruta, cb, _f, ultimos) => { let ant = ''; const f = () => { let v = coger(arbol(), ruta); if (v && typeof v === 'object' && !Object.keys(v).length) v = null; if (v && ultimos) v = Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-ultimos)); const s = JSON.stringify(v); if (s !== ant) { ant = s; cb(v); } }; oyentes.add(f); queueMicrotask(f); return () => oyentes.delete(f); },
+};

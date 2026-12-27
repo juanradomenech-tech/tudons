@@ -1,0 +1,23 @@
+name: Probar el directo
+
+# Permisos y recorrido con dos personas, contra el emulador oficial de Firebase.
+on:
+  push:
+    paths: ['src/**', 'packages/**', 'pruebas/**', 'database.rules.json', 'firebase.json', 'package-lock.json', '.github/workflows/directo.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: VITE_EMULADOR=1 npx vite build
+      - run: npx --yes firebase-tools@16 emulators:exec --project demo-tudons --only auth,database "npx vitest run --config vitest.reglas.ts && (npx vite preview --port 4173 & sleep 3; python3 pruebas/web/directo.py /tmp/cap emulador)"

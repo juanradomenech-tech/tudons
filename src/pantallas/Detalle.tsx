@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { buscarPuertos, crearGpx, enKm, horaDePaso, repartirTiempo, segundosHastaCorte, type PuntoRecorrido } from '@tudons/core';
+import { HAY_NUBE } from '../lib/nube';
 import { t } from '../i18n/es';
 import { duracion, ent, fechaLarga, km1, pct } from '../lib/formato';
 import { borrarEvento, guardarEvento, leerEvento, nuevoId, type Evento } from '../lib/eventos';
@@ -30,7 +31,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
 
   const guardar = async (n: Evento) => { try { await guardarEvento(n); setEv(n); setFallo(false); } catch { setFallo(true); } };
   const ponPuntos = (puntos: PuntoRecorrido[]) => { setPunto(null); guardar({ ...ev, puntos: puntos.sort((a, b) => a.km - b.km) }); };
-  const duplicar = async () => { const c = { ...ev, id: nuevoId(), nombre: t.evento.copia(ev.nombre) }; try { await guardarEvento(c); ir(`/evento/${c.id}/editar`); } catch { setFallo(true); } };
+  const duplicar = async () => { const c = { ...ev, nube: undefined, id: nuevoId(), nombre: t.evento.copia(ev.nombre) }; try { await guardarEvento(c); ir(`/evento/${c.id}/editar`); } catch { setFallo(true); } };
   const exportar = () => {
     const url = URL.createObjectURL(new Blob([crearGpx(ev.nombre, r, ev.puntos, (k) => enKm(r, k))], { type: 'application/gpx+xml' }));
     const a = document.createElement('a'); a.href = url; a.download = `${ev.nombre.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'recorrido'}.gpx`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
@@ -54,6 +55,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
           <Dato n={t.evento.objetivo} v={ev.objetivoMin ? `${Math.floor(ev.objetivoMin / 60)}:${String(ev.objetivoMin % 60).padStart(2, '0')}` : <Link to="editar">{t.evento.sinObjetivo}</Link>} u={ev.objetivoMin ? 'h' : undefined} />
         </dl>
       </header>
+      {HAY_NUBE && <section className="banda compartir"><h2>{t.directo.titulo}</h2><p>{t.directo.ofrece}</p><Link className="b" to={ev.nube ? `/directo/${ev.nube}` : `/evento/${ev.id}/directo`}>{ev.nube ? t.directo.abrir : t.directo.compartir}</Link></section>}
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
 
       <section className="banda" aria-label={t.evento.perfil}>

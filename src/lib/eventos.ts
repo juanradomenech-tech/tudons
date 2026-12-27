@@ -5,6 +5,8 @@ export type Modalidad = 'marcha' | 'competicion' | 'entrenamiento';
 export interface Evento {
   id: string; nombre: string; fecha: string; salida: string; zona: string; modalidad: Modalidad;
   objetivoMin: number | null; recorrido: Recorrido; puntos: PuntoRecorrido[]; ejemplo?: boolean;
+  /** Identificador del directo, si se ha compartido. */
+  nube?: string;
 }
 export type Marcas = MarcaGpx[];
 

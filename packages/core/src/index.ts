@@ -8,3 +8,4 @@ export * from './simulador';
 export * from './salida';
 export * from './importar';
 export * from './analisis';
+export * from './directo';

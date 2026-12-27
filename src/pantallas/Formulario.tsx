@@ -43,7 +43,7 @@ export function Formulario() {
     const primero = Object.keys(err)[0]; if (primero) { document.getElementById(`f-${primero}`)?.focus(); return; }
     const nuevo = rec !== orig?.recorrido;
     const puntos = [...(orig?.puntos ?? []).filter((p) => p.km <= rec!.distanciaKm), ...(nuevo ? marcas : [])].sort((a, b) => a.km - b.km);
-    const v: Evento = { id: orig?.id ?? nuevoId(), nombre: f.nombre.trim(), fecha: f.fecha, salida: f.salida, zona: f.zona, modalidad: f.modalidad, objetivoMin: conObj ? min : null, recorrido: rec!, puntos, ...(orig?.ejemplo && !nuevo ? { ejemplo: true } : {}) };
+    const v: Evento = { id: orig?.id ?? nuevoId(), nombre: f.nombre.trim(), fecha: f.fecha, salida: f.salida, zona: f.zona, modalidad: f.modalidad, objetivoMin: conObj ? min : null, recorrido: rec!, puntos, ...(orig?.nube ? { nube: orig.nube } : {}), ...(orig?.ejemplo && !nuevo ? { ejemplo: true } : {}) };
     try { await guardarEvento(v); ir(`/evento/${v.id}`, { replace: true }); } catch { setE({ guardar: t.form.e.guardar }); }
   };
   if (!listo) return null;
