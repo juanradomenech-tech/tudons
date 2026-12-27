@@ -1,0 +1,48 @@
+name: App de iPhone (TestFlight)
+
+# Se lanza a mano. Secretos: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, MATCH_REPO_TOKEN (los mismos que en Glam Date) y GOOGLE_PLIST (GoogleService-Info.plist).
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)" && xcodebuild -version
+      - name: Comprobar secretos
+        env: { APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}', ASC_KEY_ID: '${{ secrets.ASC_KEY_ID }}', ASC_ISSUER_ID: '${{ secrets.ASC_ISSUER_ID }}', ASC_KEY_P8: '${{ secrets.ASC_KEY_P8 }}', MATCH_REPO_TOKEN: '${{ secrets.MATCH_REPO_TOKEN }}', GOOGLE_PLIST: '${{ secrets.GOOGLE_PLIST }}', VITE_FIREBASE_API_KEY: '${{ vars.VITE_FIREBASE_API_KEY }}' }
+        run: |
+          f=""; for s in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 MATCH_REPO_TOKEN GOOGLE_PLIST VITE_FIREBASE_API_KEY; do [ -n "${!s}" ] || f="$f $s"; done
+          [ -z "$f" ] || { echo "::error::Faltan:$f"; exit 1; }
+      - run: npm ci && npm test
+      - run: npm run build:app
+        env: { VITE_FIREBASE_API_KEY: '${{ vars.VITE_FIREBASE_API_KEY }}' }
+      - run: npx cap sync ios
+      - run: python3 scripts/ios_firebase.py
+        env: { GOOGLE_PLIST: '${{ secrets.GOOGLE_PLIST }}' }
+      - name: Descargar los paquetes de Swift (antes de crear el llavero de firma)
+        run: xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App -packageAuthorizationProvider netrc
+      - name: Firmar, compilar y subir
+        working-directory: ios
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          MATCH_GIT_URL: https://x-access-token:${{ secrets.MATCH_REPO_TOKEN }}@github.com/juanradomenech-tech/personal-finance-pro-codigo.git
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+        run: |
+          set -o pipefail
+          export MATCH_PASSWORD=$(printf '%s' "$ASC_KEY_P8" | shasum -a 256 | cut -c1-40)
+          git config --global user.email "ci@juanradomenech.com"; git config --global user.name "GitHub Actions"
+          gem install fastlane --no-document && fastlane beta

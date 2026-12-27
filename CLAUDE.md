@@ -72,6 +72,14 @@
 - **Healthspan (edad WHOOP y ritmo de envejecimiento) no está en la API** (comprobado el 27-12-2026 en su OpenAPI y su lista de cambios): se apunta a mano en `healthspan/{uid}/{fecha}`.
 - Pruebas: `pruebas/whoop.test.ts` y `pruebas/web/whoop.py` (`VITE_NUBE=local`).
 
+## App de iPhone (`ios/`, Capacitor 9)
+- `com.juanradomenech.tudons`, solo iPhone, iOS 16 o posterior. Mismo código que la web; lo propio del iPhone está en `src/lib/nativo.ts` y `packages/gps` (GPS en Swift con permiso «Mientras se usa», sigue con la pantalla apagada).
+- Acceso con Google, Apple y móvil mediante `@capacitor-firebase/authentication` (`skipNativeAuth`): devuelve una credencial que se usa en el SDK web. Dentro de la app, Firebase Auth se abre con `initializeAuth`, nunca `getAuth`.
+- WHOOP vuelve a la web y la web abre `tudons://whoop` (estados que empiezan por «i»).
+- `iphone.yml` (rama `iphone`): compila para el simulador sin firmar y deja capturas en la rama `capturas-iphone`. `testflight.yml`: firma y sube; se lanza a mano y necesita los secretos. `GoogleService-Info.plist` nunca se guarda en el repo: lo coloca `scripts/ios_firebase.py`.
+- La CLI de Capacitor pide Node 24. Compilado y abierto en simulador el 27-12-2026; sin probar en un iPhone real.
+- Pendiente: avisos push, enlaces universales, borrado del chat a los 30 días y Apple Salud.
+
 ## Copia de datos
 - Perfil → «Guardar copia» crea un ZIP con eventos, salidas (con sus originales) y perfil; «Recuperar copia» añade lo que falte, sin cambiar lo que hay. Prueba: `pruebas/web/copia.py`.
 - Los datos van ligados a la dirección de la web: cambiar de dominio exige guardar la copia antes.
