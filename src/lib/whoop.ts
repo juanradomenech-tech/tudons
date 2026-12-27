@@ -4,14 +4,21 @@ import type { Salida } from './salidas';
 import { useSesion } from './sesion';
 
 export interface EstadoWhoop { ultima: number; error?: 'permiso' | 'limite' | 'whoop' | 'otro'; completo?: boolean }
-export interface DiaWhoop { c?: { ini?: number; fin?: number; esf?: number }; r?: { p?: number; rep?: number; vfc?: number }; s?: { fin?: number; dur?: number; rend?: number } }
-export interface EntrenoWhoop { ini?: number; fin?: number; dep?: string; esf?: number; med?: number; max?: number; z?: number[] }
-export interface DatosWhoop { estado?: EstadoWhoop; dias?: Record<string, DiaWhoop>; entrenos?: Record<string, EntrenoWhoop> }
+export interface DiaWhoop { c?: { ini?: number; fin?: number; esf?: number; kj?: number; med?: number; max?: number; pas?: number }; r?: { p?: number; rep?: number; vfc?: number; o2?: number; piel?: number }; s?: { ini?: number; fin?: number; dur?: number; lig?: number; prof?: number; rem?: number; des?: number; cama?: number; cic?: number; int?: number; nec?: number; deu?: number; resp?: number; rend?: number; cons?: number; ef?: number } }
+export interface EntrenoWhoop { ini?: number; fin?: number; dep?: string; esf?: number; med?: number; max?: number; kj?: number; dist?: number; alt?: number; z?: number[] }
+export interface DatosWhoop { estado?: EstadoWhoop; dias?: Record<string, DiaWhoop>; entrenos?: Record<string, EntrenoWhoop>; siestas?: Record<string, { ini?: number; dur?: number }>; cuerpo?: { alt?: number; peso?: number; max?: number } }
+type Oye = (d: DatosWhoop | null) => void;
+/** Un solo oyente para toda la app: el historial no se vuelve a bajar en cada pantalla. */
+let comp: { uid: string; d: DatosWhoop | null | undefined; subs: Set<Oye>; baja: () => void } | null = null;
+function oirWhoop(n: Nube, uid: string, f: Oye) {
+  if (comp?.uid !== uid) { comp?.baja(); const c = { uid, d: undefined as DatosWhoop | null | undefined, subs: new Set<Oye>(), baja: () => {} }; comp = c; const da = (d: DatosWhoop | null) => { c.d = d; c.subs.forEach((g) => g(d)); }; c.baja = n.oir<DatosWhoop>(`whoop/${uid}`, da, () => { if (comp === c) comp = null; da(null); }); }
+  const c = comp!; c.subs.add(f); if (c.d !== undefined) f(c.d); return () => { c.subs.delete(f); };
+}
 
 /** null: no hay conexión con WHOOP; undefined: aún no se sabe. */
 export function useWhoop(activo = true) {
   const { n, uid } = useSesion(), [d, setD] = useState<DatosWhoop | null | undefined>();
-  useEffect(() => { setD(undefined); if (!activo || !n || !uid) return; return n.oir<DatosWhoop>(`whoop/${uid}`, setD, () => setD(null)); }, [n, uid, activo]);
+  useEffect(() => { setD(undefined); if (!uid) { comp?.baja(); comp = null; } if (!activo || !n || !uid) return; return oirWhoop(n, uid, setD); }, [n, uid, activo]);
   return d;
 }
 /** El entreno de WHOOP que más coincide en el tiempo con la salida: al menos, la mitad del más corto. */
@@ -33,7 +40,7 @@ export function recogerVuelta() {
   const q = new URLSearchParams(location.search), estado = q.get('state'); if (!estado || !(q.has('code') || q.has('error'))) return;
   let mio: string | null = null; try { mio = sessionStorage.getItem(ESTADO); sessionStorage.removeItem(ESTADO); } catch { /* sin almacén */ }
   vuelta = q.has('code') && mio === estado ? { codigo: q.get('code')! } : { mal: true };
-  history.replaceState(null, '', `${location.pathname}#/perfil`);
+  history.replaceState(null, '', `${location.pathname}#/cuerpo`);
 }
 export const hayVuelta = () => !!vuelta;
 export const cogerVuelta = () => { const v = vuelta; vuelta = null; return v; };

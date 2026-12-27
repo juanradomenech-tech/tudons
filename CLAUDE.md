@@ -51,6 +51,10 @@
 - Comprobado el 27-12-2026 con datos reales: 48 salidas en la primera consulta; después Garmin respondió 429 (límite) y el historial sigue en la consulta de cada hora.
 - La cuenta interna `…-compute@` necesita dos papeles que Google ya no da por defecto: `cloudbuild.builds.builder` (construir) y `firebasedatabase.admin` (leer y escribir). Estado: `functions/estado.sh`.
 
+## Rumbo (Juanra, 27-12-2026)
+- Tudons es un centro de datos de distintas fuentes y aparatos para analizar el rendimiento del ciclista y mejorarlo. «Cuerpo» reúne lo que no es una salida (hoy, WHOOP; después, Apple Watch y otras); «Salidas», lo que sí. Arriba en Salidas van los totales, medias y marcas de todo lo cargado.
+- Cada dato dice de qué aparato sale. No se promedian aparatos.
+
 ## WHOOP (cualquier cuenta)
 - API v2 con OAuth. `functions/whoop.js`: `whoop` (conectar y desconectar) y `sincronizarWhoop` (cada hora). Secretos `WHOOP_CLIENT_ID` y `WHOOP_CLIENT_SECRET`. Dirección de vuelta: `https://tudons.juanradomenech.com/`, exacta.
 - Claves de cada persona en `servidor/whoop/{uid}` (nadie las lee); datos en `whoop/{uid}`: `dias` (c ciclo, r recuperación, s sueño) y `entrenos`. La clave de renovación cambia en cada uso.
@@ -58,6 +62,8 @@
 - El código de vuelta solo se acepta si ese navegador empezó la conexión. Al desconectar o borrar la cuenta se retira el permiso y se borra todo.
 - Comprobado el 27-12-2026 con datos reales: 14 de 14 salidas coinciden al minuto con su entreno. App de WHOOP en «Sandbox»: 10 personas; con 5 conectadas se puede pedir la ampliación a 100.
 - Error 400 «Cookie Too Large» en api.prod.whoop.com: se arregla borrando las cookies de whoop.com del navegador.
+- Se trae todo el historial y todos los campos de la API (también pasos y medidas). Al añadir un campo, subir `VERSION` en `functions/whoop.js` y se vuelve a traer todo.
+- **Healthspan (edad WHOOP y ritmo de envejecimiento) no está en la API** (comprobado el 27-12-2026 en su OpenAPI y su lista de cambios): se apunta a mano en `healthspan/{uid}/{fecha}`.
 - Pruebas: `pruebas/whoop.test.ts` y `pruebas/web/whoop.py` (`VITE_NUBE=local`).
 
 ## Copia de datos

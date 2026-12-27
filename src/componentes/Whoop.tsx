@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n/es';
-import { crono, diaLocal, ent, fechaCorta, horaLocal, horasMin, km1 } from '../lib/formato';
+import { crono, ent, horaLocal, horasMin, km1 } from '../lib/formato';
 import { useSesion } from '../lib/sesion';
-import { cogerVuelta, desconectar, diasOrdenados, empezar, hayVuelta, mediaDe, terminar, useWhoop, type DiaWhoop, type EntrenoWhoop } from '../lib/whoop';
-import { Dato } from './Dato';
+import { cogerVuelta, desconectar, empezar, hayVuelta, terminar, useWhoop, type DiaWhoop, type EntrenoWhoop } from '../lib/whoop';
 import { Dialogo } from './Dialogo';
 const T = t.whoop;
 
@@ -21,20 +20,6 @@ export function ConexionWhoop() {
     {abre === 'conectar' && <Dialogo titulo={T.aceptoT} onCerrar={cierra}><p>{T.acepto}</p><div className="acciones"><button className="b sec" onClick={cierra}>{t.comun.cancelar}</button><button className="b" onClick={() => haz(async () => { setDice(T.yendo); await empezar(n); }, T.fallo)}>{T.aceptoB}</button></div></Dialogo>}
     {abre === 'quitar' && <Dialogo titulo={T.quitarT} onCerrar={cierra}><p>{T.quitar}</p><div className="acciones"><button className="b sec" onClick={cierra}>{t.comun.cancelar}</button><button className="b rojo" onClick={() => haz(() => desconectar(n), T.falloQuitar)}>{T.desconectar}</button></div></Dialogo>}
   </section>;
-}
-
-/** El último día con recuperación, comparado con la media de los 30 anteriores. */
-export function HoyWhoop() {
-  const w = useWhoop(); if (!w) return null;
-  const l = diasOrdenados(w), i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return null;
-  const d = l[i], ant = l.slice(i + 1, i + 31), dia = diaLocal((d.s?.fin ?? d.c!.ini!) / 1000), hoy = dia === diaLocal(Date.now() / 1000);
-  const m = (f: (x: DiaWhoop) => number | undefined, tx: (x: number) => string) => { const v = mediaDe(ant, f); return v === null ? '' : `. ${T.media(tx(v))}`; };
-  return <section className="whoop"><h2>{hoy ? T.hoy : T.dia(fechaCorta(dia))}</h2><dl className="datos">
-    {d.r?.p !== undefined && <Dato n={T.rec + m((x) => x.r?.p, (x) => `${ent(x)} %`)} v={ent(d.r.p)} u="%" />}
-    {d.r?.vfc !== undefined && <Dato n={T.vfc + m((x) => x.r?.vfc, (x) => `${ent(x)} ms`)} v={ent(d.r.vfc)} u="ms" />}
-    {d.r?.rep !== undefined && <Dato n={T.rep + m((x) => x.r?.rep, (x) => `${ent(x)} lpm`)} v={ent(d.r.rep)} u="lpm" />}
-    {d.s?.dur !== undefined && <Dato n={T.sueno + m((x) => x.s?.dur, (x) => `${horasMin(x * 60)} h`)} v={horasMin(d.s.dur * 60)} u="h" />}
-  </dl><p className="ayuda">{T.segun}</p></section>;
 }
 
 export function ZonasWhoop({ e, d, conZonas }: { e: EntrenoWhoop | null; d: DiaWhoop | null; conZonas: boolean }) {

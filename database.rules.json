@@ -315,6 +315,25 @@
         ".read": "auth != null && auth.uid === $u",
         ".write": "auth != null && auth.uid === $u && !newData.exists()"
       }
+    },
+    "healthspan": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && auth.uid === $u && !newData.exists()",
+        "$f": {
+          ".write": "auth != null && auth.uid === $u && (!newData.exists() || root.child('usuarios/'+$u).exists())",
+          ".validate": "$f.matches(/^20[0-9]{2}-[01][0-9]-[0-3][0-9]$/) && newData.hasChildren(['edad','ritmo'])",
+          "edad": {
+            ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 120"
+          },
+          "ritmo": {
+            ".validate": "newData.isNumber() && newData.val() >= -5 && newData.val() <= 5"
+          },
+          "$otro": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

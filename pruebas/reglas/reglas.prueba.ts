@@ -68,6 +68,10 @@ describe('WHOOP', () => {
     await si(lee('ana', 'whoop/ana')); for (const u of [undefined, 'eva']) for (const r of ['whoop/ana', 'whoop']) await no(lee(u, r)); for (const u of [undefined, 'eva', 'ana']) { await no(lee(u, 'servidor/whoop/ana')); await no(pon(u, { 'servidor/whoop/ana': null })); }
     await no(pon('ana', { 'whoop/ana/dias/1/r': { p: 99 } })); await no(pon('eva', { 'whoop/ana': null })); await si(pon('ana', { 'whoop/ana': null }));
   });
+  it('Healthspan: cada uno apunta lo suyo, con valores posibles', async () => {
+    const r = 'healthspan/ana/2026-12-27', x = { edad: 44.2, ritmo: -0.3 }; await no(pon('ana', { [r]: x })); await si(pon('ana', { 'usuarios/ana': { nombre: 'Ana', condiciones: 1 } })); await si(pon('ana', { [r]: x })); await si(lee('ana', 'healthspan/ana'));
+    for (const u of [undefined, 'eva']) { await no(lee(u, 'healthspan/ana')); await no(pon(u, { [r]: x })); } for (const y of [{ edad: 500, ritmo: 1 }, { edad: 44 }, { ...x, otro: 1 }]) await no(pon('ana', { [r]: y })); await no(pon('ana', { 'healthspan/ana/hoy': x })); await si(pon('ana', { [r]: null }));
+  });
 });
 describe('borrar', () => {
   it('el ciclista borra todo el evento de una vez; un seguidor no', async () => { await crear(); await unir('eva'); await pon('eva', { [`chat/${E}/000000000001`]: msj('eva') }); await pon('ana', { [`directo/${E}`]: P }); const t = Object.fromEntries(['eventos', 'invitaciones', 'entradas', 'vetados', 'miembros', 'directo', 'chat', 'denuncias'].map((k) => [`${k}/${E}`, null])); await no(pon('eva', t)); await si(pon('ana', { ...t, [`misEventos/ana/${E}`]: null })); });

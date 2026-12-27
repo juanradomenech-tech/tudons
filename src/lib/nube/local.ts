@@ -28,7 +28,7 @@ export const nube: Nube = {
     const u = sessionStorage.getItem(S)!, a = arbol(), H = 36e5, h0 = new Date().setHours(0, 0, 0, 0);
     if (d.accion === 'empezar') return { url: `${location.pathname}?code=bueno&state=${d.estado}` } as never;
     if (d.accion === 'desconectar') delete a.whoop?.[u];
-    else { const ent = JSON.parse(localStorage.getItem('tudons-entrenos') ?? '{}'); (a.whoop ??= {})[u] = { estado: { ultima: Date.now(), completo: true }, entrenos: ent, dias: Object.fromEntries(Array.from({ length: 31 }, (_, i) => [i + 1, { c: { ini: h0 - i * 24 * H - H, ...(i ? { fin: h0 - (i - 1) * 24 * H - H } : {}), esf: 9 }, r: { p: i ? 60 : 72, vfc: 58, rep: 48 }, s: { fin: h0 - i * 24 * H, dur: 440 } }])) }; }
+    else { const ent = JSON.parse(localStorage.getItem('tudons-entrenos') ?? '{}'); (a.whoop ??= {})[u] = { estado: { ultima: Date.now(), completo: true }, entrenos: ent, cuerpo: { alt: 1.71, peso: 58, max: 180 }, siestas: { n1: { ini: h0 - 48 * H, dur: 25 } }, dias: Object.fromEntries(Array.from({ length: 200 }, (_, i) => [i + 1, { c: { ini: h0 - i * 24 * H - H, ...(i ? { fin: h0 - (i - 1) * 24 * H - H } : {}), esf: 9 + (i % 5), kj: 9500, pas: 8200 }, r: { p: i ? 60 : 72, vfc: 50 + (i % 9), rep: 48, o2: 96.4, piel: 33.6 }, s: { ini: h0 - i * 24 * H - 5e5, fin: h0 - i * 24 * H + 7 * H, dur: 440, lig: 240, prof: 95, rem: 105, des: 30, nec: 480, deu: 20, int: 7, cic: 5, resp: 14.8, rend: 91, cons: 74, ef: 93 } }])) }; }
     localStorage.setItem(K, JSON.stringify(a)); canal.postMessage(1); avisa(); return { error: null } as never;
   },
   leer: async (ruta) => coger(arbol(), ruta),
