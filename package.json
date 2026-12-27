@@ -1,0 +1,36 @@
+{
+  "name": "tudons",
+  "description": "Prepara, vive y analiza tus marchas ciclistas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:demo": "VITE_DEMO=1 vite build --outDir dist-demo",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.1",
+    "idb-keyval": "^6.3.0",
+    "maplibre-gl": "^6.23.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

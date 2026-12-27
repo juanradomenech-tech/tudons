@@ -1,0 +1,110 @@
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { buscarPuertos, crearGpx, enKm, horaDePaso, repartirTiempo, segundosHastaCorte, type PuntoRecorrido } from '@tudons/core';
+import { t } from '../i18n/es';
+import { duracion, ent, fechaLarga, km1, pct } from '../lib/formato';
+import { borrarEvento, guardarEvento, leerEvento, nuevoId, type Evento } from '../lib/eventos';
+import { useSimulacion } from '../lib/useSimulacion';
+import { Perfil } from '../componentes/Perfil';
+import { FormPunto } from '../componentes/FormPunto';
+import { Dialogo } from '../componentes/Dialogo';
+import { IconoTipo } from '../componentes/Iconos';
+const Mapa = lazy(() => import('../componentes/Mapa'));
+
+export function Detalle() {
+  const { id } = useParams(), [ev, setEv] = useState<Evento | null | undefined>();
+  useEffect(() => { setEv(undefined); leerEvento(id!).then((v) => { setEv(v ?? null); if (v) document.title = `${v.nombre} · ${t.app}`; }, () => setEv(null)); }, [id]);
+  if (ev === undefined) return null;
+  if (ev === null) return <main className="hoja"><p>{t.evento.noExiste}</p><Link className="b" to="/">{t.comun.volver}</Link></main>;
+  return <Vista key={ev.id} ev={ev} setEv={setEv} />;
+}
+
+function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
+  const ir = useNavigate(), r = ev.recorrido;
+  const [km, setKm] = useState<number | null>(null), [punto, setPunto] = useState<PuntoRecorrido | 'nuevo' | null>(null), [borrar, setBorrar] = useState(false), [simula, setSimula] = useState(false), [fallo, setFallo] = useState(false);
+  const puertos = useMemo(() => buscarPuertos(r), [r]);
+  const tiempo = useMemo(() => (ev.objetivoMin ? repartirTiempo(r, ev.objetivoMin * 60) : null), [r, ev.objetivoMin]);
+  const sim = useSimulacion(ev, simula), d = sim.dir;
+  const marcha = simula && d ? { km: d.km, viejo: d.estado === 'sinSenal' } : null;
+
+  const guardar = async (n: Evento) => { try { await guardarEvento(n); setEv(n); setFallo(false); } catch { setFallo(true); } };
+  const ponPuntos = (puntos: PuntoRecorrido[]) => { setPunto(null); guardar({ ...ev, puntos: puntos.sort((a, b) => a.km - b.km) }); };
+  const duplicar = async () => { const c = { ...ev, id: nuevoId(), nombre: t.evento.copia(ev.nombre) }; try { await guardarEvento(c); ir(`/evento/${c.id}/editar`); } catch { setFallo(true); } };
+  const exportar = () => {
+    const url = URL.createObjectURL(new Blob([crearGpx(ev.nombre, r, ev.puntos, (k) => enKm(r, k))], { type: 'application/gpx+xml' }));
+    const a = document.createElement('a'); a.href = url; a.download = `${ev.nombre.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'recorrido'}.gpx`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
+  const paso = (k: number) => { if (!tiempo) return null; const h = horaDePaso(ev.salida, tiempo(k)); return <><b>{h.hora}</b>{h.dia > 0 && <small> {t.evento.dia(h.dia)}</small>}</>; };
+  const margen = (p: PuntoRecorrido) => { const c = segundosHastaCorte(ev.salida, p); return c === null || !tiempo ? null : c - tiempo(p.km); };
+  const prox = d && ([...ev.puntos, { id: 'meta', km: r.distanciaKm, nombre: t.evento.metaPunto }].find((p) => p.km > d.km + 0.05));
+  const porSubir = (desde: number) => { let s = 0; const n = r.km.length; for (let i = Math.max(1, Math.ceil((desde / r.distanciaKm) * (n - 1))); i < n; i++) s += Math.max(0, r.ele[i] - r.ele[i - 1]); return s; };
+
+  return (
+    <main className="evento">
+      <header className="cab">
+        <Link to="/" className="atras">{t.comun.volver}</Link>
+        <h1>{ev.nombre}</h1>
+        <p>{fechaLarga(ev.fecha)}. {t.evento.salida(ev.salida)}. {t.modalidad[ev.modalidad]}{ev.ejemplo ? `. ${t.inicio.ejemplo}` : ''}.</p>
+        <dl className="datos">
+          <div><dt>{t.evento.km}</dt><dd>{km1(r.distanciaKm)} km</dd></div>
+          {r.desnivelPos !== null && <div><dt>{t.evento.desnivel}</dt><dd>{ent(r.desnivelPos)} m</dd></div>}
+          {r.ele.length > 0 && <div><dt>{t.evento.puertos}</dt><dd>{puertos.length}</dd></div>}
+          <div><dt>{t.evento.objetivo}</dt><dd>{ev.objetivoMin ? duracion(ev.objetivoMin * 60) : <Link to="editar">{t.evento.sinObjetivo}</Link>}</dd></div>
+        </dl>
+      </header>
+      {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
+
+      <section className="banda" aria-label={t.evento.perfil}>
+        <Perfil r={r} puntos={ev.puntos} km={km} onKm={setKm} marcha={marcha} onPunto={setPunto} />
+        {!simula ? <button className="b sec" onClick={() => { setKm(null); setSimula(true); }}>{t.sim.abrir}</button> : d && (
+          <div className="sim" data-estado={d.estado}>
+            <div className="sim-cab"><p className="estado" role="status"><i />{t.sim[d.estado]}</p><p className="edad">{d.estado === 'sinSenal' ? t.sim.hace(duracion(d.antiguedad)) : d.estado === 'meta' ? duracion(d.seg) : t.sim.ahora}</p></div>
+            <dl className="datos">
+              <div><dt>{t.sim.recorrido}</dt><dd>{km1(d.km)} km</dd></div><div><dt>{t.sim.faltan}</dt><dd>{km1(r.distanciaKm - d.km)} km</dd></div>
+              <div><dt>{t.sim.media}</dt><dd>{km1(d.seg ? d.km / (d.seg / 3600) : 0)} km/h</dd></div>{r.ele.length > 0 && <div><dt>{t.sim.sube}</dt><dd>{ent(porSubir(d.km))} m</dd></div>}
+            </dl>
+            {prox && <p className="prox">{t.sim.proximo}: <b>{prox.nombre}</b>, {t.sim.a(km1(prox.km - d.km))}</p>}
+            <div className="sim-pie">
+              <fieldset className="mini"><legend className="oculto">{t.sim.velocidad}</legend><div className="opciones">{[60, 300, 900].map((v) => <label key={v}><input type="radio" name="vel" checked={sim.rapidez === v} onChange={() => sim.setRapidez(v)} /><span>×{v}</span></label>)}</div></fieldset>
+              <button className="b sec" onClick={() => (d.estado === 'meta' ? sim.reiniciar() : sim.setCorre(!sim.corre))}>{d.estado === 'meta' ? t.sim.otraVez : sim.corre ? t.sim.pausar : t.sim.seguir}</button>
+              <button className="b texto" onClick={() => setSimula(false)}>{t.sim.parar}</button>
+            </div>
+            <p className="ayuda">{t.sim.nota}</p>
+          </div>)}
+      </section>
+
+      <div className="cuerpo">
+        <div className="col-mapa"><Suspense fallback={<div className="mapa" />}><Mapa r={r} puntos={ev.puntos} km={km} marcha={marcha} /></Suspense></div>
+        <div className="col-listas">
+          <section>
+            <div className="titular"><h2>{t.evento.puntos}</h2><button className="b" onClick={() => setPunto('nuevo')}>{t.evento.anadir}</button></div>
+            {ev.puntos.length === 0 && <p>{t.evento.sinPuntos}</p>}
+            <ol className="ruta">
+              <li><span className="r-km">0</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.salidaPunto}</b></span><span className="r-hora"><b>{ev.salida}</b></span></li>
+              {ev.puntos.map((p) => { const m = margen(p); return (
+                <li key={p.id}><button onClick={() => setPunto(p)} onMouseEnter={() => setKm(p.km)} onFocus={() => setKm(p.km)}>
+                  <span className="r-km">{km1(p.km)}</span><span className="r-ico"><IconoTipo tipo={p.tipo} /></span>
+                  <span className="r-txt"><b>{p.nombre}</b><small>{[p.tipo === 'corte' ? '' : t.punto.tipos[p.tipo], p.corte && t.evento.corteA(p.corte)].filter(Boolean).join('. ')}</small>{m !== null && <small className={m < 0 ? 'tarde' : m < 900 ? 'justo' : 'bien'}>{m < 0 ? t.evento.tarde(duracion(-m)) : t.evento.antes(duracion(m))}</small>}</span>
+                  <span className="r-hora">{paso(p.km)}</span></button></li>); })}
+              <li><span className="r-km">{km1(r.distanciaKm)}</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.metaPunto}</b></span><span className="r-hora">{paso(r.distanciaKm)}</span></li>
+            </ol>
+            <p className="ayuda">{tiempo ? t.evento.notaPaso : t.evento.sinPaso}</p>
+          </section>
+          {r.ele.length > 0 && <section>
+            <h2>{t.evento.listaPuertos}</h2>
+            {puertos.length === 0 ? <p>{t.evento.sinPuertos}</p> : <><ul className="puertos">{puertos.map((p) => (
+              <li key={p.iniKm}><button onClick={() => { setKm(p.finKm); document.querySelector('.banda')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }}>
+                <span className="cat">{p.categoria ?? '–'}<span className="oculto">{p.categoria ? t.evento.categoria(p.categoria) : t.evento.sinCategoria}</span></span>
+                <span className="r-txt"><b>{t.evento.tramo(km1(p.iniKm), km1(p.finKm))}</b><small>{t.evento.detalle(km1(p.longitudKm), pct(p.pendienteMedia), pct(p.pendienteMax))}</small></span>
+                <span className="r-hora"><b>{ent(p.desnivel)} m</b></span></button></li>))}</ul><p className="ayuda">{t.evento.notaPuertos}</p></>}
+          </section>}
+          <section className="mas">
+            {!import.meta.env.VITE_DEMO && <button className="b sec" onClick={exportar}>{t.evento.exportar}</button>}<Link className="b sec" to="editar">{t.comun.editar}</Link><button className="b sec" onClick={duplicar}>{t.comun.duplicar}</button><button className="b texto peligro" onClick={() => setBorrar(true)}>{t.comun.borrar}</button>
+          </section>
+        </div>
+      </div>
+      {punto && <FormPunto punto={punto === 'nuevo' ? null : punto} kmInicial={km} maxKm={r.distanciaKm} onCerrar={() => setPunto(null)} onQuitar={(x) => ponPuntos(ev.puntos.filter((p) => p.id !== x))} onGuardar={(p) => ponPuntos([...ev.puntos.filter((x) => x.id !== p.id), p])} />}
+      {borrar && <Dialogo titulo={t.evento.confirmarBorrar(ev.nombre)} onCerrar={() => setBorrar(false)}><p>{t.evento.confirmarBorrarTexto}</p><div className="acciones"><button className="b sec" onClick={() => setBorrar(false)}>{t.comun.cancelar}</button><button className="b rojo" onClick={async () => { await borrarEvento(ev.id); ir('/', { replace: true }); }}>{t.comun.borrar}</button></div></Dialogo>}
+    </main>
+  );
+}

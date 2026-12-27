@@ -1,0 +1,31 @@
+export interface PuntoGeo { lat: number; lon: number; ele: number | null }
+export interface MarcaGpx { nombre: string; lat: number; lon: number }
+
+/** Recorrido ya tratado: una muestra cada ~20 m, en listas paralelas. */
+export interface Recorrido {
+  km: number[];
+  lat: number[];
+  lon: number[];
+  /** Altitud suavizada en metros. Vacía si el GPX no la trae. */
+  ele: number[];
+  distanciaKm: number;
+  desnivelPos: number | null;
+  desnivelNeg: number | null;
+  esBucle: boolean;
+}
+
+export type Categoria = 'HC' | '1' | '2' | '3' | '4' | null;
+export interface Puerto {
+  iniKm: number; finKm: number; longitudKm: number;
+  desnivel: number; pendienteMedia: number; pendienteMax: number;
+  altitud: number; categoria: Categoria;
+}
+
+export type TipoPunto = 'avituallamiento' | 'control' | 'corte' | 'animar' | 'otro';
+export interface PuntoRecorrido {
+  id: string; km: number; tipo: TipoPunto; nombre: string;
+  /** Hora límite «HH:MM» en la zona del evento. Vale para cualquier tipo. */
+  corte?: string;
+  /** Días después de la salida en que cae el corte (0 = mismo día). */
+  corteDia?: number;
+}
