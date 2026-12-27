@@ -77,6 +77,7 @@
 - Acceso con Google, Apple y móvil mediante `@capacitor-firebase/authentication` (`skipNativeAuth`): devuelve una credencial que se usa en el SDK web. Dentro de la app, Firebase Auth se abre con `initializeAuth`, nunca `getAuth`.
 - WHOOP vuelve a la web y la web abre `tudons://whoop` (estados que empiezan por «i»).
 - `iphone.yml` (rama `iphone`): compila para el simulador sin firmar y deja capturas en la rama `capturas-iphone`. `testflight.yml`: firma y sube; se lanza a mano y necesita los secretos. `GoogleService-Info.plist` nunca se guarda en el repo: lo coloca `scripts/ios_firebase.py`.
+- **TestFlight (decisión de Juanra, 27-12-2026):** se firma desde la rama `tudons` del repo privado `personal-health`, que tiene los secretos y `GoogleService-Info.plist`. Para subir una versión: poner en `version.txt` el commit de este repo y hacer push a esa rama. App Store Connect 6852866076, SKU `tudons-ios`; grupo interno «Juanra» con distribución automática. App de Firebase para iOS: `1:797921164859:ios:177e92dca9b219ce3de61e`.
 - La CLI de Capacitor pide Node 24. Compilado y abierto en simulador el 27-12-2026; sin probar en un iPhone real.
 - Pendiente: avisos push, enlaces universales, borrado del chat a los 30 días y Apple Salud.
 
