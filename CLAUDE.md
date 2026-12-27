@@ -39,7 +39,7 @@
 - Los datos van ligados a la dirección de la web: cambiar de dominio exige guardar la copia antes.
 
 ## Publicación
-- Web: https://juanradomenech-tech.github.io/tudons/ (cada push a `main`; origen de Pages: GitHub Actions; `noindex`).
+- Web: https://tudons.juanradomenech.com (CNAME en Arsys, dominio en GitHub Pages; github.io/tudons redirige; cada push a `main`; origen de Pages: GitHub Actions; `noindex`).
 
 ## Lecciones
 - El trabajador de MapLibre se importa con `?url`. Con `?worker&url` Vite lo reempaqueta y el mapa falla con «e is not defined».
