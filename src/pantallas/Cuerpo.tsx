@@ -29,7 +29,7 @@ export function Cuerpo() {
   const { n, uid, cargando } = useSesion(), w = useWhoop();
   useEffect(() => { document.title = t.app; }, []);
   return <main className="hoja cuerpo-p"><h1>{T.titulo}</h1><p className="entradilla">{T.intro}</p><Proximo /><Seguidos />
-    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Forma w={w} /><Datos w={w} /></> : <><Potencia /><Sueno /><Reloj />{w?.estado && <Healthspan />}</>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
+    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Forma w={w} /><Datos w={w} /></> : <><Sueno /><Reloj />{w?.estado && <Healthspan />}<Potencia /></>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
     {n === null && !cargando && <p className="error">{t.nube.sinConexion}</p>}</main>;
 }
 /** El evento que viene, a un toque. Sin ninguno, invita a crearlo. */
@@ -43,7 +43,7 @@ function Datos({ w }: { w: DatosWhoop }) {
   const l = useMemo(() => diasOrdenados(w), [w]), [per, setPer] = useState(90), [cur, setCur] = useState<number | null>(null), [ver, setVer] = useState(8);
   const series = useMemo(() => M.map((m) => ({ m, p: l.flatMap((d): Punto[] => { const v = m.f(d); return typeof v === 'number' ? [{ t: d.s?.fin ?? d.c!.ini! + DIA / 3, v }] : []; }) })).filter((x) => x.p.length > 1), [l]);
   const entr = useMemo(() => Object.entries(w.entrenos ?? {}).filter(([, e]) => e.ini && e.fin).sort(([, a], [, b]) => b.ini! - a.ini!), [w]);
-  const i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return <><Potencia /><Sueno /><Reloj sinWhoop /><Healthspan /></>;
+  const i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return <><Sueno /><Reloj sinWhoop /><Healthspan /><Potencia /></>;
   const d = l[i], ant = l.slice(i + 1, i + 31), dia = diaLocal((d.s?.fin ?? d.c!.ini!) / 1000), hoy = dia === diaLocal(Date.now() / 1000), s = d.s;
   const m30 = (k: string) => { const m = med(k), v = mediaDe(ant, m.f); return v === null ? '' : `. ${W.media(`${m.tx(v)}${m.u ? `\u00a0${m.u}` : ''}`)}`; };
   const caja = (k: string, v: number | undefined, nombre?: string) => v === undefined ? null : <Dato key={k} n={(nombre ?? med(k).n) + m30(k)} v={med(k).tx(v)} u={med(k).u || undefined} />;
@@ -53,7 +53,6 @@ function Datos({ w }: { w: DatosWhoop }) {
   return <>
     <section className="bloque"><h2>{hoy ? W.hoy : W.dia(fechaCorta(dia))}</h2><dl className="datos">{caja('rec', d.r?.p)}{caja('vfc', d.r?.vfc)}{caja('rep', d.r?.rep)}{caja('sue', s?.dur, W.sueno)}</dl>
       <dl className="datos segunda">{caja('esf', d.c?.esf, d.c?.fin ? T.esf : T.esfHoy)}{caja('pas', d.c?.pas)}{caja('kcal', d.c?.kj === undefined ? undefined : kcal(d.c.kj))}{caja('resp', s?.resp)}{caja('o2', d.r?.o2)}{caja('piel', d.r?.piel)}</dl><p className="ayuda">{W.segun}</p></section>
-    <Potencia />
     <Sueno s={s} tabla={noche} dias={l} />
     <Reloj sinWhoop />
     <Healthspan />
@@ -62,5 +61,6 @@ function Datos({ w }: { w: DatosWhoop }) {
     <section className="bloque"><h2>{T.medias}</h2><div className="rueda"><table className="tabla"><thead><tr><th scope="col">{T.dato}</th>{T.col.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{series.map(({ m }) => <tr key={m.k}><td>{m.n}{m.u && <small> ({m.u})</small>}</td>{cols.map((c, j) => { const v = mediaDe(c, m.f); return <td key={j}>{v === null ? '–' : m.tx(v)}</td>; })}</tr>)}</tbody></table></div>{sie.length > 0 && <p className="ayuda">{T.siestas(ent(sie.length), h(sie.reduce((a, x) => a + x.dur!, 0) / sie.length))}</p>}</section>
     {entr.length > 0 && <section className="bloque"><h2>{T.entrenos}</h2><ul className="fuentes">{entr.slice(0, ver).map(([id, e]) => <li key={id}><b>{t.deportes[e.dep ?? ''] ?? (e.dep ? e.dep.replace(/[-_]/g, ' ') : t.deportes.otro)}</b><small>{fechaCorta(diaLocal(e.ini! / 1000))}, {horaLocal(e.ini! / 1000)}. {horasMin((e.fin! - e.ini!) / 1000)} h</small><small>{[e.esf !== undefined && `${W.esf0} ${km1(e.esf)}`, e.med && `${ent(e.med)} lpm (${W.maximo} ${ent(e.max ?? e.med)})`, e.kj && `${ent(kcal(e.kj))} kcal`, e.dist && e.dist > 100 && `${km1(e.dist / 1000)} km`].filter(Boolean).join('. ')}</small></li>)}</ul>{entr.length > ver && <div className="acciones izq"><button className="b sec" onClick={() => setVer(ver + 20)}>{T.mas}</button></div>}</section>}
     <section className="bloque"><h2>{T.medidas}</h2>{b ? <table className="tabla sueltos"><tbody>{([[T.peso, b.peso && `${km1(b.peso)} kg`], [T.alt, b.alt && `${ent(b.alt * 100)} cm`], [T.max, b.max && `${ent(b.max)} lpm`]] as [string, string | undefined][]).filter((x) => x[1]).map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody></table> : <p className="ayuda">{T.faltaMedidas}</p>}</section>
+    <Potencia />
   </>;
 }

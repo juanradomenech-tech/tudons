@@ -147,3 +147,4 @@
 - «Tu mes» (`MesDatos.tsx`, `src/lib/mesDatos.ts`): carga en bici, esfuerzo, recuperación y sueño por días, alineados. El día es el de despertarse; el esfuerzo de hoy no entra en la media.
 - «Tu potencia, mes a mes» (`Potencia.tsx`, `src/lib/potencia.ts`): mejores 1, 5, 20 y 60 min de cada mes. Dato de Juanra: FTP 240 W de una prueba con Garmin de enero de 2025; sus últimos 90 días estiman 180 W.
 - «Carga y recuperación» se ve por días (por defecto: es «Tu mes», `MesDatos.tsx`, dentro de este bloque), semanas (8) o meses (12). Juanra no quiere perder los días. `Paneles.tsx` es el gráfico común: columnas alineadas, una medida por panel, el sueño por fases y lo que está en curso, hueco.
+- «Tu potencia, mes a mes» va la última de la portada (lo pidió Juanra).
