@@ -4,7 +4,6 @@ import { Dato } from '../componentes/Dato';
 import { Forma } from '../componentes/Forma';
 import { Healthspan } from '../componentes/Healthspan';
 import { Potencia } from '../componentes/Potencia';
-import { MesDatos } from '../componentes/MesDatos';
 import { Reloj } from '../componentes/Reloj';
 import { Sueno } from '../componentes/Sueno';
 import { Tendencia, type Punto } from '../componentes/Tendencia';
@@ -54,7 +53,6 @@ function Datos({ w }: { w: DatosWhoop }) {
   return <>
     <section className="bloque"><h2>{hoy ? W.hoy : W.dia(fechaCorta(dia))}</h2><dl className="datos">{caja('rec', d.r?.p)}{caja('vfc', d.r?.vfc)}{caja('rep', d.r?.rep)}{caja('sue', s?.dur, W.sueno)}</dl>
       <dl className="datos segunda">{caja('esf', d.c?.esf, d.c?.fin ? T.esf : T.esfHoy)}{caja('pas', d.c?.pas)}{caja('kcal', d.c?.kj === undefined ? undefined : kcal(d.c.kj))}{caja('resp', s?.resp)}{caja('o2', d.r?.o2)}{caja('piel', d.r?.piel)}</dl><p className="ayuda">{W.segun}</p></section>
-    <MesDatos l={l} />
     <Potencia />
     <Sueno s={s} tabla={noche} dias={l} />
     <Reloj sinWhoop />

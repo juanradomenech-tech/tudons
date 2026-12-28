@@ -10,7 +10,7 @@ export interface Serie { k: 'carga' | 'horas' | 'esf' | 'rec' | 'sueno'; n: stri
 const redondos = (m: number, l: number[]) => { const p = l.find((x) => m / x <= 3) ?? l[l.length - 1] * Math.ceil(m / l[l.length - 1] / 3); return Array.from({ length: Math.max(1, Math.ceil(m / p)) + 1 }, (_, i) => i * p); };
 /** Cómo se escribe y se escala cada medida. La recuperación y el esfuerzo tienen tope fijo, para comparar periodos. */
 const M: Record<Serie['k'], { tx: (v: number) => string; u: string; ejes: (m: number) => number[]; eje?: (v: number) => number; nivel?: (v: number) => string }> = {
-  carga: { tx: ent, u: '', ejes: (m) => redondos(m, [25, 50, 100, 200, 500, 1000]) }, horas: { tx: (v) => horasMin(v * 3600), u: ' h', ejes: (m) => redondos(m, [2, 5, 10, 20, 50]) }, esf: { tx: km1, u: '', ejes: () => [0, 7, 14, 21] },
+  carga: { tx: ent, u: '', ejes: (m) => redondos(m, [25, 50, 100, 200, 500, 1000]) }, horas: { tx: (v) => horasMin(Math.round(v * 3600)), u: ' h', ejes: (m) => redondos(m, [2, 5, 10, 20, 50]) }, esf: { tx: km1, u: '', ejes: () => [0, 7, 14, 21] },
   rec: { tx: ent, u: ' %', ejes: () => [0, 50, 100], nivel: (v) => (v >= 67 ? 'alta' : v >= 34 ? 'media' : 'baja') }, sueno: { tx: (v) => horasMin(v * 60), u: ' h', ejes: (m) => (m > 540 ? [0, 240, 480, 720] : [0, 240, 480]), eje: (v) => v / 60 },
 };
 export const escrito = (k: Serie['k'], v: number | null) => (v === null ? '–' : `${M[k].tx(v)}${M[k].u}`);

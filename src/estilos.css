@@ -142,3 +142,4 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
 @media (max-width: 640px) { .pa-f { display: grid; grid-template-columns: 1fr 1fr; } }
 .pa-f small, .mes-dice span small { white-space: nowrap; margin: 0; font-size: .9rem; } @media (max-width: 640px) { .pa-f, .mes-dice { gap: 6px 12px; font-size: .92rem; } .pa-f span, .mes-dice span { gap: 5px; } .pa-f b, .mes-dice span b { font-size: 1rem; } }
 @media (max-width: 380px) { .pa-f, .mes-dice { grid-template-columns: 1fr; } }
+.mes-c .noche-cab { margin-top: 24px; } .mes-c .noche-cab h3 { margin: 0; font: 700 1.5rem var(--cond); letter-spacing: 1px; }
