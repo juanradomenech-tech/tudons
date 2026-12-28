@@ -53,7 +53,7 @@ export const es = {
     e: { otro: 'No se ha podido activar. Si Apple te ha cobrado, pulsa «Restaurar compras».', otraCuenta: 'Esa suscripción ya está en otra cuenta de Tudons. Entra con esa cuenta.', nada: 'No hay ninguna suscripción a Tudons en esta cuenta de Apple.', precios: 'No se han podido leer los precios. Comprueba la conexión y vuelve a entrar.', gestionar: 'No se ha podido abrir. Ve a Ajustes, tu nombre, Suscripciones.' },
   },
   legal: { titulo: 'Condiciones y privacidad' },
-  menu: { eventos: 'Eventos', salidas: 'Salidas', cuerpo: 'Cuerpo', conectores: 'Conectores', perfil: 'Perfil' },
+  menu: { eventos: 'Eventos', salidas: 'Salidas', cuerpo: 'Estado', conectores: 'Conectores', perfil: 'Perfil' },
   conectores: {
     titulo: 'Conectores', intro: 'Conecta tus aparatos una vez y sus datos llegarán solos.', sinCuenta: 'Entra en tu cuenta para conectar tus aparatos.', conectado: 'Conectado.', alDia: (h: string) => `Conectado. Última consulta: ${h}.`, verSalidas: 'Ver mis salidas', verCuerpo: 'Ver mis datos',
     garmin: 'Tus salidas llegan solas, cada hora, desde Garmin Connect.',
@@ -117,7 +117,7 @@ export const es = {
     despues: (a: string, na: number, b: string, nb: number) => `Tras tus días más duros (${na}), a la mañana siguiente te recuperas al ${a} % de media. Tras los días sin bici (${nb}), al ${b} %. Son pocos días: tómalo como una pista.`,
   },
   cuerpo: {
-    titulo: 'Cuerpo', intro: 'Cómo descansas, te recuperas y te esfuerzas, para entrenar mejor.', sinCuenta: 'Entra en tu cuenta para conectar tus aparatos y ver aquí sus datos.', fuentes: 'De dónde salen los datos',
+    titulo: 'Estado', intro: 'Cómo descansas, te recuperas y te esfuerzas, para entrenar mejor.', sinCuenta: 'Entra en tu cuenta para conectar tus aparatos y ver aquí sus datos.', fuentes: 'De dónde salen los datos',
     esfHoy: 'Esfuerzo de hoy hasta ahora, de 0 a 21', esf: 'Esfuerzo, de 0 a 21', pasos: 'Pasos', kcal: 'Calorías del día', resp: 'Respiraciones por minuto', o2: 'Oxígeno en sangre', piel: 'Temperatura de la piel',
     fase: { des: 'Despierto', rem: 'REM', lig: 'Ligero', prof: 'Profundo' }, durF: (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`), hipno: 'Fases del sueño a lo largo de la noche', toca: 'Toca el gráfico para ver cada tramo.', tramo: (f: string, a: string, b: string, d: string) => `${f}, de ${a} a ${b}: ${d}`,
     nocheDel: (f: string) => `Noche del ${f}`, antes: 'Anterior', despues: 'Siguiente', segunW: 'Tu última noche, según WHOOP', fuenteS: (f: string) => `Medido por ${f}, leído de Apple Salud. No sale de este iPhone. Puede no coincidir con WHOOP: cada uno mide a su manera.`,

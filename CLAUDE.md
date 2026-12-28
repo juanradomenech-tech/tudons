@@ -130,3 +130,4 @@
 ## Conectores y menú (28-12-2026)
 - `/conectores` (`src/pantallas/Conectores.tsx`, filas `Conector`) reúne Garmin, WHOOP, Apple Watch e importar archivos. Cuerpo y Salidas solo enseñan datos. Lo nuevo que se pueda conectar va aquí. WHOOP vuelve a `#/conectores`.
 - El menú tiene cinco opciones: arriba en pantallas anchas; abajo, fijo y con iconos, hasta 640 px. Una sexta no cabría.
+- 28-12-2026: la sección «Cuerpo» se llama «Estado» en pantalla; en el código y en la dirección sigue siendo `cuerpo`.
