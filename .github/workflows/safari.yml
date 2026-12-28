@@ -1,0 +1,23 @@
+name: Probar el mapa en Safari
+
+# El editor de recorridos, con el motor de Safari.
+on:
+  push:
+    branches: [main]
+    paths: ['src/componentes/Trazar.tsx', 'src/lib/trazado.ts', 'src/estilos.css', 'pruebas/web/trazar.py', '.github/workflows/safari.yml']
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip install -q playwright && /tmp/v/bin/playwright install webkit
+      - run: (npx vite preview --port 4173 & sleep 4; /tmp/v/bin/python pruebas/web/trazar.py /tmp/cap webkit)
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: safari, path: /tmp/cap }

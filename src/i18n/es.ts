@@ -1,3 +1,5 @@
+/** Con ratón se hace clic; con el dedo se toca. */
+const RATON = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches, TOCA = RATON ? 'Haz clic' : 'Toca';
 /** Todos los textos de la app. Para otro idioma, se copia este archivo y se traduce. */
 export const es = {
   local: 'es-ES',
@@ -44,9 +46,9 @@ export const es = {
   },
   trazar: {
     titulo: 'Dibujar recorrido', dibujar: 'Dibujarlo en el mapa', seguir: 'Cambiar el dibujo', hecho: 'Dibujado por ti', ofrece: 'Sube un GPX o dibuja tu propio recorrido.',
-    busca: 'Pueblo, puerto o calle', buscaB: 'Buscar', buscando: 'Buscando', nada: 'No se ha encontrado ese sitio.', eBusca: 'No se ha podido buscar. Vuelve a intentarlo.', anade: 'Añadir',
-    via: 'Por dónde', vias: { carretera: 'Carretera', gravel: 'Gravel' }, sube: 'm +', calcula: 'Calculando la ruta', primero: 'Toca el mapa donde empieza tu recorrido.', segundo: 'Toca el siguiente punto por el que quieres pasar.',
-    ayuda: 'Sigue tocando para alargarlo, o toca la línea para añadir un paso. Arrastra un punto o tócalo para quitarlo.', quitar: (n: number) => `Quitar el punto ${n}`,
+    busca: 'Pueblo, puerto o calle', buscaB: 'Buscar', buscando: 'Buscando', nada: 'No se ha encontrado ese sitio.', eBusca: 'No se ha podido buscar. Vuelve a intentarlo.', anade: 'Añadir a la ruta', sale: 'Salir de aquí',
+    via: 'Por dónde', vias: { carretera: 'Carretera', gravel: 'Gravel' }, sube: 'm +', calcula: 'Calculando la ruta', primero: `${TOCA} en el mapa donde empieza tu recorrido`, segundo: `Ahora ${TOCA.toLowerCase()} en el siguiente sitio por el que quieres pasar`, busco: 'También puedes buscar un pueblo o un puerto y elegirlo en la lista.',
+    ayuda: RATON ? 'Sigue haciendo clic para alargarlo, o haz clic en la línea para añadir un paso. Arrastra un punto para moverlo; un clic lo quita.' : 'Sigue tocando para alargarlo, o toca la línea para añadir un paso. Arrastra un punto o tócalo para quitarlo.', quitar: (n: number) => `Quitar el punto ${n}`,
     volver: 'Volver a la salida', idaVuelta: 'Ida y vuelta', vaciar: 'Borrar todo', usar: 'Usar este recorrido', otra: 'Volver a intentar', tope: (n: number) => `Has llegado al máximo de ${n} puntos.`,
     mal: { lejos: (n: number) => `No sale un camino entre el punto ${n} y el ${n + 1}. Acércalos o mueve uno a una carretera.`, red: (_: number) => 'No se ha podido calcular la ruta. Comprueba tu conexión.' },
     sinMapa: 'No se ha podido cargar el mapa. Comprueba tu conexión.', credito: 'Ruta calculada con Valhalla o BRouter y datos de OpenStreetMap. Comprueba el estado y las normas de cada vía antes de salir.',
