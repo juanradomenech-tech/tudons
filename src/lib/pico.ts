@@ -120,3 +120,10 @@ export function aprende(cs: Carga[], tests: Test[], hoy: string): Aprendido {
 export function dudosas<S extends { id: string; inicio: number; ejemplo?: boolean; resumen: { mejores: Record<number, number> } }>(ss: S[], ya: ReadonlySet<string>, ahora: number, dias = 7): { s: S; w: number }[] {
   const w = (s: S) => s.resumen.mejores[1200] ?? 0, l = ss.filter((s) => !s.ejemplo && w(s) > 0); return l.filter((s) => s.inicio * 1000 > ahora - dias * DIA && !ya.has(s.id)).filter((s) => { const antes = l.filter((x) => x !== s && x.inicio < s.inicio && x.inicio > s.inicio - 90 * 86400).map(w); return antes.length >= 3 && w(s) >= 0.97 * Math.max(...antes); }).map((s) => ({ s, w: w(s) })).sort((a, b) => b.s.inicio - a.s.inicio);
 }
+export type Vista = 'todo' | 'mes' | 'quincena' | 'semana';
+const mas = (d: string, n: number) => iso(num(d) + n);
+/** Primer y último día del mes, la quincena o la semana de un día. */
+export function ventana(d: string, v: Exclude<Vista, 'todo'>): [string, string] {
+  const [a, m, n] = d.split('-').map(Number), fin = new Date(Date.UTC(a, m, 0)).getUTCDate(), en = (x: number) => `${d.slice(0, 8)}${String(x).padStart(2, '0')}`; if (v === 'mes') return [en(1), en(fin)]; if (v === 'quincena') return n <= 15 ? [en(1), en(15)] : [en(16), en(fin)];
+  const l = mas(d, -((new Date(`${d}T12:00Z`).getUTCDay() + 6) % 7)); return [l, mas(l, 6)];
+}
