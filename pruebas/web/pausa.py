@@ -1,0 +1,10 @@
+"""Autopausa en una ruta propia, con el ciclista simulado (VITE_NUBE=local)."""
+import pathlib, re, sys
+from playwright.sync_api import sync_playwright, expect
+CAP = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/cap"); expect.set_options(timeout=60000); AQUI = pathlib.Path(__file__).parent.parent
+with sync_playwright() as pw:
+    p = pw.chromium.launch().new_context(locale="es-ES", viewport={"width": 393, "height": 852}, device_scale_factor=2, is_mobile=True, has_touch=True).new_page(); f = []; p.on("pageerror", lambda e: f.append(str(e))); p.route(re.compile("openfreemap"), lambda r: r.abort())
+    p.goto("http://localhost:4173/#/nuevo"); p.locator("#f-gpx").set_input_files(str(AQUI / "gpx" / "bucle.gpx")); p.locator("#f-nombre").fill("Mi ruta"); p.get_by_label("Fecha").fill("2027-05-02"); p.get_by_label("Hora de salida").fill("08:00"); p.locator("#f-objetivo").fill("1"); p.get_by_role("button", name="Crear evento").click()
+    p.get_by_role("button", name="Añadir punto").click(); d = p.get_by_role("dialog"); d.get_by_text("Avituallamiento", exact=True).click(); d.get_by_label("Nombre").fill("Fuente"); d.get_by_label("Kilómetro").fill("3"); d.get_by_role("button", name="Guardar").click(); expect(p.locator(".ruta")).to_contain_text("Fuente")
+    p.get_by_role("link", name="Compartir en directo").click(); p.get_by_label("Número de móvil").fill("600000021"); p.get_by_role("button", name="Enviar código").click(); p.get_by_label("Código de 6 cifras").fill("123456"); p.get_by_role("button", name="Entrar").click(); p.get_by_label("Nombre").fill("Ana"); p.get_by_role("checkbox").first.check(); p.get_by_role("button", name="Continuar").click()
+    p.get_by_role("button", name="Probar con un ciclista simulado").click(); expect(p.locator(".vivo .ancho", has_text=re.compile("En marcha, sin paradas|En pausa"))).to_be_visible(); p.screenshot(path=str(CAP / "pausa.png")); expect(p.locator(".chat")).to_contain_text("Ha llegado"); tx = p.locator(".ruta").inner_text(); assert "Pasaste a las" in tx, tx; print(re.findall(r"Pasaste a las[^\n]*", tx)); assert not f, f

@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { estadoVisto, preverPaso, type Posicion, type PuntoRecorrido } from '@tudons/core';
 import { t } from '../i18n/es';
-import { duracion, ent, fechaLarga, horaZona, km1 } from '../lib/formato';
+import { crono, duracion, ent, fechaLarga, horaZona, km1 } from '../lib/formato';
 import { guardarEvento, leerEvento, leerEventos } from '../lib/eventos';
 import { sincronizar } from '../lib/cuenta';
 import { abrir, borrarDirecto, dejar, enlace, publicar, quitar, renovarEnlace, textoError, unirse, type EventoNube, type EventoVivo, type Miembro, type Yo } from '../lib/directo';
@@ -65,7 +65,7 @@ function Vista({ n, uid, yo, id, ev }: Base & { ev: EventoVivo }) {
     <section className="banda" aria-label={T.titulo}>
       <div className="vivo" data-estado={est}>
         <div className="sim-cab"><p className="estado" role="status"><i />{est === 'espera' && soy ? T.esperaTu : T[est]}</p>{pos && viva && <p className="edad">{ahora - pos.t > 45_000 ? T.hace(duracion(Math.max(60_000, ahora - pos.t) / 1000)) : T.ahora}</p>}</div>
-        {pos && <dl className="datos">{soy && em.modo && em.dif !== null && <Dato ancho n={Math.abs(em.dif) < 15 ? t.pasos.clavado : em.dif > 0 ? t.pasos.detras : t.pasos.delante} v={difCorta(em.dif)} />}{meta && <Dato ancho n={T.llega} v={T.entre(h(meta.min), h(meta.max))} />}<Dato n={t.sim.recorrido} v={km1(pos.km)} u="km" /><Dato n={t.sim.faltan} v={km1(r.distanciaKm - pos.km)} u="km" />{sube !== null && <Dato n={t.sim.sube} v={ent(sube)} u="m" />}</dl>}
+        {pos && <dl className="datos">{soy && em.modo && em.reloj && <Dato ancho n={em.reloj.pausa ? t.pasos.enPausa : t.pasos.enMarcha} v={crono(em.reloj.marcha)} />}{soy && em.modo && em.dif !== null && <Dato ancho n={Math.abs(em.dif) < 15 ? t.pasos.clavado : em.dif > 0 ? t.pasos.detras : t.pasos.delante} v={difCorta(em.dif)} />}{meta && <Dato ancho n={T.llega} v={T.entre(h(meta.min), h(meta.max))} />}<Dato n={t.sim.recorrido} v={km1(pos.km)} u="km" /><Dato n={t.sim.faltan} v={km1(r.distanciaKm - pos.km)} u="km" />{sube !== null && <Dato n={t.sim.sube} v={ent(sube)} u="m" />}</dl>}
         {ultimo && <div className={`paso-av${(ultimo.dif ?? 0) > 60 ? ' tarde' : ''}`} role="status"><b>{textoPaso(ultimo, ev.zona).titulo}</b><span>{textoPaso(ultimo, ev.zona).texto}</span></div>}
         {pos?.fuera && viva && <p>{T.fuera}</p>}
         {soy && <div className="mando">{em.modo ? <><button className="b" onClick={em.terminar}>{T.terminar}</button><p>{em.modo === 'sim' ? T.simulando : `${T.compartiendo} ${(ES_APP ? T.pantallaApp : T.pantalla)}`}</p></> : <><button className="b" onClick={() => em.empezar('gps')}>{T.empezar}</button><p>{T.consentimiento} {(ES_APP ? T.pantallaApp : T.pantalla)}{ev.puntos.length > 0 && ` ${t.pasos.explica}`}</p><button className="b sec" onClick={() => em.empezar('sim')}>{T.probar}</button></>}{em.aviso && <p className="error" role="alert">{T.gps[em.aviso]}</p>}</div>}

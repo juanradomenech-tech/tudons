@@ -107,7 +107,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
                   <span className="r-hora">{fila(p.id) ?? paso(p.km)}</span></button></li>); })}
               <li><span className="r-km">{km1(r.distanciaKm)}</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.metaPunto}</b>{difer(META)}</span><span className="r-hora">{fila(META) ?? paso(r.distanciaKm)}</span></li>
             </ol>
-            <p className="ayuda">{hecho ? t.fue.notaPuntos : directo.length ? t.fue.notaDirecto : tiempo ? `${t.evento.notaPaso} ${t.evento.notaDesde[cuentaDesde(ev)]}` : t.evento.sinPaso}</p>
+            <p className="ayuda">{hecho ? t.fue.notaPuntos[cuentaDesde(ev)] : directo.length ? t.fue.notaDirecto : tiempo ? `${t.evento.notaPaso} ${t.evento.notaDesde[cuentaDesde(ev)]}` : t.evento.sinPaso}</p>
           </section>
           {r.ele.length > 0 && <section>
             <h2>{t.evento.listaPuertos}</h2>
