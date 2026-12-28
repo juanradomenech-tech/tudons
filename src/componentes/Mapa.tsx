@@ -1,24 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { GeoJSONSource, LngLatBounds, Map as MapaGL, Marker, NavigationControl, setWorkerUrl, type StyleSpecification } from 'maplibre-gl';
-import trabajador from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import { GeoJSONSource, LngLatBounds, Map as MapaGL, Marker, NavigationControl, type StyleSpecification } from 'maplibre-gl';
 import { enKm, type PuntoRecorrido, type Recorrido } from '@tudons/core';
 import { t } from '../i18n/es';
-
-// Se sirve tal cual: si Vite lo vuelve a empaquetar, el mapa falla con «e is not defined».
-setWorkerUrl(trabajador);
-/** Para cambiar de proveedor de mapas basta con esta dirección. */
-const ESTILO = import.meta.env.VITE_MAPA_ESTILO || 'https://tiles.openfreemap.org/styles/dark';
-const VACIO: StyleSpecification = { version: 8, sources: {}, layers: [{ id: 'fondo', type: 'background', paint: { 'background-color': '#0b0b0b' } }] };
-
-async function estilo(): Promise<{ s: StyleSpecification; falla: boolean }> {
-  if (import.meta.env.VITE_DEMO) return { s: VACIO, falla: true };
-  try {
-    const r = await fetch(ESTILO, { signal: AbortSignal.timeout(8000) });
-    if (!r.ok) throw new Error(String(r.status));
-    return { s: await r.json(), falla: false };
-  } catch { return { s: VACIO, falla: true }; }
-}
+import { estilo } from '../lib/mapa';
 
 interface Props { r: Recorrido; puntos: PuntoRecorrido[]; km: number | null; marcha?: { km: number; viejo: boolean; lat?: number; lon?: number } | null }
 export default function Mapa({ r, puntos, km, marcha }: Props) {

@@ -14,3 +14,4 @@ export * from './noche';
 export * from './lugares';
 export * from './realizado';
 export * from './pausa';
+export * from './trazado';

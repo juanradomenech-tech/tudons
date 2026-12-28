@@ -136,3 +136,8 @@
 - WHOOP admite 10 personas (`PLAZAS` en `functions/whoop.js`). Para pedir 100 exige 5 conectadas; había 1. Llenas, `empezar` devuelve `lleno` y Conectores propone Apple Salud.
 - Apple Salud vale para cualquier aparato que escriba ahí. Cada medida sale de un solo aparato (`elegirSerie`): Apple si tiene datos de las dos últimas semanas; si no, el más reciente. Con WHOOP conectado directamente no se enseña lo que WHOOP guarda en Salud. Las noches sin fases se enseñan sin gráfico.
 - Garmin Connect Developer Program (Starter): solicitud enviada por Juanra el 28-12-2026. Wahoo: preguntado por su acuerdo antes de aceptarlo (solicitud 2355504).
+
+## Dibujar recorridos (28-12-2026)
+- En «Crear evento», «Dibujarlo en el mapa» (`src/componentes/Trazar.tsx`, `src/lib/trazado.ts`, `packages/core/src/trazado.ts`). No usa Google Maps: sus condiciones prohíben mostrar sus rutas en otro mapa y guardar las coordenadas más de 30 días.
+- Calcula tramo a tramo con el servidor público de BRouter (perfiles `fastbike` y `gravel`; corta a 1 s, por eso los tramos largos necesitan puntos intermedios) y busca con Nominatim (solo al pulsar, máximo 1 por segundo). **Antes de cobrar o de tener muchos usuarios: servidor BRouter propio** (es libre) y otro buscador.
+- 28-12-2026: Juanra quiere que por ahora los cambios vayan solo a la web, sin subir TestFlight, para no gastar en GitHub.

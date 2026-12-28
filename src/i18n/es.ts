@@ -42,6 +42,15 @@ export const es = {
     guardada: (e: number, s: number) => `Copia creada con ${e} ${e === 1 ? 'evento' : 'eventos'} y ${s} ${s === 1 ? 'salida' : 'salidas'}. Comprueba que el archivo se ha guardado.`, nada: 'Todavía no tienes eventos ni salidas que guardar.',
     recuperada: (e: number, s: number) => `Añadido: ${e} ${e === 1 ? 'evento' : 'eventos'} y ${s} ${s === 1 ? 'salida' : 'salidas'}.`, yaEstaba: 'Todo lo de esta copia ya estaba aquí.', eGuardar: 'No se ha podido crear la copia.', eRecuperar: 'Este archivo no es una copia de Tudons o está dañado.',
   },
+  trazar: {
+    titulo: 'Dibujar recorrido', dibujar: 'Dibujarlo en el mapa', seguir: 'Cambiar el dibujo', hecho: 'Dibujado por ti', ofrece: 'Sube un GPX o dibuja tu propio recorrido.',
+    busca: 'Pueblo, puerto o calle', buscaB: 'Buscar', buscando: 'Buscando', nada: 'No se ha encontrado ese sitio.', eBusca: 'No se ha podido buscar. Vuelve a intentarlo.', anade: 'Añadir',
+    via: 'Por dónde', vias: { carretera: 'Carretera', gravel: 'Gravel' }, sube: 'm +', calcula: 'Calculando la ruta', primero: 'Toca el mapa donde empieza tu recorrido.', segundo: 'Toca el siguiente punto por el que quieres pasar.',
+    ayuda: 'Sigue tocando para alargarlo, o toca la línea para añadir un paso. Arrastra un punto o tócalo para quitarlo.', quitar: (n: number) => `Quitar el punto ${n}`,
+    volver: 'Volver a la salida', idaVuelta: 'Ida y vuelta', vaciar: 'Borrar todo', usar: 'Usar este recorrido', otra: 'Volver a intentar', tope: (n: number) => `Has llegado al máximo de ${n} puntos.`,
+    mal: { lejos: (n: number) => `No sale un camino entre el punto ${n} y el ${n + 1}. Acércalos o mueve uno a una carretera.`, red: (_: number) => 'No se ha podido calcular la ruta. Comprueba tu conexión.' },
+    sinMapa: 'No se ha podido cargar el mapa. Comprueba tu conexión.', credito: 'Ruta calculada por BRouter con datos de OpenStreetMap. Comprueba el estado y las normas de cada vía antes de salir.',
+  },
   suscripcion: {
     titulo: 'Tu suscripción', siempre: 'Tienes Tudons completo, sin pagar.', gratis: (d: number, f: string) => `${d === 1 ? 'Te queda 1 día' : `Te quedan ${d} días`} gratis, hasta el ${f}. No se cobra nada si no te suscribes.`,
     fin: 'Tus 30 días gratis o tu suscripción han terminado. Tus eventos, tus salidas y tus análisis siguen aquí. Para crear eventos, compartirlos en directo o importar salidas necesitas una suscripción.',

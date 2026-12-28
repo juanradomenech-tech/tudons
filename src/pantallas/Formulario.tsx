@@ -1,18 +1,21 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { crearRecorrido, ErrorGpx, leerGpx, situar, type PuntoRecorrido, type Recorrido, type Desde, tipoDeNombre } from '@tudons/core';
 import { t } from '../i18n/es';
 import { ent, km1 } from '../lib/formato';
 import { cuentaDesde, guardarEvento, leerEvento, nuevoId, zonaLocal, type Evento, type Modalidad } from '../lib/eventos';
+import type { Dibujo } from '../componentes/Trazar';
 import { Silueta } from '../componentes/Perfil';
 
 type Err = Partial<Record<'gpx' | 'nombre' | 'fecha' | 'salida' | 'objetivo' | 'guardar', string>>;
 const zonas = (() => { try { return Intl.supportedValuesOf('timeZone'); } catch { return ['Europe/Madrid']; } })();
 
+/** Dibujar necesita el mapa de verdad; en la demostración no hay. */
+const Trazar = lazy(() => import('../componentes/Trazar')), HAY_TRAZO = !import.meta.env.VITE_DEMO;
 export function Formulario() {
   const { id } = useParams(), ir = useNavigate();
   const [orig, setOrig] = useState<Evento | null>(null), [listo, setListo] = useState(!id);
-  const [rec, setRec] = useState<Recorrido | null>(null), [marcas, setMarcas] = useState<PuntoRecorrido[]>([]), [archivo, setArchivo] = useState(''), [leyendo, setLeyendo] = useState(false);
+  const [rec, setRec] = useState<Recorrido | null>(null), [marcas, setMarcas] = useState<PuntoRecorrido[]>([]), [archivo, setArchivo] = useState(''), [leyendo, setLeyendo] = useState(false), [traza, setTraza] = useState(false), [dibujo, setDibujo] = useState<Dibujo>({ hitos: [], via: 'carretera' });
   const [f, setF] = useState({ nombre: '', fecha: '', salida: '', zona: zonaLocal(), modalidad: 'marcha' as Modalidad, desde: 'salgo' as Desde, h: '', m: '' }), [e, setE] = useState<Err>({});
   const pon = (k: keyof typeof f) => (x: { target: { value: string } }) => { setF((s) => ({ ...s, [k]: x.target.value })); setE((s) => ({ ...s, [k === 'h' || k === 'm' ? 'objetivo' : k]: undefined })); };
 
@@ -23,7 +26,7 @@ export function Formulario() {
     setLeyendo(true); setE((x) => ({ ...x, gpx: undefined }));
     try {
       const g = leerGpx(await file.text()), r = crearRecorrido(g.puntos);
-      setRec(r); setArchivo(file.name);
+      setRec(r); setArchivo(file.name); setDibujo({ hitos: [], via: 'carretera' });
       setMarcas(g.marcas.flatMap((w) => { const a = situar(r, w.lat, w.lon); return a.distanciaM < 300 ? [{ id: nuevoId(), km: a.km, tipo: tipoDeNombre(w.nombre ?? ''), nombre: w.nombre || t.punto.tipos.otro }] : []; }));
       if (g.nombre) { setF((s) => (s.nombre ? s : { ...s, nombre: g.nombre!.slice(0, 80) })); setE((s) => ({ ...s, nombre: undefined })); }
     } catch (x) { setE((s) => ({ ...s, gpx: t.form.e[x instanceof ErrorGpx ? x.codigo : 'no-es-gpx'] })); }
@@ -55,9 +58,9 @@ export function Formulario() {
       <form onSubmit={enviar} noValidate>
         <div className={`subir${rec ? ' con' : ''}`} onDragOver={(x) => x.preventDefault()} onDrop={(x) => { x.preventDefault(); elegir(x.dataTransfer.files[0]); }}>
           <div className="subir-txt"><b>{t.form.gpx}</b>
-            {rec ? <p className="cifras"><span>{km1(rec.distanciaKm)} km</span>{rec.desnivelPos !== null && <span>{t.subida(ent(rec.desnivelPos))}</span>}{archivo && <span className="arch">{archivo}</span>}</p> : <p>{t.form.ayudaGpx}</p>}
+            {rec ? <p className="cifras"><span>{km1(rec.distanciaKm)} km</span>{rec.desnivelPos !== null && <span>{t.subida(ent(rec.desnivelPos))}</span>}{archivo && <span className="arch">{archivo}</span>}</p> : <p>{HAY_TRAZO ? t.trazar.ofrece : t.form.ayudaGpx}</p>}
             {orig && archivo && orig.puntos.length > 0 && <p>{t.form.aviso}</p>}
-            <label className={`b ${rec ? 'sec' : ''}`}>{leyendo ? t.form.leyendo : rec ? t.form.cambiar : t.form.elegir}<input id="f-gpx" type="file" className="oculto" onChange={(x) => { elegir(x.target.files?.[0]); x.target.value = ''; }} aria-describedby="e-gpx" /></label>{er('gpx')}</div>
+            <label className={`b ${rec ? 'sec' : ''}`}>{leyendo ? t.form.leyendo : rec ? t.form.cambiar : t.form.elegir}<input id="f-gpx" type="file" className="oculto" onChange={(x) => { elegir(x.target.files?.[0]); x.target.value = ''; }} aria-describedby="e-gpx" /></label>{HAY_TRAZO && <button type="button" className="b sec" onClick={() => setTraza(true)}>{dibujo.hitos.length ? t.trazar.seguir : t.trazar.dibujar}</button>}{er('gpx')}{HAY_TRAZO && !rec && <p className="ayuda">{t.form.ayudaGpx}</p>}{archivo === t.trazar.hecho && <p className="ayuda">{t.trazar.credito}</p>}</div>
           {rec && rec.ele.length > 0 && <Silueta r={rec} alto={110} />}
         </div>
         <label className="campo">{t.form.nombre}<input id="f-nombre" value={f.nombre} maxLength={80} onChange={pon('nombre')} aria-invalid={!!e.nombre} aria-describedby="e-nombre" />{er('nombre')}</label>
@@ -72,6 +75,7 @@ export function Formulario() {
         {er('guardar')}
         <div className="acciones"><Link className="b sec" to={id ? `/evento/${id}` : '/eventos'}>{t.comun.cancelar}</Link><button className="b" disabled={leyendo}>{id ? t.form.guardar : t.form.crearBoton}</button></div>
       </form>
+      {traza && <Suspense fallback={null}><Trazar dibujo={dibujo} onCerrar={(d) => { setDibujo(d); setTraza(false); }} onUsar={(r, d) => { setDibujo(d); setRec(r); setMarcas([]); setArchivo(t.trazar.hecho); setE((x) => ({ ...x, gpx: undefined })); setTraza(false); }} /></Suspense>}
     </main>
   );
 }
