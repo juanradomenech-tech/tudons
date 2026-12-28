@@ -74,6 +74,13 @@ export const es = {
     sensores: 'Potenciómetro, pulso y cadencia', sensoresTxt: 'No hace falta conectarlos aquí. Si tu ciclocomputador los graba, vienen dentro de cada salida.',
     marcas: 'Wahoo, Hammerhead, Polar, Suunto y COROS', faltan: (m: string) => `Las salidas de ${m} todavía no llegan solas a tu cuenta. Mientras tanto, importa su archivo.`,
   },
+  strava: {
+    txt: 'Trae todo tu historial con el archivo que Strava te entrega: incluye el original de cada salida, con sus vatios y su pulso. Las que ya tienes no se duplican. Las nuevas no llegan solas: las normas de Strava no dejan que otra app guarde tus datos más de 7 días.',
+    pide: 'Pide tu archivo en Strava', pide2: ' con «Solicitar descarga».', baja: 'En unas horas te llegará un correo con el enlace. Descarga el ZIP, mejor en el ordenador, y no lo abras.', elige: 'Vuelve aquí y elige ese ZIP.', boton: 'Elegir el ZIP de Strava', para: 'Parar', barra: 'Historial de Strava leído',
+    va: (a: number, b: number) => `Leyendo ${a} de ${b} salidas en bici.`, fin: 'Historial de Strava cargado.', parada: (a: number, b: number) => `Parado en ${a} de ${b}. Elige otra vez el ZIP para terminar.`, noCierres: 'No cierres esta página hasta que termine.',
+    cuenta: (c: { nuevas: number; repetidas: number; unidas: number; otras: number; malas: number }) => [`Nuevas: ${c.nuevas}`, `ya las tenías: ${c.repetidas + c.unidas}`, c.otras && `de otros deportes: ${c.otras}`, c.malas && `no se han podido leer: ${c.malas}`].filter(Boolean).join('; ') + '.',
+    noVale: 'Ese no es el archivo de Strava, o está incompleto. Descárgalo otra vez y elige el ZIP sin abrirlo.', sitio: 'No se ha podido guardar. Libera espacio en este aparato y elige otra vez el ZIP: seguirá por donde iba.',
+  },
   salidas: {
     titulo: 'Mis salidas', verMas: (n: number) => `Ver más (quedan ${n})`, importar: 'Importar salidas', leyendo: 'Leyendo archivos', volver: 'Mis salidas',
     vacioTitulo: 'Todavía no tienes salidas', vacio: 'Importa el archivo de tu ciclocomputador o reloj. Valen FIT, GPX y el ZIP de Garmin.',

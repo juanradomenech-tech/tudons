@@ -151,3 +151,4 @@
 - `Curva.tsx` + `src/lib/forma42.ts`: medias exponenciales de 42 y 7 días; la frescura de un día es la de la víspera; las 6 primeras semanas no se enseñan; con un evento a 60 días o menos, previsión con la carga media de 28 días.
 - `Intensidad.tsx` + `src/lib/intensidad.ts`: segundos por vatio y por pulsación de cada salida, calculados una vez y guardados en `tudons-histogramas` (IndexedDB). No subir `VERSION_CALCULO` por algo así: rehace de golpe todas las salidas. Suave/medio/fuerte agrupa las zonas (75 y 105 % del FTP; 70 y 80 % del pulso máximo).
 - `Anios.tsx` + `src/lib/anios.ts`: acumulado por años con las fechas alineadas (año de 366 días).
+- **Strava** (`src/lib/strava.ts`, `Strava.tsx`, prueba `pruebas/web/strava.py`): sin API, a propósito. Sus normas (API Policy, junio de 2026) prohíben guardar los datos más de 7 días, analizarlos y juntarlos con otros. Se importa el ZIP que Strava entrega a cada persona, leyendo solo el índice y las salidas en bici.
