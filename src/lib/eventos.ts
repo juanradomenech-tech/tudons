@@ -23,7 +23,12 @@ export const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : Array.fr
 /** Los puntos importados antes de deducir su tipo se quedaron como «Otro»: se corrigen al leerlos. */
 export const conTipo = (l: PuntoRecorrido[]) => l.map((p) => (p.tipo === 'otro' ? { ...p, tipo: tipoDeNombre(p.nombre) } : p));
 const alDia = (e: Evento): Evento => ({ ...e, puntos: conTipo(e.puntos) });
-export const leerEventos = async () => ((await values(almacen)) as Evento[]).map(alDia).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.nombre.localeCompare(b.nombre));
+export const leerEventos = async () => ((await values(almacen)) as Evento[]).map(alDia).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.salida.localeCompare(b.salida) || a.nombre.localeCompare(b.nombre));
+/** Próximos, del más cercano al más lejano; realizados, del más reciente al más antiguo. `hechos`: los de hoy que ya se han corrido. */
+export function repartir<E extends Pick<Evento, 'id' | 'fecha' | 'salida'>>(evs: E[], hoy: string, hechos: ReadonlySet<string>) {
+  const ya = (e: E) => e.fecha < hoy || (e.fecha === hoy && hechos.has(e.id)), l = [...evs].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.salida.localeCompare(b.salida));
+  return { proximos: l.filter((e) => !ya(e)), realizados: l.filter(ya).reverse() };
+}
 export const leerEvento = async (id: string) => { const e = await get<Evento>(id, almacen); return e && alDia(e); };
 /** `mod` solo se indica al traerlo de la cuenta. */
 export const guardarEvento = async (e: Evento, mod?: number) => { await set(e.id, { ...e, mod: mod ?? Date.now() }, almacen); if (!mod && !e.ejemplo) haCambiado(); };

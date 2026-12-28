@@ -117,3 +117,12 @@
 - `suscripciones/{uid}`: `alta` (la pone la app una vez, con la hora del servidor), `siempre` (Juanra), `probar` (enseña la suscripción a una sola cuenta con el cobro apagado), `hasta`, `producto`, `renueva`, `entorno`. El mismo cálculo está en `src/lib/suscripcion.ts` y en `database.rules.json`: cambiar los dos a la vez.
 - Servidor: `functions/suscripcion.js` comprueba la firma de Apple; funciones `suscripcion` (activar y restaurar) y `avisosApple` (avisos de la App Store, versión 2). `servidor/compras/{id}` dice de quién es cada compra.
 - La web no enlaza a ningún pago (Apple rechazó otra app por eso, norma 3.1.1).
+
+## Eventos: próximos y realizados (28-12-2026)
+- `repartir()` en `src/lib/eventos.ts`: próximos del más cercano al más lejano; realizados del más reciente al más antiguo. Uno de hoy pasa a realizado cuando hay una salida que sigue su recorrido o el iPhone marcó la meta (`hechosHoy`).
+
+## Otras marcas (investigado el 28-12-2026, sin programar)
+- Ya funciona a mano con cualquiera: importar su FIT, GPX o ZIP. Los sensores (potenciómetro, pulso, cadencia) vienen dentro del archivo del ciclocomputador.
+- Wahoo (cloud-api.wahooligan.com): alta inmediata en modo de pruebas (250 peticiones al día), OAuth, aviso al terminar la salida y FIT. Producción, con revisión.
+- Hammerhead Karoo: cuenta de desarrollador y aceptar su licencia. Polar AccessLink: alta libre, últimos 30 días. Suunto y COROS: solicitud y revisión.
+- Las altas y las licencias las acepta Juanra; las credenciales van a Secret Manager (sin el secreto creado, el despliegue de funciones falla).

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { aUtc, carga, compararConEvento, type Paso, type Realizado } from '@tudons/core';
+import { aUtc, carga, compararConEvento, META, type Paso, type Realizado } from '@tudons/core';
 import { alLlegar } from './cambios';
 import { cuentaDesde, type Evento } from './eventos';
 import { hoyIso } from './formato';
@@ -24,6 +24,10 @@ async function buscar(ev: Evento): Promise<Hecho | null> {
   if (!mejor) return null;
   const yo = await leerCiclista(), d = deducir(todas, ev.ejemplo), ftp = (!ev.ejemplo && yo.ftp) || d.aparato.ftp || d.ftp, { x } = mejor;
   return { ...mejor, carga: ftp && !Number.isNaN(x.wNorm) ? carga(x.wNorm, ftp, x.total - x.parado).carga : null, peso: ev.ejemplo ? null : yo.peso };
+}
+/** Eventos de hoy que ya se han corrido: hay una salida que sigue su recorrido o el iPhone marcó la meta. */
+export async function hechosHoy(evs: Evento[]): Promise<Set<string>> {
+  const hoy = hoyIso(), r = new Set<string>(); for (const e of evs) if (e.fecha === hoy && (pasosDelDirecto(e).some((p) => p.ids.includes(META)) || (await buscar(e).catch(() => null)))) r.add(e.id); return r;
 }
 /** undefined mientras se busca. Se rehace al llegar una salida nueva o al cambiar el evento. */
 export function useHecho(ev: Evento) {

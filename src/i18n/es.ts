@@ -141,7 +141,7 @@ export const es = {
     e: { peso: 'Escribe un peso entre 30 y 200 kg.', fcMax: 'Escribe un pulso entre 120 y 230.', ftp: 'Escribe un FTP entre 50 y 600 W.', guardar: 'No se ha podido guardar en este dispositivo.' },
   },
   inicio: {
-    titulo: 'Mis eventos', crear: 'Crear evento', ejemplo: 'Ejemplo inventado', pasados: 'Ya corridos',
+    titulo: 'Mis eventos', crear: 'Crear evento', ejemplo: 'Ejemplo inventado', proximos: 'Próximos eventos', realizados: 'Eventos realizados', sinProximos: 'No tienes ningún evento próximo.', hechoHoy: 'Hecho hoy',
     vacioTitulo: 'Todavía no tienes eventos', vacio: 'Sube el GPX de tu próxima marcha y verás el perfil, los puertos y las horas de paso.',
     ejemplos: 'Ver con recorridos de ejemplo', hoy: 'Es hoy', manana: 'Es mañana', faltan: (n: number) => `Faltan ${n} días`,
     borrado: (n: string) => `Has borrado «${n}».`,

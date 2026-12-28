@@ -102,3 +102,4 @@ html, #root { overflow-x: clip; } html { overscroll-behavior-x: none; }
 @media (min-width: 960px) { .como-fue { padding-inline: max(var(--pad), calc((100% - 1320px) / 2 + var(--pad))); } }
 .como-fue > *:not(.b) { padding-inline: 0 !important; } .como-fue > .b { width: auto !important; justify-self: start; display: inline-flex; padding-inline: 24px !important; } .como-fue > h2 { margin-bottom: 12px; } .titular-fue { max-width: 60ch; }
 .planes { display: grid; gap: 14px; margin-top: 14px; justify-items: start; } .planes fieldset { width: 100%; } .planes .opciones label, .planes .opciones span { width: 100%; } .planes .opciones span { flex-wrap: wrap; } .planes small { width: 100%; }
+.grupo > h2 { margin: 0 0 18px; } .grupo + .grupo { margin-top: 56px; }
