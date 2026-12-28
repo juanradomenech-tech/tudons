@@ -1,4 +1,4 @@
-import { media, porSegundo, potenciaNormalizada } from './analisis';
+import { media, PAUSA, porSegundo, potenciaNormalizada, VEL_PARADO } from './analisis';
 import { crearSeguidor } from './directo';
 import { crearPasos, type Desde, type Paso } from './pasos';
 import { buscarPuertos } from './recorrido';
@@ -11,12 +11,14 @@ export interface PuertoHecho { puerto: Puerto; seg: number; previsto: number | n
 export interface Realizado {
   salio: number; llego: number | null; pasos: Paso[]; hastaKm: number;
   /** De la salida a la meta, o hasta donde se llegó. */
-  total: number; parado: number; vel: number; dif: number | null;
+  total: number; parado: number;
+  /** Paradas de 15 s o más, con el km del recorrido. */
+  paradas: { km: number; seg: number }[]; vel: number; dif: number | null;
   /** Diferencia con el objetivo a lo largo del recorrido, en segundos. */
   curva: { km: number[]; dif: number[] } | null;
   puertos: PuertoHecho[]; w: number; wNorm: number; fc: number; fcMax: number; cad: number; kj: number;
 }
-const ok = (x: number) => !Number.isNaN(x), PAUSA = 60, VEL_PARADO = 1.5;
+const ok = (x: number) => !Number.isNaN(x);
 
 /** null si la salida no pasa por el recorrido o apenas lo toca. */
 export function compararConEvento(r: Recorrido, puntos: PuntoRecorrido[], objetivoSeg: number | null, salidaMs: number, salida: string, desde: Desde, inicioSeg: number, s: Series): Realizado | null {
@@ -38,12 +40,15 @@ export function compararConEvento(r: Recorrido, puntos: PuntoRecorrido[], objeti
   const plan = objetivoSeg ? repartirTiempo(r, objetivoSeg) : null, fin = llego ?? ts[ts.length - 1], total = (fin - salio) / 1000;
   const i0 = Math.max(0, s.t.findIndex((x) => (inicioSeg + x) * 1000 >= salio - 2000)), i1 = is[is.length - 1], tr = (v: number[], a = i0, b = i1) => v.slice(a, b + 1), pot = s.ene ?? s.w;
   let mueve = 0; for (let i = i0 + 1; i <= i1; i++) { const dt = s.t[i] - s.t[i - 1]; if (dt <= PAUSA && s.vel[i] >= VEL_PARADO) mueve += dt; }
+  const paradas: Realizado['paradas'] = [], kmDe = (i: number) => { let a = 0; while (a < is.length - 1 && is[a] < i) a++; return km[a]; };
+  // Con pausa automática el aparato deja un hueco; sin ella, registros a velocidad casi nula.
+  let desdeI = -1; for (let i = i0 + 1; i <= i1; i++) { const q = s.t[i] - s.t[i - 1] > PAUSA || s.vel[i] < VEL_PARADO; if (q && desdeI < 0) desdeI = i - 1; if ((!q || i === i1) && desdeI >= 0) { const seg = s.t[q ? i : i - 1] - s.t[desdeI]; if (seg >= 15) paradas.push({ km: kmDe(desdeI), seg }); desdeI = -1; } }
   const w1 = porSegundo(tr(s.t), tr(pot)), fcs = tr(s.fc).filter(ok), tieneW = tr(s.w).some((x) => x > 0);
   const conObj = pasos.find((p) => p.objetivo !== null), cero = conObj && plan ? conObj.objetivo! - plan(conObj.km) * 1000 : salio;
   let curva: Realizado['curva'] = null;
   if (plan) { const n = 240, ks: number[] = [], ds: number[] = []; for (let j = 0; j <= n; j++) { const x = (j / n) * r.distanciaKm, q = en(x); if (!q) break; ks.push(x); ds.push(j === 0 ? (salio - cero) / 1000 : (q.t - cero) / 1000 - plan(x)); } if (llego !== null && ks[ks.length - 1] < r.distanciaKm) { ks.push(r.distanciaKm); ds.push((llego - cero) / 1000 - plan(r.distanciaKm)); } curva = { km: ks, dif: ds }; }
   return {
-    salio, llego, pasos, hastaKm, total, parado: Math.max(0, total - mueve), vel: total ? (hastaKm / total) * 3600 : NaN,
+    salio, llego, pasos, hastaKm, total, parado: Math.max(0, total - mueve), paradas, vel: total ? (hastaKm / total) * 3600 : NaN,
     dif: plan ? (llego !== null ? (llego - cero) / 1000 - plan(r.distanciaKm) : (fin - cero) / 1000 - plan(hastaKm)) : null, curva,
     puertos: (r.ele.length ? buscarPuertos(r) : []).flatMap((p) => { const a = en(p.iniKm), b = en(p.finKm); if (!a || !b) return []; const seg = (b.t - a.t) / 1000; return [{ puerto: p, seg, previsto: plan ? plan(p.finKm) - plan(p.iniKm) : null, w: tieneW ? media(porSegundo(tr(s.t, a.i, b.i), tr(pot, a.i, b.i))) : NaN, fc: media(tr(s.fc, a.i, b.i)), vam: seg ? (p.desnivel / seg) * 3600 : NaN }]; }),
     w: tieneW ? media(w1) : NaN, wNorm: tieneW ? potenciaNormalizada(w1) : NaN, fc: fcs.length ? media(fcs) : NaN, fcMax: fcs.length ? fcs.reduce((a, b) => Math.max(a, b)) : NaN,

@@ -6,9 +6,9 @@ import type { Grabacion, Series } from './salida';
 /** Al cambiar un cálculo se sube este número y los resúmenes guardados se rehacen solos. */
 export const VERSION_CALCULO = 3;
 /** Un hueco de más de 10 s sin registros es una pausa del dispositivo. */
-const PAUSA = 10;
+export const PAUSA = 10;
 /** Por debajo de 3 km/h se considera parado. */
-const VEL_PARADO = 3;
+export const VEL_PARADO = 3;
 
 const ok = (x: number) => !Number.isNaN(x);
 export const media = (a: number[]) => { let s = 0, n = 0; for (const x of a) if (ok(x)) { s += x; n++; } return n ? s / n : NaN; };

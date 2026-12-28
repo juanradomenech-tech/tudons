@@ -14,9 +14,11 @@ const T = t.fue, hay = (x: number | null | undefined): x is number => typeof x =
 /** Dónde se perdió y dónde se ganó más tiempo entre dos puntos seguidos. */
 export function tramosClave(x: Realizado, salida: string, meta: string) {
   const l = x.pasos.filter((p) => p.dif !== null); if (l.length < 2) return [];
-  let dA = x.curva?.dif[0] ?? 0, nA = salida; const v = l.map((p) => { const n = p.meta ? meta : p.nombre, q = { de: nA, a: n, d: p.dif! - dA }; dA = p.dif!; nA = n; return q; });
+  let dA = x.curva?.dif[0] ?? 0, nA = salida, kA = -1; const v = l.map((p) => { const n = p.meta ? meta : p.nombre, q = { de: nA, a: n, d: p.dif! - dA, q: x.paradas.reduce((a, z) => a + (z.km > kA && z.km <= p.km ? z.seg : 0), 0) }; kA = p.km; dA = p.dif!; nA = n; return q; });
   const peor = v.reduce((a, b) => (b.d > a.d ? b : a)), mejor = v.reduce((a, b) => (b.d < a.d ? b : a));
-  return [...(peor.d >= 20 ? [T.perdiste(peor.de, peor.a, duracionHabla(peor.d))] : []), ...(mejor.d <= -20 ? [T.ganaste(mejor.de, mejor.a, duracionHabla(mejor.d))] : [])];
+  // Lo que se habría tardado sin parar, si las paradas cambian la lectura.
+  const sin = x.dif === null || x.llego === null || x.parado < 60 ? null : x.dif - x.parado;
+  return [...(sin !== null ? [Math.abs(sin) < 15 ? T.sinPararJusto(duracionHabla(x.parado)) : T.sinParar(duracionHabla(x.parado), duracionHabla(sin), sin > 0)] : []), ...(peor.d >= 20 ? [T.perdiste(peor.de, peor.a, duracionHabla(peor.d), peor.q >= 15 ? duracionHabla(peor.q) : '')] : []), ...(mejor.d <= -20 ? [T.ganaste(mejor.de, mejor.a, duracionHabla(mejor.d))] : [])];
 }
 
 /** Diferencia con el objetivo a lo largo del recorrido: arriba, por delante; abajo, por detrás. */
