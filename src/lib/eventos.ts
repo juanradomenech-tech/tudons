@@ -1,16 +1,20 @@
 import { clear, createStore, del, get, set, values } from 'idb-keyval';
 import { apuntarBorrado, haCambiado } from './cambios';
-import { tipoDeNombre, type MarcaGpx, type PuntoRecorrido, type Recorrido } from '@tudons/core';
+import { tipoDeNombre, type Desde, type MarcaGpx, type PuntoRecorrido, type Recorrido } from '@tudons/core';
 
 export type Modalidad = 'marcha' | 'competicion' | 'entrenamiento';
 export interface Evento {
   id: string; nombre: string; fecha: string; salida: string; zona: string; modalidad: Modalidad;
   objetivoMin: number | null; recorrido: Recorrido; puntos: PuntoRecorrido[]; ejemplo?: boolean;
+  /** Desde cuándo se cuenta el tiempo. */
+  desde?: Desde;
   /** Identificador del directo, si se ha compartido. */
   nube?: string;
   /** Hora del último cambio, para saber qué versión es la buena. */
   mod?: number;
 }
+/** Si no se ha elegido: con cortes horarios manda la hora oficial; sin ellos, cuándo se sale de verdad. */
+export const cuentaDesde = (e: Pick<Evento, 'desde' | 'puntos'>): Desde => e.desde ?? (e.puntos.some((p) => p.corte) ? 'oficial' : 'salgo');
 export type Marcas = MarcaGpx[];
 
 // Se guarda en el dispositivo y, si hay cuenta, `cuenta.ts` lo lleva a ella.

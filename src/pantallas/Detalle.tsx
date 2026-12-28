@@ -6,7 +6,7 @@ import { HAY_NUBE } from '../lib/nube';
 import { alLlegar } from '../lib/cambios';
 import { t } from '../i18n/es';
 import { duracion, ent, fechaLarga, km1, pct } from '../lib/formato';
-import { borrarEvento, guardarEvento, leerEvento, nuevoId, type Evento } from '../lib/eventos';
+import { borrarEvento, cuentaDesde, guardarEvento, leerEvento, nuevoId, type Evento } from '../lib/eventos';
 import { useSimulacion } from '../lib/useSimulacion';
 import { Perfil } from '../componentes/Perfil';
 import { FormPunto } from '../componentes/FormPunto';
@@ -93,7 +93,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
                   <span className="r-hora">{paso(p.km)}</span></button></li>); })}
               <li><span className="r-km">{km1(r.distanciaKm)}</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.metaPunto}</b></span><span className="r-hora">{paso(r.distanciaKm)}</span></li>
             </ol>
-            <p className="ayuda">{tiempo ? t.evento.notaPaso : t.evento.sinPaso}</p>
+            <p className="ayuda">{tiempo ? `${t.evento.notaPaso} ${t.evento.notaDesde[cuentaDesde(ev)]}` : t.evento.sinPaso}</p>
           </section>
           {r.ele.length > 0 && <section>
             <h2>{t.evento.listaPuertos}</h2>

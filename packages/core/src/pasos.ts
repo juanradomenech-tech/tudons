@@ -4,19 +4,21 @@ import type { PuntoRecorrido, Recorrido, TipoPunto } from './tipos';
 
 /** Paso real por un punto. `dif` en segundos frente al objetivo: positivo, por detrás. `corte`: segundos de margen. */
 export interface Paso { ids: string[]; nombre: string; km: number; t: number; objetivo: number | null; dif: number | null; corte: number | null; meta?: true }
+/** Desde cuándo se cuenta el tiempo: al echar a rodar o a la hora oficial de salida. */
+export type Desde = 'salgo' | 'oficial';
 export interface Memoria { salio: number | null; hechos: string[] }
 const CERCA_KM = 0.15, HORA = 3600_000;
 export const META = 'meta';
 
 /**
  * Avisa al cruzar cada punto, con la hora interpolada entre dos lecturas del GPS.
- * Si se sale a menos de una hora de la hora oficial, el objetivo son las horas de la lista (cuenta lo que se tarde en cruzar la línea).
- * Si no, es un entrenamiento y se cuenta desde que se echa a rodar.
+ * «salgo»: se cuenta desde que se echa a rodar, sea la hora que sea.
+ * «oficial»: el objetivo son las horas de la lista y salir tarde cuenta, siempre que se salga a menos de una hora de la hora oficial.
  */
-export function crearPasos(r: Recorrido, puntos: PuntoRecorrido[], objetivoSeg: number | null, salidaMs: number, salida: string, previa?: Memoria | null) {
+export function crearPasos(r: Recorrido, puntos: PuntoRecorrido[], objetivoSeg: number | null, salidaMs: number, salida: string, previa: Memoria | null, desde: Desde) {
   const plan = objetivoSeg ? repartirTiempo(r, objetivoSeg) : null, mem: Memoria = previa ? { salio: previa.salio, hechos: [...previa.hechos] } : { salio: null, hechos: [] };
-  const lista = [...puntos].filter((p) => p.km > 0.05 && p.km < r.distanciaKm - 0.05).sort((a, b) => a.km - b.km); let ant: Posicion | null = null, primera: Posicion | null = null;
-  const oficial = () => mem.salio !== null && Math.abs(mem.salio - salidaMs) <= HORA, cero = () => (oficial() ? salidaMs : mem.salio!);
+  const lista = [...puntos].filter((p) => p.km > 0.05 && p.km < r.distanciaKm - 0.05).sort((a, b) => a.km - b.km); let ant: Posicion | null = null, primera: Posicion | null = null, arranque = 0;
+  const oficial = () => desde === 'oficial' && mem.salio !== null && Math.abs(mem.salio - salidaMs) <= HORA, cero = () => (oficial() ? salidaMs : mem.salio!);
   const objetivo = (km: number) => (plan && mem.salio !== null ? cero() + plan(km) * 1000 : null);
   return {
     memoria: mem,
@@ -24,7 +26,7 @@ export function crearPasos(r: Recorrido, puntos: PuntoRecorrido[], objetivoSeg: 
     ahora: (p: Posicion) => { const o = p.km > 0.3 ? objetivo(p.km) : null; return o === null ? null : (p.t - o) / 1000; },
     lee(p: Posicion): Paso[] {
       primera ??= p; const a = ant ?? p; ant = p;
-      if (mem.salio === null) { if (p.km - primera.km < 0.1 && p.km < 0.3) return []; mem.salio = primera.km > 0.3 ? p.ini : a.t; }
+      if (mem.salio === null) { if (p.km - primera.km <= 0.015 || !arranque) arranque = p.t; if (p.km - primera.km < 0.1 && p.km < 0.3) return []; mem.salio = primera.km > 0.3 ? p.ini : arranque; }
       const cruce = (km: number) => (p.km > a.km ? a.t + ((Math.max(km, a.km) - a.km) / (p.km - a.km)) * (p.t - a.t) : p.t), res: Paso[] = [];
       for (const q of lista) {
         if (p.km < q.km || mem.hechos.includes(q.id)) continue;

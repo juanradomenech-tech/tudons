@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { crearRecorrido, ErrorGpx, leerGpx, situar, type PuntoRecorrido, type Recorrido, tipoDeNombre } from '@tudons/core';
+import { crearRecorrido, ErrorGpx, leerGpx, situar, type PuntoRecorrido, type Recorrido, type Desde, tipoDeNombre } from '@tudons/core';
 import { t } from '../i18n/es';
 import { ent, km1 } from '../lib/formato';
-import { guardarEvento, leerEvento, nuevoId, zonaLocal, type Evento, type Modalidad } from '../lib/eventos';
+import { cuentaDesde, guardarEvento, leerEvento, nuevoId, zonaLocal, type Evento, type Modalidad } from '../lib/eventos';
 import { Silueta } from '../componentes/Perfil';
 
 type Err = Partial<Record<'gpx' | 'nombre' | 'fecha' | 'salida' | 'objetivo' | 'guardar', string>>;
@@ -13,10 +13,10 @@ export function Formulario() {
   const { id } = useParams(), ir = useNavigate();
   const [orig, setOrig] = useState<Evento | null>(null), [listo, setListo] = useState(!id);
   const [rec, setRec] = useState<Recorrido | null>(null), [marcas, setMarcas] = useState<PuntoRecorrido[]>([]), [archivo, setArchivo] = useState(''), [leyendo, setLeyendo] = useState(false);
-  const [f, setF] = useState({ nombre: '', fecha: '', salida: '', zona: zonaLocal(), modalidad: 'marcha' as Modalidad, h: '', m: '' }), [e, setE] = useState<Err>({});
+  const [f, setF] = useState({ nombre: '', fecha: '', salida: '', zona: zonaLocal(), modalidad: 'marcha' as Modalidad, desde: 'salgo' as Desde, h: '', m: '' }), [e, setE] = useState<Err>({});
   const pon = (k: keyof typeof f) => (x: { target: { value: string } }) => { setF((s) => ({ ...s, [k]: x.target.value })); setE((s) => ({ ...s, [k === 'h' || k === 'm' ? 'objetivo' : k]: undefined })); };
 
-  useEffect(() => { document.title = `${id ? t.form.editar : t.form.crear} · ${t.app}`; if (id) leerEvento(id).then((v) => { if (v) { setOrig(v); setRec(v.recorrido); setF({ nombre: v.nombre, fecha: v.fecha, salida: v.salida, zona: v.zona, modalidad: v.modalidad, h: v.objetivoMin ? String(Math.floor(v.objetivoMin / 60)) : '', m: v.objetivoMin ? String(v.objetivoMin % 60) : '' }); } setListo(true); }); }, [id]);
+  useEffect(() => { document.title = `${id ? t.form.editar : t.form.crear} · ${t.app}`; if (id) leerEvento(id).then((v) => { if (v) { setOrig(v); setRec(v.recorrido); setF({ nombre: v.nombre, fecha: v.fecha, salida: v.salida, zona: v.zona, modalidad: v.modalidad, desde: cuentaDesde(v), h: v.objetivoMin ? String(Math.floor(v.objetivoMin / 60)) : '', m: v.objetivoMin ? String(v.objetivoMin % 60) : '' }); } setListo(true); }); }, [id]);
 
   const elegir = async (file?: File) => {
     if (!file) return;
@@ -43,7 +43,7 @@ export function Formulario() {
     const primero = Object.keys(err)[0]; if (primero) { document.getElementById(`f-${primero}`)?.focus(); return; }
     const nuevo = rec !== orig?.recorrido;
     const puntos = [...(orig?.puntos ?? []).filter((p) => p.km <= rec!.distanciaKm), ...(nuevo ? marcas : [])].sort((a, b) => a.km - b.km);
-    const v: Evento = { id: orig?.id ?? nuevoId(), nombre: f.nombre.trim(), fecha: f.fecha, salida: f.salida, zona: f.zona, modalidad: f.modalidad, objetivoMin: conObj ? min : null, recorrido: rec!, puntos, ...(orig?.nube ? { nube: orig.nube } : {}), ...(orig?.ejemplo && !nuevo ? { ejemplo: true } : {}) };
+    const v: Evento = { id: orig?.id ?? nuevoId(), nombre: f.nombre.trim(), fecha: f.fecha, salida: f.salida, zona: f.zona, modalidad: f.modalidad, desde: f.desde, objetivoMin: conObj ? min : null, recorrido: rec!, puntos, ...(orig?.nube ? { nube: orig.nube } : {}), ...(orig?.ejemplo && !nuevo ? { ejemplo: true } : {}) };
     try { await guardarEvento(v); ir(`/evento/${v.id}`, { replace: true }); } catch { setE({ guardar: t.form.e.guardar }); }
   };
   if (!listo) return null;
@@ -67,6 +67,7 @@ export function Formulario() {
           <label className="campo">{t.form.salida}<input id="f-salida" type="time" value={f.salida} onChange={pon('salida')} aria-invalid={!!e.salida} aria-describedby="e-salida" />{er('salida')}</label>
         </div>
         <fieldset><legend>{t.form.objetivo}</legend><div className="tiempo"><label><input id="f-objetivo" inputMode="numeric" maxLength={2} value={f.h} onChange={pon('h')} aria-invalid={!!e.objetivo} aria-describedby="e-objetivo" />{t.form.horas}</label><label><input inputMode="numeric" maxLength={2} value={f.m} onChange={pon('m')} aria-invalid={!!e.objetivo} />{t.form.minutos}</label></div>{er('objetivo') || <span className="ayuda">{t.form.ayudaObjetivo}</span>}</fieldset>
+        <fieldset><legend>{t.form.desde}</legend><div className="opciones">{(['salgo', 'oficial'] as const).map((k) => <label key={k}><input type="radio" name="desde" checked={f.desde === k} onChange={() => setF((s) => ({ ...s, desde: k }))} /><span>{t.form.desdeOp[k]}</span></label>)}</div><span className="ayuda">{t.form.desdeAyuda[f.desde]}</span></fieldset>
         <label className="campo">{t.form.zona}<select value={f.zona} onChange={pon('zona')}>{(zonas.includes(f.zona) ? zonas : [f.zona, ...zonas]).map((z) => <option key={z} value={z}>{z.replace(/_/g, ' ')}</option>)}</select></label>
         {er('guardar')}
         <div className="acciones"><Link className="b sec" to={id ? `/evento/${id}` : '/'}>{t.comun.cancelar}</Link><button className="b" disabled={leyendo}>{id ? t.form.guardar : t.form.crearBoton}</button></div>

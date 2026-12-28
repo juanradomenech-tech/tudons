@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { crearPasos, crearSeguidor, enKm, simular, type Memoria, type Paso, type Posicion } from '@tudons/core';
+import { crearPasos, crearSeguidor, enKm, simular, type Desde, type Memoria, type Paso, type Posicion } from '@tudons/core';
 import { t } from '../i18n/es';
+import { alLlegar } from './cambios';
+import { cuentaDesde, leerEventos } from './eventos';
 import { emitir, escribir, type EventoVivo, type Yo } from './directo';
 import { avisar, ES_APP, pedirAvisos } from './nativo';
 import { textoPaso } from './pasos';
@@ -13,13 +15,15 @@ const K = 'tudons-pasos-', leeG = (id: string): Guardado | null => { try { retur
 /** Publica la posición del ciclista: la del GPS o, para probar, una inventada. */
 export function useEmision(n: Nube, id: string, ev: EventoVivo, uid: string, yo: Yo, previa: Posicion | null) {
   const [modo, setModo] = useState<Modo | null>(null), [aviso, setAviso] = useState<keyof typeof t.directo.gps | null>(null), [pasos, setPasos] = useState<Paso[]>(() => leeG(id)?.pasos ?? []), [dif, setDif] = useState<number | null>(null), ult = useRef<Posicion | null>(null), datos = useRef({ ev, yo, previa }); datos.current = { ev, yo, previa };
+  // Cómo se cuenta el tiempo solo lo sabe el evento de este dispositivo: a quien sigue le llega ya calculado.
+  const desde = useRef<Desde>(cuentaDesde(ev)); useEffect(() => { let vivo = true; const f = () => { leerEventos().then((l) => { const e = l.find((x) => x.nube === id); if (vivo && e) desde.current = cuentaDesde(e); }, () => {}); }; f(); const baja = alLlegar(f); return () => { vivo = false; baja(); }; }, [id]);
   useEffect(() => {
     if (!modo) return;
     const { ev, yo, previa } = datos.current, r = ev.recorrido, ahora = () => Date.now() + n.desfase();
     // Si la página se recargó a mitad, se sigue donde estaba.
     const cont = modo === 'gps' && previa && (previa.estado === 'marcha' || previa.estado === 'parado') && ahora() - previa.t < 6 * 3600_000 ? previa : null;
     const g = cont ? leeG(id) : null, hechos: Paso[] = g?.pasos ?? []; setPasos(hechos); setDif(null); if (!cont) ponG(id, null);
-    const sigue = crearSeguidor(r, cont), vigia = crearPasos(r, ev.puntos, ev.objetivoMin ? ev.objetivoMin * 60 : null, ev.inicio, ev.salida, g?.mem ?? (cont ? { salio: cont.ini, hechos: ev.puntos.filter((p) => p.km <= cont.km).map((p) => p.id) } : null)); let env = 0, vivo = true;
+    const sigue = crearSeguidor(r, cont), vigia = crearPasos(r, ev.puntos, ev.objetivoMin ? ev.objetivoMin * 60 : null, ev.inicio, ev.salida, g?.mem ?? (cont ? { salio: cont.ini, hechos: ev.puntos.filter((p) => p.km <= cont.km).map((p) => p.id) } : null), desde.current); let env = 0, vivo = true;
     const auto = (x: string) => escribir(n, id, uid, yo, x, 'auto').catch(() => {});
     const publica = (p: Posicion) => {
       const nuevo = ult.current?.estado !== p.estado; ult.current = p;
