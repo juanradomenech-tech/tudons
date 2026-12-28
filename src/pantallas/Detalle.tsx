@@ -1,15 +1,18 @@
 import { entregar } from '../lib/nativo';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { buscarPuertos, crearGpx, enKm, horaDePaso, repartirTiempo, segundosHastaCorte, type PuntoRecorrido } from '@tudons/core';
+import { buscarPuertos, crearGpx, enKm, horaDePaso, META, repartirTiempo, segundosHastaCorte, type PuntoRecorrido } from '@tudons/core';
 import { HAY_NUBE } from '../lib/nube';
 import { alLlegar } from '../lib/cambios';
 import { t } from '../i18n/es';
-import { duracion, ent, fechaLarga, km1, pct } from '../lib/formato';
+import { crono, duracion, ent, fechaLarga, horaZona, hoyIso, km1, pct } from '../lib/formato';
 import { borrarEvento, cuentaDesde, guardarEvento, leerEvento, nuevoId, type Evento } from '../lib/eventos';
 import { useSimulacion } from '../lib/useSimulacion';
 import { Perfil } from '../componentes/Perfil';
 import { FormPunto } from '../componentes/FormPunto';
+import { ComoFue } from '../componentes/ComoFue';
+import { pasosDelDirecto, useHecho } from '../lib/realizado';
+import { duracionHabla } from '../lib/pasos';
 import { Lugares } from '../componentes/Lugares';
 import { Dato } from '../componentes/Dato';
 import { Dialogo } from '../componentes/Dialogo';
@@ -32,6 +35,10 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
   const puertos = useMemo(() => buscarPuertos(r), [r]);
   const tiempo = useMemo(() => (ev.objetivoMin ? repartirTiempo(r, ev.objetivoMin * 60) : null), [r, ev.objetivoMin]);
   const sim = useSimulacion(ev, simula), d = sim.dir;
+  const hecho = useHecho(ev), directo = useMemo(() => pasosDelDirecto(ev), [ev]), pasos = hecho ? hecho.x.pasos : directo, h = (ms: number) => horaZona(ms, ev.zona);
+  /** Hora real y, debajo, la que tocaba. */
+  const real = (id: string) => pasos.find((p) => p.ids.includes(id)), fila = (id: string) => { const p = real(id); return p && <><b>{h(p.t)}</b>{p.objetivo !== null && <small>{t.fue.previsto(h(p.objetivo))}</small>}</>; };
+  const difer = (id: string) => { const p = real(id); return p && p.dif !== null && <small className={Math.abs(p.dif) < 15 ? '' : p.dif > 0 ? 'justo' : 'bien'}>{Math.abs(p.dif) < 15 ? t.fue.clavado : t.fue.vas(duracionHabla(p.dif), p.dif > 0)}</small>; };
   const marcha = simula && d ? { km: d.km, viejo: d.estado === 'sinSenal' } : null;
 
   const guardar = async (n: Evento) => { try { const u = await leerEvento(n.id); await guardarEvento({ ...n, nube: u ? u.nube : n.nube }); setEv((await leerEvento(n.id)) ?? n); setFallo(false); } catch { setFallo(true); } };
@@ -60,6 +67,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
           <Dato n={t.evento.objetivo} v={ev.objetivoMin ? `${Math.floor(ev.objetivoMin / 60)}:${String(ev.objetivoMin % 60).padStart(2, '0')}` : <Link to="editar">{t.evento.sinObjetivo}</Link>} u={ev.objetivoMin ? 'h' : undefined} />
         </dl>
       </header>
+      {hecho ? <ComoFue ev={ev} h={hecho} km={km} onKm={setKm} /> : hecho === null && ev.fecha <= hoyIso() && !ev.ejemplo && <section className="banda como-fue"><h2>{t.fue.titulo}</h2><p>{directo.length ? t.fue.esperaD : t.fue.espera}</p><Link className="b sec" to="/salidas">{t.fue.irSalidas}</Link></section>}
       {HAY_NUBE && <section className="banda compartir"><h2>{t.directo.titulo}</h2><p>{t.directo.ofrece}</p><Link className="b" to={ev.nube ? `/directo/${ev.nube}` : `/evento/${ev.id}/directo`}>{ev.nube ? t.directo.abrir : t.directo.compartir}</Link></section>}
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
 
@@ -91,23 +99,23 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
             <button className="b sec busca" onClick={() => setLug(true)}>{t.lugares.boton}</button>
             {ev.puntos.length === 0 && <p>{t.evento.sinPuntos}</p>}
             <ol className="ruta">
-              <li><span className="r-km">0</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.salidaPunto}</b></span><span className="r-hora"><b>{ev.salida}</b></span></li>
+              <li><span className="r-km">0</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.salidaPunto}</b></span><span className="r-hora">{hecho ? <><b>{h(hecho.x.salio)}</b><small>{t.fue.previsto(ev.salida)}</small></> : <b>{ev.salida}</b>}</span></li>
               {ev.puntos.map((p) => { const m = margen(p); return (
                 <li key={p.id}><button onClick={() => setPunto(p)} onMouseEnter={() => setKm(p.km)} onFocus={() => setKm(p.km)}>
                   <span className="r-km">{km1(p.km)}</span><span className="r-ico"><IconoTipo tipo={p.tipo} /></span>
-                  <span className="r-txt"><b>{p.nombre}</b><small>{[p.tipo === 'corte' || p.tipo === 'otro' ? '' : t.punto.tipos[p.tipo], p.corte && t.evento.corteA(p.corte)].filter(Boolean).join('. ')}</small>{m !== null && <small className={m < 0 ? 'tarde' : m < 900 ? 'justo' : 'bien'}>{m < 0 ? t.evento.tarde(duracion(-m)) : t.evento.antes(duracion(m))}</small>}</span>
-                  <span className="r-hora">{paso(p.km)}</span></button></li>); })}
-              <li><span className="r-km">{km1(r.distanciaKm)}</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.metaPunto}</b></span><span className="r-hora">{paso(r.distanciaKm)}</span></li>
+                  <span className="r-txt"><b>{p.nombre}</b><small>{[p.tipo === 'corte' || p.tipo === 'otro' ? '' : t.punto.tipos[p.tipo], p.corte && t.evento.corteA(p.corte)].filter(Boolean).join('. ')}</small>{difer(p.id)}{m !== null && !real(p.id) && <small className={m < 0 ? 'tarde' : m < 900 ? 'justo' : 'bien'}>{m < 0 ? t.evento.tarde(duracion(-m)) : t.evento.antes(duracion(m))}</small>}</span>
+                  <span className="r-hora">{fila(p.id) ?? paso(p.km)}</span></button></li>); })}
+              <li><span className="r-km">{km1(r.distanciaKm)}</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.metaPunto}</b>{difer(META)}</span><span className="r-hora">{fila(META) ?? paso(r.distanciaKm)}</span></li>
             </ol>
-            <p className="ayuda">{tiempo ? `${t.evento.notaPaso} ${t.evento.notaDesde[cuentaDesde(ev)]}` : t.evento.sinPaso}</p>
+            <p className="ayuda">{hecho ? t.fue.notaPuntos : directo.length ? t.fue.notaDirecto : tiempo ? `${t.evento.notaPaso} ${t.evento.notaDesde[cuentaDesde(ev)]}` : t.evento.sinPaso}</p>
           </section>
           {r.ele.length > 0 && <section>
             <h2>{t.evento.listaPuertos}</h2>
-            {puertos.length === 0 ? <p>{t.evento.sinPuertos}</p> : <><ul className="puertos">{puertos.map((p) => (
+            {puertos.length === 0 ? <p>{t.evento.sinPuertos}</p> : <><ul className="puertos">{puertos.map((p) => { const q = hecho?.x.puertos.find((z) => z.puerto.iniKm === p.iniKm); return (
               <li key={p.iniKm}><button onClick={() => { setKm(p.finKm); document.querySelector('.banda')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }}>
                 <span className="cat">{p.categoria ?? '–'}<span className="oculto">{p.categoria ? t.evento.categoria(p.categoria) : t.evento.sinCategoria}</span></span>
-                <span className="r-txt"><b>{t.evento.tramo(km1(p.iniKm), km1(p.finKm))}</b><small>{t.evento.detalle(km1(p.longitudKm), pct(p.pendienteMedia), pct(p.pendienteMax))}</small></span>
-                <span className="r-hora"><b>{ent(p.desnivel)} m</b></span></button></li>))}</ul><p className="ayuda">{t.evento.notaPuertos}</p></>}
+                <span className="r-txt"><b>{t.evento.tramo(km1(p.iniKm), km1(p.finKm))}</b><small>{t.evento.detalle(km1(p.longitudKm), pct(p.pendienteMedia), pct(p.pendienteMax))}</small>{q && <small>{[!Number.isNaN(q.w) && `${ent(q.w)} W`, !Number.isNaN(q.fc) && `${ent(q.fc)} lpm`, t.analisis.vam(ent(q.vam))].filter(Boolean).join(', ')}</small>}{q?.previsto && <small className={Math.abs(q.seg - q.previsto) < 15 ? '' : q.seg > q.previsto ? 'justo' : 'bien'}>{Math.abs(q.seg - q.previsto) < 15 ? t.fue.puertoJusto : t.fue.puerto(duracionHabla(q.seg - q.previsto), q.seg > q.previsto)}</small>}</span>
+                <span className="r-hora">{q ? <><b>{crono(q.seg)}</b>{q.previsto && <small>{t.fue.previsto(crono(q.previsto))}</small>}</> : <b>{ent(p.desnivel)} m</b>}</span></button></li>); })}</ul><p className="ayuda">{t.evento.notaPuertos}</p></>}
           </section>}
           <section className="mas">
             {!import.meta.env.VITE_DEMO && <button className="b sec" onClick={exportar}>{t.evento.exportar}</button>}<Link className="b sec" to="editar">{t.comun.editar}</Link><button className="b sec" onClick={duplicar}>{t.comun.duplicar}</button><button className="b texto peligro" onClick={() => setBorrar(true)}>{t.comun.borrar}</button>

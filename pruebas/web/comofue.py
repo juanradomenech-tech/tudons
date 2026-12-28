@@ -1,0 +1,16 @@
+"""«Cómo fue»: un evento de ejemplo puesto el mismo día que una salida de ejemplo (npm run build)."""
+import pathlib, re, sys
+from playwright.sync_api import sync_playwright, expect
+CAP = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/cap"); expect.set_options(timeout=15000); U = "http://localhost:4173/#/"
+MUEVE = """async (sin) => { const ab = (n) => new Promise((r) => { const q = indexedDB.open(n); q.onsuccess = () => r(q.result); }), todo = async (f) => { for (const { name } of await indexedDB.databases()) { const d = await ab(name); for (const s of d.objectStoreNames) { const o = d.transaction(s, 'readwrite').objectStore(s), l = await new Promise((r) => { const q = o.getAll(); q.onsuccess = () => r(q.result); }); for (const x of l) await f(x, () => new Promise((r) => { const w = d.transaction(s, 'readwrite').objectStore(s).put(x, x.id); w.onsuccess = r; })); } d.close(); } };
+ let ini = 0; await todo(async (x) => { if (x?.resumen) ini = Math.max(ini, x.inicio); }); await todo(async (x, g) => { if (x?.puntos && x.nombre?.includes('Torcaces')) { x.fecha = new Date(ini * 1000).toISOString().slice(0, 10); if (sin) x.objetivoMin = null; else x.objetivoMin ??= 285; await g(); } }); return ini; }"""
+with sync_playwright() as pw:
+    b = pw.chromium.launch(); fallos = []
+    for n, w in [("movil", 393), ("pequeno", 320), ("ordenador", 1366)]:
+        p = b.new_context(locale="es-ES", timezone_id="Europe/Madrid", viewport={"width": w, "height": 852}, device_scale_factor=2, is_mobile=w < 700, has_touch=w < 700).new_page(); p.on("pageerror", lambda e: fallos.append(str(e))); p.route(re.compile("openfreemap"), lambda r: r.abort())
+        p.goto(U + "salidas"); p.get_by_role("button", name="Ver con salidas de ejemplo").click(); expect(p.locator(".tarjeta")).to_have_count(2); p.goto(U); p.get_by_role("button", name="Ver con recorridos de ejemplo").click(); expect(p.get_by_text("Marcha de las Torcaces")).to_be_visible(); assert p.evaluate(MUEVE, False) > 0; p.reload()
+        p.get_by_text("Marcha de las Torcaces").click(); f = p.locator(".como-fue"); expect(f).to_contain_text("Llegaste en"); expect(f).to_contain_text("Previsto"); expect(f).to_contain_text("Vatios medios"); expect(p.locator(".ruta")).to_contain_text("Previsto"); expect(p.locator(".ruta li").nth(1)).to_contain_text(re.compile("por (detrás|delante)|Clavado")); expect(p.locator(".puertos li").first).to_contain_text("Previsto"); assert "NaN" not in p.locator("main").inner_text()
+        s = f.get_by_role("slider"); s.focus(); p.keyboard.press("ArrowRight"); assert "km" in s.get_attribute("aria-valuetext"); assert not p.evaluate("document.documentElement.scrollWidth > innerWidth")
+        p.wait_for_timeout(400); f.screenshot(path=str(CAP / f"{n}-fue.png")); p.locator(".col-listas").screenshot(path=str(CAP / f"{n}-fue-puntos.png")); f.get_by_role("link", name="Ver el análisis completo").click(); expect(p.locator("h1")).to_contain_text("Torcaces")
+        p.evaluate(MUEVE, True); p.goto(U); p.reload(); p.get_by_text("Marcha de las Torcaces").click(); expect(p.locator(".como-fue")).to_contain_text("Pon un tiempo objetivo"); expect(p.locator(".curva")).to_have_count(0); print(n, "bien")
+    assert not fallos, fallos

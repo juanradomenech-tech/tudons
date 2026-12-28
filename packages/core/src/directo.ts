@@ -27,11 +27,13 @@ export function preverPaso(r: Recorrido, objetivoSeg: number | null, p: Posicion
 
 /** Convierte lecturas del GPS en posiciones sobre el recorrido. Recuerda el avance para bucles e idas y vueltas. */
 export function crearSeguidor(r: Recorrido, previa?: Posicion | null) {
-  let ult: Posicion | null = previa ?? null; const hist: { t: number; km: number; lat: number; lon: number }[] = [];
+  let ult: Posicion | null = previa ?? null, dentro = previa ? { km: previa.km, t: previa.t } : null; const hist: { t: number; km: number; lat: number; lon: number }[] = [];
   return (lat: number, lon: number, t: number): Posicion | null => {
     if (ult && t <= ult.t) return null;
-    const a = situar(r, lat, lon, ult ? { km: ult.km, segundos: (t - ult.t) / 1000 } : undefined);
+    // Tras un desvío se cuenta desde que se dejó el recorrido: se puede volver a él más adelante.
+    const a = situar(r, lat, lon, dentro ? { km: dentro.km, segundos: (t - dentro.t) / 1000 } : undefined);
     const km = a.fuera ? ult?.km ?? 0 : a.km;
+    if (!a.fuera) dentro = { km, t };
     hist.push({ t, km, lat, lon }); while (hist.length > 2 && t - hist[1].t >= 60_000) hist.shift();
     const h = hist[0], movido = Math.hypot((lat - h.lat) * 111195, (lon - h.lon) * 111195 * Math.cos((lat * Math.PI) / 180));
     const quieto = t - h.t >= 50_000 && movido < 30, meta = !a.fuera && km >= r.distanciaKm - 0.05 && (ult?.km ?? 0) > r.distanciaKm * 0.9;

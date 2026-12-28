@@ -12,3 +12,4 @@ export * from './directo';
 export * from './pasos';
 export * from './noche';
 export * from './lugares';
+export * from './realizado';

@@ -1,0 +1,52 @@
+import { media, porSegundo, potenciaNormalizada } from './analisis';
+import { crearSeguidor } from './directo';
+import { crearPasos, type Desde, type Paso } from './pasos';
+import { buscarPuertos } from './recorrido';
+import type { Series } from './salida';
+import { repartirTiempo } from './tiempos';
+import type { Puerto, PuntoRecorrido, Recorrido } from './tipos';
+
+export interface PuertoHecho { puerto: Puerto; seg: number; previsto: number | null; w: number; fc: number; vam: number }
+/** Lo que pasó de verdad en el recorrido de un evento, a partir de la grabación de la salida. Tiempos en ms; duraciones en segundos. */
+export interface Realizado {
+  salio: number; llego: number | null; pasos: Paso[]; hastaKm: number;
+  /** De la salida a la meta, o hasta donde se llegó. */
+  total: number; parado: number; vel: number; dif: number | null;
+  /** Diferencia con el objetivo a lo largo del recorrido, en segundos. */
+  curva: { km: number[]; dif: number[] } | null;
+  puertos: PuertoHecho[]; w: number; wNorm: number; fc: number; fcMax: number; cad: number; kj: number;
+}
+const ok = (x: number) => !Number.isNaN(x), PAUSA = 60, VEL_PARADO = 1.5;
+
+/** null si la salida no pasa por el recorrido o apenas lo toca. */
+export function compararConEvento(r: Recorrido, puntos: PuntoRecorrido[], objetivoSeg: number | null, salidaMs: number, salida: string, desde: Desde, inicioSeg: number, s: Series): Realizado | null {
+  const sigue = crearSeguidor(r), vigia = crearPasos(r, puntos, objetivoSeg, salidaMs, salida, null, desde), pasos: Paso[] = [], km: number[] = [], ts: number[] = [], is: number[] = [];
+  let llego: number | null = null, sobre = 0, leidas = 0, empezo = false;
+  for (let i = 0, u = -9; i < s.t.length; i++) {
+    if (!ok(s.lat[i]) || !ok(s.lon[i]) || s.t[i] - u < 2) continue; u = s.t[i];
+    const p = sigue(s.lat[i], s.lon[i], (inicioSeg + s.t[i]) * 1000 + 1); if (!p) continue;
+    // Quien va rodando hasta la salida aún no ha empezado.
+    if (!empezo && p.fuera) continue; empezo = true; leidas++; if (!p.fuera) sobre++;
+    pasos.push(...vigia.lee(p));
+    if (p.km > (km[km.length - 1] ?? -1)) { km.push(p.km); ts.push(p.t); is.push(i); }
+    if (p.estado === 'meta') { llego = p.t; break; }
+  }
+  const hastaKm = km[km.length - 1] ?? 0, salio = vigia.memoria.salio;
+  if (salio === null || hastaKm < r.distanciaKm * 0.5 || sobre < leidas * 0.6) return null;
+  /** Hora de paso por un kilómetro, interpolada. */
+  const en = (x: number) => { let a = 0, b = km.length - 1; if (x > km[b]) return null; while (a < b) { const m = (a + b) >> 1; if (km[m] < x) a = m + 1; else b = m; } return a === 0 ? { t: ts[0], i: is[0] } : { t: ts[a - 1] + ((x - km[a - 1]) / (km[a] - km[a - 1])) * (ts[a] - ts[a - 1]), i: is[a] }; };
+  const plan = objetivoSeg ? repartirTiempo(r, objetivoSeg) : null, fin = llego ?? ts[ts.length - 1], total = (fin - salio) / 1000;
+  const i0 = Math.max(0, s.t.findIndex((x) => (inicioSeg + x) * 1000 >= salio - 2000)), i1 = is[is.length - 1], tr = (v: number[], a = i0, b = i1) => v.slice(a, b + 1), pot = s.ene ?? s.w;
+  let mueve = 0; for (let i = i0 + 1; i <= i1; i++) { const dt = s.t[i] - s.t[i - 1]; if (dt <= PAUSA && s.vel[i] >= VEL_PARADO) mueve += dt; }
+  const w1 = porSegundo(tr(s.t), tr(pot)), fcs = tr(s.fc).filter(ok), tieneW = tr(s.w).some((x) => x > 0);
+  const conObj = pasos.find((p) => p.objetivo !== null), cero = conObj && plan ? conObj.objetivo! - plan(conObj.km) * 1000 : salio;
+  let curva: Realizado['curva'] = null;
+  if (plan) { const n = 240, ks: number[] = [], ds: number[] = []; for (let j = 0; j <= n; j++) { const x = (j / n) * r.distanciaKm, q = en(x); if (!q) break; ks.push(x); ds.push(j === 0 ? (salio - cero) / 1000 : (q.t - cero) / 1000 - plan(x)); } if (llego !== null && ks[ks.length - 1] < r.distanciaKm) { ks.push(r.distanciaKm); ds.push((llego - cero) / 1000 - plan(r.distanciaKm)); } curva = { km: ks, dif: ds }; }
+  return {
+    salio, llego, pasos, hastaKm, total, parado: Math.max(0, total - mueve), vel: total ? (hastaKm / total) * 3600 : NaN,
+    dif: plan ? (llego !== null ? (llego - cero) / 1000 - plan(r.distanciaKm) : (fin - cero) / 1000 - plan(hastaKm)) : null, curva,
+    puertos: (r.ele.length ? buscarPuertos(r) : []).flatMap((p) => { const a = en(p.iniKm), b = en(p.finKm); if (!a || !b) return []; const seg = (b.t - a.t) / 1000; return [{ puerto: p, seg, previsto: plan ? plan(p.finKm) - plan(p.iniKm) : null, w: tieneW ? media(porSegundo(tr(s.t, a.i, b.i), tr(pot, a.i, b.i))) : NaN, fc: media(tr(s.fc, a.i, b.i)), vam: seg ? (p.desnivel / seg) * 3600 : NaN }]; }),
+    w: tieneW ? media(w1) : NaN, wNorm: tieneW ? potenciaNormalizada(w1) : NaN, fc: fcs.length ? media(fcs) : NaN, fcMax: fcs.length ? fcs.reduce((a, b) => Math.max(a, b)) : NaN,
+    cad: media(tr(s.cad).map((x) => (x > 0 ? x : NaN))), kj: tieneW ? w1.reduce((a, x) => a + (ok(x) ? x : 0), 0) / 1000 : NaN,
+  };
+}
