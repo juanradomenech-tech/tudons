@@ -6,7 +6,7 @@ import { crono, ent, horasMin, km1 } from '../lib/formato';
 import { difCorta, duracionHabla } from '../lib/pasos';
 import type { Hecho } from '../lib/realizado';
 import { diaDe, entrenoDe, useWhoop } from '../lib/whoop';
-import type { Evento } from '../lib/eventos';
+import { cuentaDesde, type Evento } from '../lib/eventos';
 import { Dato } from './Dato';
 import { useAncho } from './Perfil';
 const T = t.fue, hay = (x: number | null | undefined): x is number => typeof x === 'number' && !Number.isNaN(x);
@@ -16,9 +16,7 @@ export function tramosClave(x: Realizado, salida: string, meta: string) {
   const l = x.pasos.filter((p) => p.dif !== null); if (l.length < 2) return [];
   let dA = x.curva?.dif[0] ?? 0, nA = salida, kA = -1; const v = l.map((p) => { const n = p.meta ? meta : p.nombre, q = { de: nA, a: n, d: p.dif! - dA, q: x.paradas.reduce((a, z) => a + (z.km > kA && z.km <= p.km ? z.seg : 0), 0) }; kA = p.km; dA = p.dif!; nA = n; return q; });
   const peor = v.reduce((a, b) => (b.d > a.d ? b : a)), mejor = v.reduce((a, b) => (b.d < a.d ? b : a));
-  // Lo que se habría tardado sin parar, si las paradas cambian la lectura.
-  const sin = x.dif === null || x.llego === null || x.parado < 60 ? null : x.dif - x.parado;
-  return [...(sin !== null ? [Math.abs(sin) < 15 ? T.sinPararJusto(duracionHabla(x.parado)) : T.sinParar(duracionHabla(x.parado), duracionHabla(sin), sin > 0)] : []), ...(peor.d >= 20 ? [T.perdiste(peor.de, peor.a, duracionHabla(peor.d), peor.q >= 15 ? duracionHabla(peor.q) : '')] : []), ...(mejor.d <= -20 ? [T.ganaste(mejor.de, mejor.a, duracionHabla(mejor.d))] : [])];
+  return [...(peor.d >= 20 ? [T.perdiste(peor.de, peor.a, duracionHabla(peor.d), peor.q >= 15 ? duracionHabla(peor.q) : '')] : []), ...(mejor.d <= -20 ? [T.ganaste(mejor.de, mejor.a, duracionHabla(mejor.d))] : [])];
 }
 
 /** Diferencia con el objetivo a lo largo del recorrido: arriba, por delante; abajo, por detrás. */
@@ -42,10 +40,12 @@ function Curva({ c, fin, cur, onCur }: { c: NonNullable<Realizado['curva']>; fin
 
 export function ComoFue({ ev, h, km, onKm }: { ev: Evento; h: Hecho; km: number | null; onKm: (k: number) => void }) {
   const { x, s } = h, w = useWhoop(!s.ejemplo), we = entrenoDe(w, s), wd = diaDe(w, s), obj = ev.objetivoMin ? ev.objetivoMin * 60 : null, r = ev.recorrido;
-  const titular = x.llego === null ? T.hasta(km1(x.hastaKm), km1(r.distanciaKm)) : x.dif === null ? T.hecho(crono(x.total)) : Math.abs(x.dif) < 15 ? T.justo(crono(x.total)) : T.frase(crono(x.total), duracionHabla(x.dif), x.dif > 0);
-  const claves = tramosClave(x, t.evento.salidaPunto, t.evento.metaPunto), g = s.grabaciones.find((q) => q.id === s.principal), dev = g?.dispositivo ?? g?.marca;
+  // En una ruta propia manda el tiempo en marcha, como en el ciclocomputador; en una marcha con hora oficial, el reloj no se para.
+  const oficial = cuentaDesde(ev) === 'oficial', difM = obj && x.llego !== null ? x.marcha - obj : null, para = x.parado >= 15;
+  const titular = !oficial && para && difM !== null ? (Math.abs(difM) < 15 ? T.marchaJusto(crono(x.marcha)) : T.marchaF(crono(x.marcha), duracionHabla(difM), difM > 0)) : x.llego === null ? T.hasta(km1(x.hastaKm), km1(r.distanciaKm)) : x.dif === null ? T.hecho(crono(x.total)) : Math.abs(x.dif) < 15 ? T.justo(crono(x.total)) : T.frase(crono(x.total), duracionHabla(x.dif), x.dif > 0);
+  const claves = [...(!oficial && para && x.dif !== null && x.llego !== null ? [T.conParadas(crono(x.total), duracionHabla(x.dif), x.dif > 0)] : []), ...tramosClave(x, t.evento.salidaPunto, t.evento.metaPunto)], g = s.grabaciones.find((q) => q.id === s.principal), dev = g?.dispositivo ?? g?.marca;
   return <section className="banda como-fue"><h2>{T.titulo}</h2><p className="titular-fue">{titular}</p>
-    <dl className="datos"><Dato n={obj ? T.tiempoP(crono(obj)) : T.tiempo} v={crono(x.total)} />{x.dif !== null && <Dato n={Math.abs(x.dif) < 15 ? T.clavado : x.dif > 0 ? T.detrasO : T.delanteO} v={difCorta(x.dif)} />}<Dato n={obj ? T.mediaP(km1(r.distanciaKm / (obj / 3600))) : T.media} v={km1(x.vel)} u="km/h" /><Dato n={T.parado} v={crono(x.parado)} /></dl>
+    <dl className="datos"><Dato n={T.marcha} v={crono(x.marcha)} /><Dato n={T.mediaM} v={km1(x.velMarcha)} u="km/h" /><Dato n={T.parado} v={crono(x.parado)} /><Dato n={obj ? T.totalP(crono(obj)) : T.total} v={crono(x.total)} /></dl>
     <dl className="datos segunda">
       {hay(x.fc) ? <Dato n={`${T.pulso}. ${T.max(ent(x.fcMax))}`} v={ent(x.fc)} u="lpm" /> : hay(we?.med) && <Dato n={`${T.pulso} (WHOOP)${hay(we?.max) ? `. ${T.max(ent(we.max))}` : ''}`} v={ent(we.med)} u="lpm" />}
       {hay(x.w) && <Dato n={T.vatios} v={ent(x.w)} u="W" />}{hay(x.wNorm) && <Dato n={T.norm} v={ent(x.wNorm)} u="W" />}{hay(x.cad) && <Dato n={T.cad} v={ent(x.cad)} u="rpm" />}{hay(h.carga) && <Dato n={T.carga} v={ent(h.carga)} />}
