@@ -26,12 +26,13 @@ export function leerPrevision(j: Bruto): Hora[] {
 export const enHora = (l: Hora[], t: number): Hora | null => { const h = l.reduce<Hora | null>((m, x) => (!m || Math.abs(x.t - t) < Math.abs(m.t - t) ? x : m), null); return h && Math.abs(h.t - t) <= 3.1 * 36e5 ? h : null; };
 
 export type Lado = 'cara' | 'favor' | 'lado';
-/** Cómo pega el viento entre dos kilómetros: media de lo que frena o empuja en cada tramo. */
-export function lado(r: Recorrido, a: number, b: number, de: number): Lado {
-  const n = Math.max(1, Math.round((b - a) / 0.5)); let s = 0, tot = 0;
-  for (let i = 0; i < n; i++) { const p = enKm(r, a + ((b - a) * i) / n), q = enKm(r, a + ((b - a) * (i + 1)) / n), y = q.lat - p.lat, x = (q.lon - p.lon) * Math.cos((p.lat * Math.PI) / 180), d = Math.hypot(x, y); s += d * Math.cos(Math.atan2(x, y) - (de * Math.PI) / 180); tot += d; }
-  const m = tot ? s / tot : 0; return m > 0.35 ? 'cara' : m < -0.35 ? 'favor' : 'lado';
+/** Cómo pega el viento entre dos kilómetros, con la media de cada tramo. `giro`: hacia dónde empuja, en grados desde la marcha y en el sentido del reloj (0, a favor; 180, de cara). */
+export function empuje(r: Recorrido, a: number, b: number, de: number): { lado: Lado; giro: number } {
+  const n = Math.max(1, Math.round((b - a) / 0.25)), G = Math.PI / 180; let x = 0, y = 0, tot = 0;
+  for (let i = 0; i < n; i++) { const p = enKm(r, a + ((b - a) * i) / n), q = enKm(r, a + ((b - a) * (i + 1)) / n), dy = q.lat - p.lat, dx = (q.lon - p.lon) * Math.cos(p.lat * G), d = Math.hypot(dx, dy), g = (de + 180) * G - Math.atan2(dx, dy); x += d * Math.cos(g); y += d * Math.sin(g); tot += d; }
+  const m = tot ? x / tot : 0; return { lado: m < -0.35 ? 'cara' : m > 0.35 ? 'favor' : 'lado', giro: (Math.atan2(y, x) / G + 360) % 360 };
 }
+export const lado = (r: Recorrido, a: number, b: number, de: number): Lado => empuje(r, a, b, de).lado;
 /** Sensación térmica con viento (fórmula habitual, solo vale con 10 °C o menos). */
 export const sensacion = (temp: number, kmh: number) => (temp > 10 || kmh < 5 ? temp : 13.12 + 0.6215 * temp - 11.37 * kmh ** 0.16 + 0.3965 * temp * kmh ** 0.16);
 /** Puesta de sol, con un margen de un par de minutos. null si ese día no se pone. */
@@ -52,9 +53,8 @@ const horas = (p: { lat: number; lon: number; ele: number | null }): Promise<Hor
 /** Previsión en cada paso. null donde todavía no llega. */
 export const prevision = (l: Paso[]): Promise<(Hora | null)[]> => Promise.all(l.map(async (p) => enHora(await horas(p), p.t)));
 
-/** Un momento de la línea del tiempo. `km` solo mientras se está en ruta. */
-export interface Media extends Hora { km: number | null; /** Cómo pega el viento, si se nota y se está en ruta. */ lado: Lado | null }
-const MEDIA = 18e5;
+/** El tiempo en un momento de la ruta. */
+export interface Media extends Hora { km: number; lado: Lado; giro: number }
 /** Entre dos horas de la previsión se reparte la temperatura, el viento y la lluvia; el cielo es el de la hora que empieza. */
 export function entreHoras(l: Hora[], t: number): Hora | null {
   const i = l.findIndex((x) => x.t > t); if (i <= 0) return i < 0 && l.length && t === l[l.length - 1].t ? l[l.length - 1] : null; const a = l[i - 1], b = l[i], f = (t - a.t) / (b.t - a.t), m = (x: number, y: number) => x + (y - x) * f, R = Math.PI / 180;
@@ -68,20 +68,15 @@ async function clima(ev: Ev) {
   // En recorridos largos se consultan más sitios; entre ellos manda el más cercano, corregido por la altura (6,5 °C cada 1000 m).
   const sitios = [...pasos.map((p) => ({ km: p.km, lat: p.lat, lon: p.lon, ele: p.ele })), ...Array.from({ length: n }, (_, i) => { const k = ((i + 1) / (n + 1)) * D; return { km: k, ...enKm(r, k) }; })], pr = await Promise.all(sitios.map(horas));
   const dato = (t: number): Media | null => {
-    const en = t >= t0 && t <= t1, k = t < t0 ? 0 : t > t1 ? D : km(t), j = sitios.reduce((m, s, i) => (Math.abs(s.km - k) < Math.abs(sitios[m].km - k) ? i : m), 0), h = entreHoras(pr[j], t); if (!h) return null; const e = enKm(r, k).ele, s = sitios[j].ele;
-    return { ...h, temp: h.temp + (e !== null && s !== null ? ((s - e) * 6.5) / 1000 : 0), km: en ? k : null, lado: en && h.viento >= 10 ? lado(r, Math.max(0, k - 1), Math.min(D, k + 1), h.de) : null };
+    const k = t <= t0 ? 0 : t >= t1 ? D : km(t), j = sitios.reduce((m, s, i) => (Math.abs(s.km - k) < Math.abs(sitios[m].km - k) ? i : m), 0), h = entreHoras(pr[j], t); if (!h) return null; const e = enKm(r, k).ele, s = sitios[j].ele;
+    return { ...h, temp: h.temp + (e !== null && s !== null ? ((s - e) * 6.5) / 1000 : 0), km: k, ...empuje(r, Math.max(0, k - 1), Math.min(D, k + 1), h.de) };
   };
-  const p0 = pr[0], i = p0.findIndex((x) => x.t > t1); return { t0, t1, dato, gruesa: i > 0 && p0[i].t - p0[i - 1].t > 1.5 * 36e5 };
+  return { t0, t1, dato };
 }
-/** Cada media hora en punto, desde una hora antes de salir hasta una después de llegar. */
-export async function linea(ev: Ev): Promise<{ l: Media[]; gruesa: boolean }> {
-  const { t0, t1, dato, gruesa } = await clima(ev), l: Media[] = []; for (let t = Math.floor((t0 - 36e5) / MEDIA) * MEDIA; t <= Math.ceil((t1 + 36e5) / MEDIA) * MEDIA; t += MEDIA) { const d = dato(t); if (d) l.push(d); } return { l, gruesa };
-}
-export type Zona = Media & { km: number };
 /** Minutos entre un dato y otro en el perfil: media hora, o un cuarto si la salida es corta y solo cabrían dos o tres. */
 export const cadaMin = (seg: number) => (seg <= 5400 ? 15 : 30);
 /** El tiempo en ruta, contando desde la salida y hasta la meta, para ponerlo debajo del perfil. null si la previsión no llega. */
-export async function porZonas(ev: Ev): Promise<{ l: Zona[]; cada: number } | null> {
+export async function porZonas(ev: Ev): Promise<{ l: Media[]; cada: number } | null> {
   const { t0, t1, dato } = await clima(ev), cada = cadaMin((t1 - t0) / 1000), ts = [t0]; for (let t = t0 + cada * 6e4; t < t1 - cada * 24e3; t += cada * 6e4) ts.push(t); ts.push(t1);
-  const l = ts.map(dato); return l.every((x): x is Zona => !!x && x.km !== null) ? { l, cada } : null;
+  const l = ts.map(dato); return l.every((x): x is Media => !!x) ? { l, cada } : null;
 }
