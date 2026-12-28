@@ -38,8 +38,8 @@ async function sinc(n: Nube, uid: string) {
 
   // Perfil
   const yo = await leerCiclista(), mp = yo.mod ?? (yo.peso ?? yo.fcMax ?? yo.ftp) ? yo.mod ?? 1 : 0;
-  if (R.perfil?.d && R.perfil.t > mp) { await guardarCiclista(JSON.parse(R.perfil.d) as Ciclista, R.perfil.t); llegan = true; }
-  else if (mp && (!R.perfil || R.perfil.t < mp)) sube[`${base}/perfil`] = { t: mp, d: JSON.stringify({ peso: yo.peso, fcMax: yo.fcMax, ftp: yo.ftp }) };
+  if (R.perfil?.d && R.perfil.t > mp) { const p = JSON.parse(R.perfil.d) as Ciclista; await guardarCiclista({ ...(p.pico === undefined && yo.pico ? { pico: yo.pico } : {}), ...p }, R.perfil.t); llegan = true; }
+  else if (mp && (!R.perfil || R.perfil.t < mp)) sube[`${base}/perfil`] = { t: mp, d: JSON.stringify({ peso: yo.peso, fcMax: yo.fcMax, ftp: yo.ftp, ...(yo.pico !== undefined ? { pico: yo.pico } : {}) }) };
   if (Object.keys(sube).length) await n.poner(sube);
   if (llegan) hanLlegado();
 

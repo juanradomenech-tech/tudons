@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n/es';
-const L = [['hoy', '.hoy-b'], ['sueno', '.sueno-b'], ['carga', '.carga-s'], ['forma', '.curva'], ['anios', '.anios'], ['potencia', '.poten']] as const;
+const L = [['hoy', '.hoy-b'], ['pico', '.pico'], ['sueno', '.sueno-b'], ['carga', '.carga-s'], ['forma', '.curva'], ['anios', '.anios'], ['potencia', '.poten']] as const;
 type K = (typeof L)[number][0];
 /** Atajos a los bloques de la portada. Solo salen los que hay, porque dependen de los datos de cada persona. */
 export function Indice() {

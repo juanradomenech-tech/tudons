@@ -135,6 +135,8 @@ export async function marcarGarmin(s: Salida, id: string) { if (s.garmin?.includ
 export { huella };
 export const leerCiclista = async (): Promise<Ciclista> => (await get<Ciclista>('yo', perfil)) ?? { peso: null, fcMax: null, ftp: null };
 export const guardarCiclista = async (c: Ciclista, mod?: number) => { await set('yo', { ...c, mod: mod ?? Date.now() }, perfil); if (!mod) haCambiado(); };
+/** Cambia la fecha del pico sin tocar el resto del perfil. */
+export const guardarPico = async (pico: Ciclista['pico']) => { const { mod: _, ...yo } = await leerCiclista(); await guardarCiclista({ ...yo, pico: pico ?? null }); };
 /** Lo que se deduce de las salidas cuando el perfil está vacío. Los ejemplos no cuentan. */
 export function deducir(ss: Salida[], ejemplo = false) {
   const v = ss.filter((s) => !s.ejemplo === !ejemplo), hace90 = Date.now() / 1000 - 90 * 86400, fc = v.map((s) => s.resumen.fcMax).filter((x) => !Number.isNaN(x));

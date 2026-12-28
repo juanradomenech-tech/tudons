@@ -8,6 +8,7 @@ import { Curva } from '../componentes/Curva';
 import { Carga, Consejo, useCargas, type Cargas } from '../componentes/Forma';
 import { Healthspan } from '../componentes/Healthspan';
 import { Intensidad } from '../componentes/Intensidad';
+import { PicoForma } from '../componentes/PicoForma';
 import { Potencia } from '../componentes/Potencia';
 import { Reloj } from '../componentes/Reloj';
 import { Sueno } from '../componentes/Sueno';
@@ -34,7 +35,7 @@ export function Cuerpo() {
   const { n, uid, cargando } = useSesion(), w = useWhoop(), c = useCargas();
   useEffect(() => { document.title = t.app; }, []);
   return <main className="hoja cuerpo-p"><h1>{T.titulo}</h1><p className="entradilla">{T.intro}</p><Indice /><Proximo /><Seguidos />
-    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Avisos c={c} w={w} /><Consejo w={w} c={c} /><Datos w={w} c={c} /></> : <><Avisos c={c} /><Sueno /><Reloj />{w?.estado && <Healthspan />}<Bici c={c} /></>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
+    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Avisos c={c} w={w} /><Consejo w={w} c={c} /><PicoForma c={c} w={w} /><Datos w={w} c={c} /></> : <><Avisos c={c} /><PicoForma c={c} w={w} /><Sueno /><Reloj />{w?.estado && <Healthspan />}<Bici c={c} /></>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
     {n === null && !cargando && <p className="error">{t.nube.sinConexion}</p>}</main>;
 }
 /** El evento que viene, a un toque. Sin ninguno, invita a crearlo. */
