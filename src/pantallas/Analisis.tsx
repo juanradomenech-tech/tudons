@@ -87,7 +87,7 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
         {(hay(r.fcMedia) || hay(r.wMedia) || we?.med) && <dl className="datos segunda">
           {hay(r.fcMedia) && <Dato n={`${T.pulso}. ${T.pulsoMax(ent(r.fcMax))}`} v={ent(r.fcMedia)} u="lpm" />}
           {!hay(r.fcMedia) && we?.med && <Dato n={`${T.pulso} (WHOOP)${we.max ? `. ${T.pulsoMax(ent(we.max))}` : ''}`} v={ent(we.med)} u="lpm" />}
-          {hay(r.wMedia) && <Dato n={T.vatios} v={ent(r.wMedia)} u="W" />}{hay(r.wNorm) && <Dato n={T.norm} v={ent(r.wNorm)} u="W" />}{cg && <Dato n={T.carga} v={ent(cg.carga)} />}{hay(r.wMedia) && <Dato n={T.kj} v={ent(r.kj)} u="kJ" />}
+          {hay(r.wMedia) && <Dato n={T.vatios} v={ent(r.wMedia)} u="W" />}{hay(r.wNorm) && <Dato q="norm" n={T.norm} v={ent(r.wNorm)} u="W" />}{cg && <Dato q="carga" n={T.carga} v={ent(cg.carga)} />}{hay(r.wMedia) && <Dato q="kj" n={T.kj} v={ent(r.kj)} u="kJ" />}
         </dl>}
         {frases.length > 0 && <ul className="frases">{frases.map((f) => <li key={f}>{f}</li>)}</ul>}
       </header>

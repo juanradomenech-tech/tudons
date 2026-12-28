@@ -4,6 +4,7 @@ import { alLlegar } from '../lib/cambios';
 import { Copias } from '../componentes/Copias';
 import { Cuenta } from '../componentes/Cuenta';
 import { MedidasWhoop } from '../componentes/MedidasWhoop';
+import { Que } from '../componentes/Duda';
 import { Suscripcion } from '../componentes/Suscripcion';
 import { HAY_NUBE } from '../lib/nube';
 import { t } from '../i18n/es';
@@ -27,7 +28,7 @@ export function Perfil() {
   };
   const campo = (k: K, ayuda?: string) => { const sug: [string, number][] = []; const u = { peso: 'kg', fcMax: 'lpm', ftp: 'W' }[k], a = d.aparato[k], v = k === 'peso' ? null : d[k], tx = (x: number) => String(x).replace('.', ',');
     if (a !== null) sug.push([t.perfil.aparato(`${tx(a)} ${u}`), a]); if (v !== null && v !== a) sug.push([k === 'ftp' ? t.perfil.estimado(ent(v)) : t.perfil.visto(ent(v)), v]); return (
-    <div className="campo"><label htmlFor={`p-${k}`}>{t.perfil[k]}</label><input id={`p-${k}`} inputMode="decimal" maxLength={5} value={f[k]} onChange={(x) => pon(k, x.target.value)} aria-invalid={!!e[k]} aria-describedby={`pe-${k}`} />
+    <div className="campo"><span className="con-q"><label htmlFor={`p-${k}`}>{t.perfil[k]}</label>{k === 'ftp' && <Que k="ftp" />}</span><input id={`p-${k}`} inputMode="decimal" maxLength={5} value={f[k]} onChange={(x) => pon(k, x.target.value)} aria-invalid={!!e[k]} aria-describedby={`pe-${k}`} />
       {e[k] ? <span className="error" id={`pe-${k}`} role="alert">{e[k]}</span> : ayuda && <span className="ayuda" id={`pe-${k}`}>{ayuda}</span>}
       {sug.filter(([, x]) => tx(x) !== f[k]).map(([s, x]) => <span className="sugerencia" key={s}>{s}<button type="button" onClick={() => pon(k, tx(x))}>{t.perfil.usar}</button></span>)}</div>); };
   return (

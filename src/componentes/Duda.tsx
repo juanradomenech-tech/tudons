@@ -8,3 +8,5 @@ export function Duda({ de, children }: { de: string; children: string }) {
     <button type="button" aria-label={t.comun.queEs(de)} aria-expanded={ve} aria-describedby={ve ? id : undefined} onClick={() => (ve && !raton.current ? setVe(false) : abre())} onBlur={() => setVe(false)} onKeyDown={(e) => { raton.current = false; if (e.key === 'Escape') setVe(false); }}>?</button>
     {ve && <span role="tooltip" id={id} className="duda-t" style={{ left: dx }}>{children}</span>}</span>;
 }
+/** El «?» de una palabra del glosario. */
+export const Que = ({ k }: { k: string }) => <Duda de={t.que[k][0]}>{t.que[k][1]}</Duda>;

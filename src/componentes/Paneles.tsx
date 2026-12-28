@@ -3,6 +3,7 @@ import { t } from '../i18n/es';
 import { ent, horasMin, km1 } from '../lib/formato';
 import { FASES, repartoCien, type Fase } from '@tudons/core';
 import type { Fases } from '../lib/mesDatos';
+import { Que } from './Duda';
 import { useAncho } from './Perfil';
 const PILA: Fase[] = ['prof', 'lig', 'rem', 'des'], IZ = 34, ALTO = 92, CAB = 34, SEP = 22;
 export interface Columna { id: string; /** Rótulo del eje; vacío si no cabe. */ rot: string; larga: string }
@@ -25,12 +26,13 @@ export function Paneles({ titulo, cols, series, i, onI }: { titulo: string; cols
     <rect x={IZ + i * paso} y={CAB - 4} width={paso} height={H - CAB} className="m-sel" />
     {series.map((s, j) => {
       const m = M[s.k], y0 = j * (CAB + ALTO + SEP) + CAB + ALTO, may = Math.max(0, ...s.v.map((v, k) => Math.max(v ?? 0, s.fases?.[k] ? PILA.reduce((a, f) => a + s.fases![k]![f], 0) : 0))), ejes = m.ejes(may), alto = Math.max(ejes[ejes.length - 1], may), y = (v: number) => y0 - (v / alto) * ALTO, med = media(s);
-      return <g key={s.k} data-p={s.k}><text x={0} y={y0 - ALTO - 14} className="mc-n">{s.n}</text><text x={w} y={y0 - ALTO - 14} textAnchor="end" className="mc-v">{dice(s)}{med !== null && <tspan className="mc-m">{`  ${T.media} ${escrito(s.k, med)}`}</tspan>}</text>
+      return <g key={s.k} data-p={s.k}><text x={w} y={y0 - ALTO - 14} textAnchor="end" className="mc-v">{dice(s)}{med !== null && <tspan className="mc-m">{`  ${T.media} ${escrito(s.k, med)}`}</tspan>}</text>
         {ejes.map((q) => <g key={q}><line x1={IZ} x2={w} y1={y(q)} y2={y(q)} className="g-reja" /><text x={0} y={y(q) + 4} className="eje">{m.eje ? m.eje(q) : q}</text></g>)}
         {s.v.map((v, k) => (v && s.fases?.[k] ? <Pila key={cols[k].id} p={s.fases[k]!} x={IZ + k * paso + (paso - an) / 2} an={an} y={y} otra={k !== i} /> : v ? <rect key={cols[k].id} data-n={m.nivel?.(v)} className={`${k === i ? '' : 'otra'}${s.curso?.(k) ? ' curso' : ''}`} x={IZ + k * paso + (paso - an) / 2} y={y(v)} width={an} height={Math.max(1.5, y0 - y(v))} rx={Math.min(4, an / 4)} /> : null))}
         {med !== null && med > 0 && <line x1={IZ} x2={w} y1={y(med)} y2={y(med)} className="mc-med" />}
         {paso > 58 && !s.fases && s.v.map((v, k) => (v && !s.curso?.(k) && y0 - y(v) > 24 ? <text key={cols[k].id} x={IZ + (k + 0.5) * paso} y={y(v) + 18} textAnchor="middle" className="pa-v">{m.tx(v)}</text> : null))}</g>; })}
-    {cols.map((c, k) => c.rot && <text key={c.id} x={IZ + (k + 0.5) * paso} y={H + 12} textAnchor="middle" className={k === i ? 'eje m-act' : 'eje'}>{c.rot}</text>)}</svg>}</div>
+    {cols.map((c, k) => c.rot && <text key={c.id} x={IZ + (k + 0.5) * paso} y={H + 12} textAnchor="middle" className={k === i ? 'eje m-act' : 'eje'}>{c.rot}</text>)}</svg>}
+    {w > 0 && series.map((s, j) => <p key={s.k} className="pi-tt" style={{ top: j * (CAB + ALTO + SEP) + CAB - 31 }}>{s.n}{t.que[s.k] && <Que k={s.k} />}</p>)}</div>
     {conF && <p className="pa-f">{FASES.map((f, j) => <span key={f} data-f={f}><i />{t.cuerpo.fase[f]}{fi && <><b>{t.cuerpo.durF(Math.round(fi[f]))}</b><small>{pcs![j]} %</small></>}</span>)}</p>}</>;
 }
 function Pila({ p, x, an, y, otra }: { p: Fases; x: number; an: number; y: (v: number) => number; otra: boolean }) {

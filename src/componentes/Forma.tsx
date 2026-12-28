@@ -10,6 +10,7 @@ import { cargas, diaDespues, forma, periodos, type Semana, type Senal } from '..
 import { deducir, leerCiclista, leerSalidas, type Salida } from '../lib/salidas';
 import { diasOrdenados, type DatosWhoop } from '../lib/whoop';
 import { useEventoCerca } from './Curva';
+import { Que } from './Duda';
 import { Garmin } from './Garmin';
 import { MesDatos } from './MesDatos';
 import { Paneles, type Serie } from './Paneles';
@@ -20,6 +21,7 @@ export function useCargas() {
   useEffect(() => { cargar(); return alLlegar(cargar); }, []);
   const cs = useMemo(() => { if (!v) return []; const d = deducir(v.ss); return cargas(v.ss, v.yo.ftp || d.aparato.ftp || d.ftp); }, [v]); return { ss: v?.ss ?? null, yo: v?.yo ?? null, cs, cargar };
 }
+const Q: Partial<Record<Senal['k'], string>> = { rec: 'rec', vfc: 'vfc', rep: 'rep', carga: 'carga', fresc: 'frescura' };
 const texto = (s: Senal) => { const n = s.normal ?? 0; return s.k === 'rec' ? T.s.rec(ent(s.ahora)) : s.k === 'vfc' ? T.s.vfc(ent(s.ahora), ent(n)) : s.k === 'rep' ? T.s.rep(ent(s.ahora), ent(n)) : s.k === 'sueno' ? T.s.sueno(h(s.ahora), h(n)) : s.k === 'fresc' ? T.s.fresc(conSigno(s.ahora), s.mal ? 'muy' : frescor(s.ahora)) : T.s.carga(ent(s.ahora), ent(n), Math.round((s.ahora / n - 1) * 100)); };
 
 export type Cargas = ReturnType<typeof useCargas>;
@@ -28,7 +30,7 @@ export type Cargas = ReturnType<typeof useCargas>;
 export function Consejo({ w, c: { ss, cs } }: { w: DatosWhoop; c: Cargas }) {
   const ahora = useMemo(() => Date.now(), [cs, w]), hoy = hoyIso(), ev = useEventoCerca(), dias = useMemo(() => curva(cs, hoy, ev?.fecha), [cs, hoy, ev]), real = dias.filter((d) => !d.previsto), fr = real.length >= 14 ? real[real.length - 1].frescura : null, f = useMemo(() => forma(cs, w, ahora, fr), [cs, w, ahora, fr]); if (!ss || !f) return null;
   const noche = diasOrdenados(w).find((d) => d.s?.fin)?.s?.fin, sal = Math.max(0, ...cs.filter((x) => x.t <= ahora).map((x) => x.t)), dia = (x: number) => new Intl.DateTimeFormat(t.local, { weekday: 'long', day: 'numeric' }).format(x), cierre = ev && dias.length ? dias[dias.length - 1] : null;
-  return <section className="bloque consejo hoy-b" data-nivel={f.nivel}><h2>{T.t[f.nivel]}</h2><p>{T.txt[f.nivel]}</p>{cierre?.previsto && <p>{t.curva.evento(new Intl.DateTimeFormat(t.local, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${ev!.fecha}T12:00Z`)), ent(cierre.forma), conSigno(cierre.frescura))} <Link to={`/evento/${ev!.id}`}>{ev!.nombre}</Link></p>}<ul>{[...f.senales].sort((a, b) => Number(b.mal) - Number(a.mal)).map((s) => <li key={s.k} className={s.mal ? 'mal' : ''}><b>{s.mal ? T.ojo : T.bien}</b><span>{texto(s)}</span></li>)}</ul>{w.estado?.ultima && <p className="ayuda">{T.actual(horaLocal(w.estado.ultima / 1000), diaLocal(w.estado.ultima / 1000) === hoy ? '' : dia(w.estado.ultima), noche ? dia(noche) : '', sal ? dia(sal) : '')}</p>}<p className="ayuda">{T.nota}</p></section>;
+  return <section className="bloque consejo hoy-b" data-nivel={f.nivel}><h2>{T.t[f.nivel]}</h2><p>{T.txt[f.nivel]}</p>{cierre?.previsto && <p>{t.curva.evento(new Intl.DateTimeFormat(t.local, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${ev!.fecha}T12:00Z`)), ent(cierre.forma), conSigno(cierre.frescura))} <Link to={`/evento/${ev!.id}`}>{ev!.nombre}</Link></p>}<ul>{[...f.senales].sort((a, b) => Number(b.mal) - Number(a.mal)).map((s) => <li key={s.k} className={s.mal ? 'mal' : ''}><b>{s.mal ? T.ojo : T.bien}</b><span>{texto(s)}{Q[s.k] && <Que k={Q[s.k]!} />}</span></li>)}</ul>{w.estado?.ultima && <p className="ayuda">{T.actual(horaLocal(w.estado.ultima / 1000), diaLocal(w.estado.ultima / 1000) === hoy ? '' : dia(w.estado.ultima), noche ? dia(noche) : '', sal ? dia(sal) : '')}</p>}<p className="ayuda">{T.nota}</p></section>;
 }
 /** Carga, recuperación y sueño por días, semanas o meses. */
 export function Carga({ w, c }: { w: DatosWhoop; c: Cargas }) {

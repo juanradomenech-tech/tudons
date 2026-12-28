@@ -6,6 +6,7 @@ import { curva, frescor, type DiaForma } from '../lib/forma42';
 import { conSigno, ent, hoyIso } from '../lib/formato';
 import { hechosHoy } from '../lib/realizado';
 import type { Cargas } from './Forma';
+import { Que } from './Duda';
 import { useAncho } from './Perfil';
 const T = t.curva, IZ = 38, CAB = 34, A1 = 150, A2 = 96, SEP = 26, sig = conSigno;
 const redondo = (m: number) => [5, 10, 20, 25, 50, 100, 200].find((p) => m / p <= 3.2) ?? 400;
@@ -37,13 +38,12 @@ function Grafico({ todo, ev, conHoy }: { todo: DiaForma[]; ev: Evento | null; co
     <div className="elige" role="group" aria-label={t.cuerpo.periodo}>{[90, 365, 0].filter((p) => !p || reales.length > p / 2).map((p) => <button key={p} aria-pressed={per === p} onClick={() => { setPer(p); setSel(null); }}>{t.cuerpo.p[p]}</button>)}</div>
     <div className="mc-dia"><b>{larga}</b><span>{act.previsto ? T.previsto : T.carga(ent(act.carga))}</span></div>
     <div ref={ref} className="lienzo">{w > 0 && <svg width={w} height={H} role="slider" tabIndex={0} aria-label={T.titulo} aria-valuemin={1} aria-valuemax={l.length} aria-valuenow={i + 1} aria-valuetext={`${larga}. ${T.forma}: ${ent(act.forma)}. ${T.fatiga}: ${ent(act.fatiga)}. ${T.frescura}: ${sig(act.frescura)}`} onKeyDown={tecla} onPointerDown={mover} onPointerMove={(e) => { if (e.pointerType === 'mouse' || e.buttons) mover(e); }}>
-      <circle cx={6} cy={CAB - 19} r={6} className="cu-p forma" /><text x={18} y={CAB - 13} className="mc-n">{T.forma} <tspan className="cu-v">{ent(act.forma)}</tspan></text><circle cx={136} cy={CAB - 19} r={6} className="cu-p fatiga" /><text x={148} y={CAB - 13} className="mc-n">{T.fatiga} <tspan className="cu-v">{ent(act.fatiga)}</tspan></text>
       {Array.from({ length: Math.round(t1 / p1) + 1 }, (_, k) => k * p1).map((q) => <g key={q}><line x1={IZ} x2={w} y1={Y(q)} y2={Y(q)} className="g-reja" /><text x={0} y={Y(q) + 4} className="eje">{q}</text></g>)}
       {lineas((x) => Y(x.fatiga), 'fatiga')}{lineas((x) => Y(x.forma), 'forma')}
-      <text x={0} y={y2 - 13} className="mc-n">{T.frescura} <tspan className="cu-v">{sig(act.frescura)}</tspan><tspan className="mc-m">{`  ${T.n[frescor(act.frescura)]}`}</tspan></text>
       {Array.from({ length: Math.round((hi - lo) / p2) + 1 }, (_, k) => lo + k * p2).map((q) => <g key={q}><line x1={IZ} x2={w} y1={Z(q)} y2={Z(q)} className={q ? 'g-reja' : 'cu-cero'} /><text x={0} y={Z(q) + 4} className="eje">{q < 0 ? `−${-q}` : q}</text></g>)}
       <path d={`${tramo((x) => Z(x.frescura), 0, ih)}L${X(ih)},${Z(0)}L${X(0)},${Z(0)}Z`} className="cu-a" />{lineas((x) => Z(x.frescura), 'fresc')}
       <line x1={X(i)} x2={X(i)} y1={CAB - 2} y2={y2 + A2} className="cu-c" /><circle cx={X(i)} cy={Y(act.fatiga)} r={5} className="cu-p fatiga" /><circle cx={X(i)} cy={Y(act.forma)} r={5} className="cu-p forma" /><circle cx={X(i)} cy={Z(act.frescura)} r={5} className="cu-p fresc" />
-      {rot.map((r) => <text key={r.k} x={Math.max(IZ, X(r.k))} y={H - 4} textAnchor="middle" className="eje">{r.t}</text>)}</svg>}</div>
+      {rot.map((r) => <text key={r.k} x={Math.max(IZ, X(r.k))} y={H - 4} textAnchor="middle" className="eje">{r.t}</text>)}</svg>}
+      {w > 0 && <><p className="pi-tt cu-t" style={{ top: 2 }}><i data-c="forma" />{T.forma} <b>{ent(act.forma)}</b><Que k="forma" /><i data-c="fatiga" />{T.fatiga} <b>{ent(act.fatiga)}</b><Que k="fatiga" /></p><p className="pi-tt cu-t" style={{ top: y2 - 30 }}>{T.frescura} <b>{sig(act.frescura)}</b><small>{T.n[frescor(act.frescura)]}</small><Que k="frescura" /></p></>}</div>
     <p className="ayuda">{T.nota}</p></section>;
 }

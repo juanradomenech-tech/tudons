@@ -8,7 +8,7 @@ import { hechosHoy } from '../lib/realizado';
 import { aprende, cargaDia, diasUsuales, dudosas, extremos, historia, hoyToca, MIN_TESTS, planear, suaviza, ventana, type Vista as Zoom, type Aprendido, type DiaPlan, type Pico, type Plan, type Modelo, type Tipo } from '../lib/pico';
 import { deducir, guardarPico, guardarTest, quitarTest } from '../lib/salidas';
 import type { DatosWhoop } from '../lib/whoop';
-import { Duda } from './Duda';
+import { Que } from './Duda';
 import type { Cargas } from './Forma';
 import { useAncho } from './Perfil';
 const T = t.pico, DIA = 864e5, f = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(t.local, { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00Z`)), corta = (d: string) => f(d, { day: 'numeric', month: 'short' }), mas = (d: string, n: number) => new Date(Date.parse(`${d}T00:00Z`) + n * DIA).toISOString().slice(0, 10);
@@ -47,7 +47,7 @@ function Vista({ c, w, plan, pico, ev, hoy, sabe, onEditar, onQuitar }: { sabe: 
   const falta = diasHasta(pico.fecha), usual = horasSem(c), [quita, setQuita] = useState(false), usuales = useMemo(() => diasUsuales(cs, hoy), [cs, hoy]), peor = falta > 14 && plan.llega.punta < plan.igual * 0.99;
   return <section className="bloque pico mes-c"><h2>{T.titulo}</h2>
     <p className="frase">{T.para(f(pico.fecha, { day: 'numeric', month: 'long', year: 'numeric' }), falta)}{ev && <> <Link to={`/evento/${ev.id}`}>{ev.nombre}</Link></>}</p>
-    <div className="pi-hoy" data-t={h.tipo}><div><span>{T.hoyToca}</span><b>{T.tipo[h.tipo]}</b></div>{h.carga > 0 && <dl><div><dt>{T.carga}<Duda de={T.carga}>{T.queCarga}</Duda></dt><dd>{ent(h.carga)}</dd></div><div><dt>{T.tiempo}</dt><dd>{rango(h.min)}<small>h</small></dd></div></dl>}
+    <div className="pi-hoy" data-t={h.tipo}><div><span>{T.hoyToca}</span><b>{T.tipo[h.tipo]}</b></div>{h.carga > 0 && <dl><div><dt>{T.carga}<Que k="carga" /></dt><dd>{ent(h.carga)}</dd></div><div><dt>{T.tiempo}</dt><dd>{rango(h.min)}<small>h</small></dd></div></dl>}
       <p>{como(h.tipo, d0)}</p>{h.cambio && <p className="pi-ojo">{T.cambio[h.cambio](T.tipo[d0.tipo].toLowerCase(), ent(d0.carga))}</p>}{hecho > 0 && <p className="pi-ya">{h.tipo === 'descanso' && hecho >= 20 ? T.yaDescanso(ent(hecho)) : pasado ? T.yaMas(ent(hecho)) : hechoYa ? T.ya(ent(hecho)) : T.parte(ent(hecho), ent(Math.max(0, h.carga - hecho)))}</p>}</div>
     {peor && <div className="pi-mal" role="status"><p>{T.peor(7 - pico.libres.length, Math.round([...cargaDia(cs)].filter(([d, x]) => x > 0 && d < hoy && d >= mas(hoy, -84)).length / 12))}</p>{usuales.some((d) => pico.libres.includes(d)) && <button className="b" onClick={async () => { await guardarPico({ ...pico, libres: resto(usuales) }); c.cargar(); }}>{T.misDias(SEM.filter((d) => usuales.includes(d)).map((d) => T.semana[d].toLowerCase()))}</button>}</div>}
     <dl className="datos pi-d"><div><dd>{pc(plan.llega.punta) ?? ent(plan.llega.punta)}{plan.mejor && <small>%</small>}</dd><dt>{T.llegas(plan.mejor ? f(plan.mejor.dia, { month: 'long', year: 'numeric' }) : '')}</dt></div><div><dd>{pc(plan.igual) ?? ent(plan.igual)}{plan.mejor && <small>%</small>}</dd><dt>{T.igual}</dt></div><div><dd>{pc(plan.hoy) ?? ent(plan.hoy)}{plan.mejor && <small>%</small>}</dd><dt>{T.hoy}</dt></div><div><dd>{horasMin(plan.horas * 3600)}<small>h</small></dd><dt>{T.horasPlan(horasMin(usual * 3600))}</dt></div></dl>
@@ -84,7 +84,7 @@ function Grafico({ cs, plan, hoy, fecha, modelo }: { modelo: Modelo; cs: Cargas[
     {l.map((x, k) => ex.has(x.dia) && <g key={x.dia}><circle cx={X(k)} cy={Y(x.punta)} r={4.5} className={ex.get(x.dia) ? 'pi-p' : 'pi-v'} />{(w > 500 || !todo) && <text x={X(k)} y={Y(x.punta) + (ex.get(x.dia) ? -10 : 20)} textAnchor="middle" className="pi-e">{ex.get(x.dia) ? T.pico : T.valle}</text>}</g>)}
     {todo && <line x1={X(i)} x2={X(i)} y1={CAB - 6} y2={y0} className="cu-c" />}{l[n - 1].dia === fecha && <><circle cx={X(n - 1)} cy={Y(v[n - 1])} r={7} className="pi-m" /><text x={Math.min(w, X(n - 1) + 24)} y={Y(v[n - 1]) - 13} textAnchor="end" className="pi-mt">{corta(fecha)}</text></>}{act.dia !== fecha && <circle cx={X(i)} cy={Y(act.punta)} r={5} className="cu-p fresc" />}
     {rot.map((r) => <g key={r.k}><text x={X(r.k)} y={y0 + 20} textAnchor="middle" className={!todo && l[r.k].dia === hoy ? 'eje m-act' : 'eje'}>{r.a}</text>{r.b && <text x={X(r.k)} y={y0 + 37} textAnchor="middle" className="eje">{r.b}</text>}</g>)}</svg>}
-    {w > 0 && <><p className="pi-tt" style={{ top: 0 }}>{T.punta}<Duda de={T.punta}>{T.quePunta}</Duda></p><p className="pi-tt" style={{ top: y0 - A2 - 37 }}>{T.cargaDia}<Duda de={T.carga}>{T.queCarga}</Duda></p></>}</div>
+    {w > 0 && <><p className="pi-tt" style={{ top: 0 }}>{T.punta}<Que k="punta" /></p><p className="pi-tt" style={{ top: y0 - A2 - 37 }}>{T.cargaDia}<Que k="carga" /></p></>}</div>
     <p className="fr-ley pi-ley">{(['test', 'calidad', 'largo', 'fondo', 'suave'] as const).map((k) => <span key={k}><i data-t={k} />{T.tipo[k]}</span>)}<span><i data-t="hecho" />{T.yaHecho}</span></p></>;
 }
 /** En un evento: apuntar el pico a su fecha. */
