@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { enKm, pendienteEn, type PuntoRecorrido, type Recorrido } from '@tudons/core';
 import { t } from '../i18n/es';
 import { ent, km1, pct } from '../lib/formato';
@@ -37,7 +37,7 @@ export function Silueta({ r, alto }: { r: Recorrido; alto: number }) {
   return <div ref={ref} style={{ height: alto }} aria-hidden="true">{s && <svg width={w} height={alto}>{s.tramos.map((a, i) => <path key={i} d={a.d} className={`n${a.n}`} />)}</svg>}</div>;
 }
 
-interface Props { r: Recorrido; puntos: PuntoRecorrido[]; km: number | null; onKm: (km: number | null) => void; marcha?: { km: number; viejo: boolean } | null; onPunto: (p: PuntoRecorrido) => void }
+interface Props { r: Recorrido; puntos: PuntoRecorrido[]; km: number | null; onKm: (km: number | null) => void; marcha?: { km: number; viejo: boolean } | null; onPunto: (p: PuntoRecorrido) => void; /** Se dibuja pegado debajo, con el mismo ancho. */ pie?: ReactNode; /** Añade algo a la lectura de cada kilómetro. */ lee?: (km: number) => string }
 /** Separa los pines que se pisarían, sin sacarlos del lienzo. */
 function separar(xs: number[], w: number) {
   const D = 37, M = 17, p = xs.map((x) => Math.max(M, Math.min(w - M, x)));
@@ -46,8 +46,8 @@ function separar(xs: number[], w: number) {
   for (let i = p.length - 1, max = w - M; i >= 0; i--, max = p[i + 1] - D) p[i] = Math.min(p[i], max);
   return p;
 }
-export function Perfil(p: Props) { return p.r.ele.length ? <ConAltitud {...p} /> : <p className="aviso">{t.evento.sinAltitud}</p>; }
-function ConAltitud({ r, puntos, km, onKm, marcha, onPunto }: Props) {
+export function Perfil(p: Props) { return p.r.ele.length ? <ConAltitud {...p} /> : <><p className="aviso">{t.evento.sinAltitud}</p>{p.pie}</>; }
+function ConAltitud({ r, puntos, km, onKm, marcha, onPunto, pie, lee }: Props) {
   const [ref, w] = useAncho(), H = w > 700 ? 250 : 200, TOPE = 46, s = useSilueta(r, w, H, TOPE);
   const mover = (e: PointerEvent<SVGSVGElement>) => { const b = e.currentTarget.getBoundingClientRect(); onKm(Math.max(0, Math.min(r.distanciaKm, ((e.clientX - b.left) / b.width) * r.distanciaKm))); };
   const tecla = (e: KeyboardEvent) => {
@@ -61,7 +61,7 @@ function ConAltitud({ r, puntos, km, onKm, marcha, onPunto }: Props) {
   // Los nombres no se escriben sobre el perfil: cada pin lleva su icono y abre su punto.
   return (
     <div className="perfil">
-      <p className="lectura" aria-live="off">{val ? <><b>km {km1(km!)}</b><span>{t.evento.altitud(ent(val.alt))}</span><span>{pct(val.p)}</span></> : <span>{t.evento.perfilAyuda}</span>}</p>
+      <p className="lectura" aria-live="off">{val ? <><b>km {km1(km!)}</b><span>{t.evento.altitud(ent(val.alt))}</span><span>{pct(val.p)}</span>{lee && <span>{lee(km!)}</span>}</> : <span>{t.evento.perfilAyuda}</span>}</p>
       <div ref={ref} className="lienzo">
         {s && <svg width={w} height={H + 22} role="slider" tabIndex={0} aria-label={t.evento.perfil} aria-valuemin={0} aria-valuemax={Math.round(r.distanciaKm)} aria-valuenow={Math.round(km ?? 0)}
           aria-valuetext={val ? t.evento.perfilLeido(km1(km!), ent(val.alt), pct(val.p)) : t.evento.perfilAyuda}
@@ -75,6 +75,7 @@ function ConAltitud({ r, puntos, km, onKm, marcha, onPunto }: Props) {
         </svg>}
         {s && puntos.map((p, i) => <button key={p.id} className="pin" style={{ left: pines[i] }} onClick={() => onPunto(p)} aria-label={`${p.nombre}, km ${km1(p.km)}`}><IconoTipo tipo={p.tipo} /></button>)}
       </div>
+      {pie}
       <p className="leyenda"><span><i className="n0" />{t.evento.llano}</span>{LEYENDA.slice(1).map((x, i) => <span key={x}><i className={`n${i + 1}`} />{x}</span>)}</p>
     </div>
   );

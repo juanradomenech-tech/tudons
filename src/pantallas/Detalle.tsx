@@ -13,7 +13,7 @@ import { FormPunto } from '../componentes/FormPunto';
 import { ComoFue } from '../componentes/ComoFue';
 import { pasosDelDirecto, useHecho } from '../lib/realizado';
 import { duracionHabla } from '../lib/pasos';
-import { Meteo } from '../componentes/Meteo';
+import { enElKm, Franja, Meteo, PieFranja, usePorZonas } from '../componentes/Meteo';
 import { Previo } from '../componentes/Previo';
 import { Lugares } from '../componentes/Lugares';
 import { Dato } from '../componentes/Dato';
@@ -41,6 +41,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
   /** Hora real y, debajo, la que tocaba. */
   const real = (id: string) => pasos.find((p) => p.ids.includes(id)), fila = (id: string) => { const p = real(id); return p && <><b>{h(p.t)}</b>{p.objetivo !== null && <small>{t.fue.previsto(h(p.objetivo))}</small>}</>; };
   const difer = (id: string) => { const p = real(id); return p && p.dif !== null && <small className={Math.abs(p.dif) < 15 ? '' : p.dif > 0 ? 'justo' : 'bien'}>{Math.abs(p.dif) < 15 ? t.fue.clavado : t.fue.vas(duracionHabla(p.dif), p.dif > 0)}</small>; };
+  const mt = usePorZonas(ev, !hecho && !ev.ejemplo);
   const marcha = simula && d ? { km: d.km, viejo: d.estado === 'sinSenal' } : null;
 
   const guardar = async (n: Evento) => { try { const u = await leerEvento(n.id); await guardarEvento({ ...n, nube: u ? u.nube : n.nube }); setEv((await leerEvento(n.id)) ?? n); setFallo(false); } catch { setFallo(true); } };
@@ -76,7 +77,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
 
       <section className="banda" aria-label={t.evento.perfil}>
-        <Perfil r={r} puntos={ev.puntos} km={km} onKm={(k) => { setKm(k); setElige(true); }} marcha={marcha} onPunto={setPunto} />
+        <Perfil r={r} puntos={ev.puntos} km={km} onKm={(k) => { setKm(k); setElige(true); }} marcha={marcha} onPunto={setPunto} pie={mt && <><Franja z={mt} dist={r.distanciaKm} zona={ev.zona} km={km} onKm={setKm} /><PieFranja z={mt} /></>} lee={mt ? (k) => enElKm(mt, k, ev.zona) : undefined} />
         {!simula && elige && km !== null && <div className="aqui"><button className="b sec" aria-label={t.evento.menos} onClick={() => mueve(-0.1)}>−100 m</button><button className="b" onClick={() => setPunto('nuevo')}>{t.evento.ponAqui(km1(km))}</button><button className="b sec" aria-label={t.evento.mas} onClick={() => mueve(0.1)}>+100 m</button></div>}
         {!simula ? <button className="b sec" onClick={() => { setKm(null); setSimula(true); }}>{t.sim.abrir}</button> : d && (
           <div className="sim" data-estado={d.estado}>

@@ -60,15 +60,28 @@ export function entreHoras(l: Hora[], t: number): Hora | null {
   const i = l.findIndex((x) => x.t > t); if (i <= 0) return i < 0 && l.length && t === l[l.length - 1].t ? l[l.length - 1] : null; const a = l[i - 1], b = l[i], f = (t - a.t) / (b.t - a.t), m = (x: number, y: number) => x + (y - x) * f, R = Math.PI / 180;
   const vx = m(a.viento * Math.sin(a.de * R), b.viento * Math.sin(b.de * R)), vy = m(a.viento * Math.cos(a.de * R), b.viento * Math.cos(b.de * R)); return { ...a, t, temp: m(a.temp, b.temp), viento: m(a.viento, b.viento), de: (Math.atan2(vx, vy) / R + 360) % 360 };
 }
-/** Cada media hora en punto, desde una hora antes de salir hasta una después de llegar, en el sitio por el que se va. */
-export async function linea(ev: Pick<Evento, 'fecha' | 'salida' | 'zona' | 'objetivoMin' | 'recorrido'>): Promise<{ l: Media[]; gruesa: boolean }> {
+type Ev = Pick<Evento, 'fecha' | 'salida' | 'zona' | 'objetivoMin' | 'recorrido'>;
+/** Consulta los sitios del recorrido y dice qué tiempo hace en cualquier momento, en el sitio por el que se va. */
+async function clima(ev: Ev) {
   const r = ev.recorrido, pasos = pasosMeteo(ev), t0 = pasos[0].t, t1 = pasos[pasos.length - 1].t, D = r.distanciaKm, f = repartirTiempo(r, (t1 - t0) / 1000), n = D > 40 ? Math.min(6, Math.round(D / 25)) : 0;
   const km = (t: number) => { let a = 0, b = D; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (f(m) * 1000 < t - t0) a = m; else b = m; } return b; };
   // En recorridos largos se consultan más sitios; entre ellos manda el más cercano, corregido por la altura (6,5 °C cada 1000 m).
   const sitios = [...pasos.map((p) => ({ km: p.km, lat: p.lat, lon: p.lon, ele: p.ele })), ...Array.from({ length: n }, (_, i) => { const k = ((i + 1) / (n + 1)) * D; return { km: k, ...enKm(r, k) }; })], pr = await Promise.all(sitios.map(horas));
-  const l: Media[] = []; for (let t = Math.floor((t0 - 36e5) / MEDIA) * MEDIA; t <= Math.ceil((t1 + 36e5) / MEDIA) * MEDIA; t += MEDIA) {
-    const en = t >= t0 && t <= t1, k = t < t0 ? 0 : t > t1 ? D : km(t), j = sitios.reduce((m, s, i) => (Math.abs(s.km - k) < Math.abs(sitios[m].km - k) ? i : m), 0), h = entreHoras(pr[j], t); if (!h) continue; const e = enKm(r, k).ele, s = sitios[j].ele;
-    l.push({ ...h, temp: h.temp + (e !== null && s !== null ? ((s - e) * 6.5) / 1000 : 0), km: en ? k : null, lado: en && h.viento >= 10 ? lado(r, Math.max(0, k - 1), Math.min(D, k + 1), h.de) : null });
-  }
-  const p0 = pr[0], i = p0.findIndex((x) => x.t > t1); return { l, gruesa: i > 0 && p0[i].t - p0[i - 1].t > 1.5 * 36e5 };
+  const dato = (t: number): Media | null => {
+    const en = t >= t0 && t <= t1, k = t < t0 ? 0 : t > t1 ? D : km(t), j = sitios.reduce((m, s, i) => (Math.abs(s.km - k) < Math.abs(sitios[m].km - k) ? i : m), 0), h = entreHoras(pr[j], t); if (!h) return null; const e = enKm(r, k).ele, s = sitios[j].ele;
+    return { ...h, temp: h.temp + (e !== null && s !== null ? ((s - e) * 6.5) / 1000 : 0), km: en ? k : null, lado: en && h.viento >= 10 ? lado(r, Math.max(0, k - 1), Math.min(D, k + 1), h.de) : null };
+  };
+  const p0 = pr[0], i = p0.findIndex((x) => x.t > t1); return { t0, t1, dato, gruesa: i > 0 && p0[i].t - p0[i - 1].t > 1.5 * 36e5 };
+}
+/** Cada media hora en punto, desde una hora antes de salir hasta una después de llegar. */
+export async function linea(ev: Ev): Promise<{ l: Media[]; gruesa: boolean }> {
+  const { t0, t1, dato, gruesa } = await clima(ev), l: Media[] = []; for (let t = Math.floor((t0 - 36e5) / MEDIA) * MEDIA; t <= Math.ceil((t1 + 36e5) / MEDIA) * MEDIA; t += MEDIA) { const d = dato(t); if (d) l.push(d); } return { l, gruesa };
+}
+export type Zona = Media & { km: number };
+/** Minutos entre un dato y otro en el perfil: media hora, o un cuarto si la salida es corta y solo cabrían dos o tres. */
+export const cadaMin = (seg: number) => (seg <= 5400 ? 15 : 30);
+/** El tiempo en ruta, contando desde la salida y hasta la meta, para ponerlo debajo del perfil. null si la previsión no llega. */
+export async function porZonas(ev: Ev): Promise<{ l: Zona[]; cada: number } | null> {
+  const { t0, t1, dato } = await clima(ev), cada = cadaMin((t1 - t0) / 1000), ts = [t0]; for (let t = t0 + cada * 6e4; t < t1 - cada * 24e3; t += cada * 6e4) ts.push(t); ts.push(t1);
+  const l = ts.map(dato); return l.every((x): x is Zona => !!x && x.km !== null) ? { l, cada } : null;
 }

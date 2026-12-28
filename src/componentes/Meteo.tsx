@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { t } from '../i18n/es';
 import type { Evento } from '../lib/eventos';
 import { ent, horaZona, km1 } from '../lib/formato';
-import { lado, linea, ocaso, pasosMeteo, prevision, sensacion, type Cielo, type Hora, type Media } from '../lib/meteo';
+import { lado, linea, ocaso, pasosMeteo, porZonas, prevision, sensacion, type Cielo, type Hora, type Lado, type Media, type Zona } from '../lib/meteo';
 import { useAncho } from './Perfil';
 const T = t.meteo, FLOJO = 10;
 const NUBE = 'M7 19h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 9.7 4.7 4.7 0 0 0 7 19Z', SOL = <><circle cx={12} cy={12} r={4.2} /><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" /></>;
@@ -38,4 +38,36 @@ function Linea({ l, zona, t0, t1, gruesa }: { l: Media[]; zona: string; t0: numb
       <text x={X(i)} y={228} textAnchor="middle" className={x.km === null ? 'me-ho' : 'me-ho en'}>{hora(x)}</text><text x={X(i)} y={248} textAnchor="middle" className="me-km">{x.km === null ? '' : `km ${ent(x.km)}`}</text></g>)}</svg>}
     <table className="oculto"><thead><tr>{T.col.map((c) => <th key={c}>{c}</th>)}</tr></thead><tbody>{l.map((x) => <tr key={x.t}><td>{hora(x)}</td><td>{ent(x.temp)}°</td><td>{T.cielo[x.cielo]}{x.mm >= 0.05 ? `, ${km1(x.mm)} mm/h` : ''}</td><td>{T.sopla(ent(x.viento), T.rumbos[Math.round(x.de / 45) % 8])}{x.lado ? `, ${T.lado[x.lado]}` : ''}</td><td>{x.km === null ? '' : km1(x.km)}</td></tr>)}</tbody></table></div>
     <p className="ayuda">{T.leyenda}{gruesa && ` ${T.gruesa}`}</p></div>;
+}
+
+export interface PorZonas { l: Zona[]; cada: number }
+/** El tiempo por el recorrido. null mientras no llega, o si no hay previsión para ese día. */
+export function usePorZonas(ev: Evento, activa: boolean): PorZonas | null {
+  const [z, setZ] = useState<PorZonas | null>(null);
+  useEffect(() => { setZ(null); const p = pasosMeteo(ev); if (!activa || p[p.length - 1].t < Date.now() || p[0].t - Date.now() > 10 * 864e5) return; let vivo = true; porZonas(ev).then((x) => { if (vivo) setZ(x); }, () => {}); return () => { vivo = false; }; }, [ev, activa]);
+  return z;
+}
+const FLECHA: Record<Lado, string> = { cara: 'M6 0H-6M-2-4-6 0l4 4', favor: 'M-6 0H6M2-4 6 0 2 4', lado: 'M0-6V6M-4 2 0 6l4-4' }, vie = (x: Media) => `${ent(x.viento)} km/h${x.lado ? ` ${T.lado[x.lado]}` : ''}`;
+/** Lo que hace en un kilómetro cualquiera, para leerlo al deslizar por el perfil. */
+export function enElKm({ l }: PorZonas, km: number, zona: string): string {
+  const i = l.findIndex((x) => x.km >= km), j = i < 0 ? l.length - 1 : Math.max(1, i), a = l[j - 1], b = l[j], f = b.km > a.km ? Math.max(0, Math.min(1, (km - a.km) / (b.km - a.km))) : 0, m = (x: number, y: number) => x + (y - x) * f, c = f < 0.5 ? a : b;
+  return T.lectura(horaZona(m(a.t, b.t), zona), ent(m(a.temp, b.temp)), T.cielo[c.cielo].toLowerCase(), vie({ ...c, viento: m(a.viento, b.viento) }));
+}
+/** Franja pegada al perfil, con su misma escala: cada dato cae en la zona por la que se va a esa hora. */
+export function Franja({ z, dist, zona, km, onKm }: { z: PorZonas; dist: number; zona: string; km: number | null; onKm: (km: number) => void }) {
+  const { l } = z, [ref, w] = useAncho(), X = (k: number) => (k / dist) * w, llueve = l.some((x) => x.mm >= 0.05), M = 23, D = w > 700 ? 64 : 52, n = l.length - 1, xs = l.map((x) => Math.max(M, Math.min(w - M, X(x.km))));
+  // Subiendo, media hora ocupa poco perfil. Se rotulan los datos que caben, siempre con la salida y la meta; el resto se lee al deslizar.
+  const ve = [0]; for (let i = 1; i < n; i++) if (xs[i] - xs[ve[ve.length - 1]] >= D && xs[n] - xs[i] >= D) ve.push(i); ve.push(n);
+  const ts = l.map((x) => x.temp), lo = Math.min(...ts), hi = Math.max(...ts), y0 = llueve ? 106 : 84, Y = (v: number) => y0 + (hi - lo < 1 ? 13 : ((hi - v) / (hi - lo)) * 26), base = y0 + 40, H = base + 32, pts = l.map((x) => `${X(x.km).toFixed(1)},${Y(x.temp).toFixed(1)}`).join('L');
+  const mover = (e: React.PointerEvent<SVGSVGElement>) => { const b = e.currentTarget.getBoundingClientRect(); onKm(Math.max(0, Math.min(dist, ((e.clientX - b.left) / b.width) * dist))); };
+  return <div ref={ref} className="lienzo franja">{w > 0 && <svg width={w} height={H} role="img" aria-label={T.franja(l.map((x) => `${horaZona(x.t, zona)}, km ${km1(x.km)}: ${ent(x.temp)}°, ${T.cielo[x.cielo].toLowerCase()}, ${vie(x)}`).join('. '))} onPointerDown={mover} onPointerMove={(e) => { if (e.pointerType === 'mouse' || e.buttons) mover(e); }}>
+    <path d={`M${pts}V${base}H0Z`} className="me-ar" /><path d={`M${pts}`} className="me-cu" />
+    {ve.map((i) => { const x = l[i]; return <g key={x.t}><path d={`M${X(x.km)} 0V5L${xs[i]} 9`} className="fr-g" /><text x={xs[i]} y={25} textAnchor="middle" className="me-ho en">{horaZona(x.t, zona)}</text><Icono c={x.cielo} noche={x.noche} x={xs[i] - 14} y={31} l={28} />{x.mm >= 0.05 && <text x={xs[i]} y={73} textAnchor="middle" className="me-mm">{km1(x.mm)} mm</text>}
+      <circle cx={X(x.km)} cy={Y(x.temp)} r={4} className="me-p en" /><text x={xs[i]} y={Y(x.temp) - 9} textAnchor="middle" className="me-g fr-t">{ent(x.temp)}°</text>
+      <g data-l={x.lado ?? 'flojo'} className="fr-v">{x.lado && <path d={FLECHA[x.lado]} transform={`translate(${xs[i] - 11} ${base + 16})`} />}<text x={x.lado ? xs[i] + 1 : xs[i]} y={base + 21} textAnchor={x.lado ? 'start' : 'middle'}>{ent(x.viento)}</text></g></g>; })}
+    {km !== null && <line x1={X(km)} x2={X(km)} y1={0} y2={base} className="fr-c" />}</svg>}</div>;
+}
+export function PieFranja({ z }: { z: PorZonas }) {
+  const hay = (['cara', 'favor', 'lado'] as const).filter((k) => z.l.some((x) => x.lado === k));
+  return <p className="fr-ley"><span>{T.franjaTx[z.cada]}</span>{hay.map((k) => <span key={k} data-l={k} className="fr-v"><svg width={16} height={16} viewBox="-8 -8 16 16" aria-hidden="true"><path d={FLECHA[k]} /></svg>{T.lado[k]}</span>)}{!hay.length && <span>{T.flojo}</span>}</p>;
 }
