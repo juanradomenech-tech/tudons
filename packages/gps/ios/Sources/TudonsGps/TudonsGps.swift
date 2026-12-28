@@ -14,6 +14,7 @@ public class TudonsGpsPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDele
     ]
     private var gestor: CLLocationManager?
     private var espera: CAPPluginCall?
+    private var ultima: CLLocation?
 
     @objc func empezar(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
@@ -21,7 +22,9 @@ public class TudonsGpsPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDele
             self.gestor = g
             g.delegate = self
             g.desiredAccuracy = kCLLocationAccuracyBest
-            g.distanceFilter = 5
+            // Sin filtro del sistema: parado no llegaría nada y quien sigue vería «Sin señal» en vez de «Parado».
+            g.distanceFilter = kCLDistanceFilterNone
+            self.ultima = nil
             g.activityType = .fitness
             g.pausesLocationUpdatesAutomatically = false
             switch g.authorizationStatus {
@@ -74,6 +77,9 @@ public class TudonsGpsPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDele
 
     public func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         for l in locations where l.horizontalAccuracy >= 0 && abs(l.timestamp.timeIntervalSinceNow) < 60 {
+            // En marcha, cada 5 m; parado, cada 10 s.
+            if let u = ultima, l.distance(from: u) < 5, l.timestamp.timeIntervalSince(u.timestamp) < 10 { continue }
+            ultima = l
             notifyListeners("posicion", data: [
                 "lat": l.coordinate.latitude, "lon": l.coordinate.longitude,
                 "precision": l.horizontalAccuracy, "t": (l.timestamp.timeIntervalSince1970 * 1000).rounded()
