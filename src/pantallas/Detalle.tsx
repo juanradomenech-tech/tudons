@@ -10,6 +10,7 @@ import { borrarEvento, cuentaDesde, guardarEvento, leerEvento, nuevoId, type Eve
 import { useSimulacion } from '../lib/useSimulacion';
 import { Perfil } from '../componentes/Perfil';
 import { FormPunto } from '../componentes/FormPunto';
+import { Lugares } from '../componentes/Lugares';
 import { Dato } from '../componentes/Dato';
 import { Dialogo } from '../componentes/Dialogo';
 import { IconoTipo } from '../componentes/Iconos';
@@ -25,13 +26,15 @@ export function Detalle() {
 
 function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
   const ir = useNavigate(), r = ev.recorrido;
-  const [km, setKm] = useState<number | null>(null), [punto, setPunto] = useState<PuntoRecorrido | 'nuevo' | null>(null), [borrar, setBorrar] = useState(false), [simula, setSimula] = useState(false), [fallo, setFallo] = useState(false);
+  const [km, setKm] = useState<number | null>(null), [punto, setPunto] = useState<PuntoRecorrido | 'nuevo' | null>(null), [borrar, setBorrar] = useState(false), [simula, setSimula] = useState(false), [fallo, setFallo] = useState(false), [lug, setLug] = useState(false),
+    // Los botones salen al tocar el perfil, no al pasar por la lista: moverían la fila que se va a pulsar.
+    [elige, setElige] = useState(false);
   const puertos = useMemo(() => buscarPuertos(r), [r]);
   const tiempo = useMemo(() => (ev.objetivoMin ? repartirTiempo(r, ev.objetivoMin * 60) : null), [r, ev.objetivoMin]);
   const sim = useSimulacion(ev, simula), d = sim.dir;
   const marcha = simula && d ? { km: d.km, viejo: d.estado === 'sinSenal' } : null;
 
-  const guardar = async (n: Evento) => { try { await guardarEvento(n); setEv((await leerEvento(n.id)) ?? n); setFallo(false); } catch { setFallo(true); } };
+  const guardar = async (n: Evento) => { try { const u = await leerEvento(n.id); await guardarEvento({ ...n, nube: u ? u.nube : n.nube }); setEv((await leerEvento(n.id)) ?? n); setFallo(false); } catch { setFallo(true); } };
   const ponPuntos = (puntos: PuntoRecorrido[]) => { setPunto(null); guardar({ ...ev, puntos: puntos.sort((a, b) => a.km - b.km) }); };
   const duplicar = async () => { const c = { ...ev, nube: undefined, id: nuevoId(), nombre: t.evento.copia(ev.nombre) }; try { await guardarEvento(c); ir(`/evento/${c.id}/editar`); } catch { setFallo(true); } };
   const exportar = () => {
@@ -61,8 +64,8 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
 
       <section className="banda" aria-label={t.evento.perfil}>
-        <Perfil r={r} puntos={ev.puntos} km={km} onKm={setKm} marcha={marcha} onPunto={setPunto} />
-        {!simula && km !== null && <div className="aqui"><button className="b sec" aria-label={t.evento.menos} onClick={() => mueve(-0.1)}>−100 m</button><button className="b" onClick={() => setPunto('nuevo')}>{t.evento.ponAqui(km1(km))}</button><button className="b sec" aria-label={t.evento.mas} onClick={() => mueve(0.1)}>+100 m</button></div>}
+        <Perfil r={r} puntos={ev.puntos} km={km} onKm={(k) => { setKm(k); setElige(true); }} marcha={marcha} onPunto={setPunto} />
+        {!simula && elige && km !== null && <div className="aqui"><button className="b sec" aria-label={t.evento.menos} onClick={() => mueve(-0.1)}>−100 m</button><button className="b" onClick={() => setPunto('nuevo')}>{t.evento.ponAqui(km1(km))}</button><button className="b sec" aria-label={t.evento.mas} onClick={() => mueve(0.1)}>+100 m</button></div>}
         {!simula ? <button className="b sec" onClick={() => { setKm(null); setSimula(true); }}>{t.sim.abrir}</button> : d && (
           <div className="sim" data-estado={d.estado}>
             <div className="sim-cab"><p className="estado" role="status"><i />{t.sim[d.estado]}</p><p className="edad">{d.estado === 'sinSenal' ? t.sim.hace(duracion(d.antiguedad)) : d.estado === 'meta' ? duracion(d.seg) : t.sim.ahora}</p></div>
@@ -85,13 +88,14 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
         <div className="col-listas">
           <section>
             <div className="titular"><h2>{t.evento.puntos}</h2><button className="b" onClick={() => setPunto('nuevo')}>{t.evento.anadir}</button></div>
+            <button className="b sec busca" onClick={() => setLug(true)}>{t.lugares.boton}</button>
             {ev.puntos.length === 0 && <p>{t.evento.sinPuntos}</p>}
             <ol className="ruta">
               <li><span className="r-km">0</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.salidaPunto}</b></span><span className="r-hora"><b>{ev.salida}</b></span></li>
               {ev.puntos.map((p) => { const m = margen(p); return (
                 <li key={p.id}><button onClick={() => setPunto(p)} onMouseEnter={() => setKm(p.km)} onFocus={() => setKm(p.km)}>
                   <span className="r-km">{km1(p.km)}</span><span className="r-ico"><IconoTipo tipo={p.tipo} /></span>
-                  <span className="r-txt"><b>{p.nombre}</b><small>{[p.tipo === 'corte' ? '' : t.punto.tipos[p.tipo], p.corte && t.evento.corteA(p.corte)].filter(Boolean).join('. ')}</small>{m !== null && <small className={m < 0 ? 'tarde' : m < 900 ? 'justo' : 'bien'}>{m < 0 ? t.evento.tarde(duracion(-m)) : t.evento.antes(duracion(m))}</small>}</span>
+                  <span className="r-txt"><b>{p.nombre}</b><small>{[p.tipo === 'corte' || p.tipo === 'otro' ? '' : t.punto.tipos[p.tipo], p.corte && t.evento.corteA(p.corte)].filter(Boolean).join('. ')}</small>{m !== null && <small className={m < 0 ? 'tarde' : m < 900 ? 'justo' : 'bien'}>{m < 0 ? t.evento.tarde(duracion(-m)) : t.evento.antes(duracion(m))}</small>}</span>
                   <span className="r-hora">{paso(p.km)}</span></button></li>); })}
               <li><span className="r-km">{km1(r.distanciaKm)}</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.metaPunto}</b></span><span className="r-hora">{paso(r.distanciaKm)}</span></li>
             </ol>
@@ -110,6 +114,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
           </section>
         </div>
       </div>
+      {lug && <Lugares r={r} puntos={ev.puntos} onCerrar={() => setLug(false)} onAnadir={(l) => { setLug(false); ponPuntos([...ev.puntos, ...l]); }} />}
       {punto && <FormPunto punto={punto === 'nuevo' ? null : punto} kmInicial={km} maxKm={r.distanciaKm} onCerrar={() => setPunto(null)} onQuitar={(x) => ponPuntos(ev.puntos.filter((p) => p.id !== x))} onGuardar={(p) => ponPuntos([...ev.puntos.filter((x) => x.id !== p.id), p])} />}
       {borrar && <Dialogo titulo={t.evento.confirmarBorrar(ev.nombre)} onCerrar={() => setBorrar(false)}><p>{t.evento.confirmarBorrarTexto}</p><div className="acciones"><button className="b sec" onClick={() => setBorrar(false)}>{t.comun.cancelar}</button><button className="b rojo" onClick={async () => { await borrarEvento(ev.id); ir('/', { replace: true }); }}>{t.comun.borrar}</button></div></Dialogo>}
     </main>

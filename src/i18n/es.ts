@@ -168,6 +168,10 @@ export const es = {
     tipos: { avituallamiento: 'Avituallamiento', control: 'Control', corte: 'Corte', animar: 'Para animar', otro: 'Otro' },
     e: { km: (m: string) => `Escribe un kilómetro entre 0 y ${m}.`, corte: 'Un corte necesita su hora.' },
   },
+  lugares: {
+    boton: 'Buscar pueblos y puertos', titulo: 'En tu recorrido', busca: 'Buscando en el mapa', nada: 'No hay pueblos, puertos ni fuentes nuevos cerca del recorrido.', mal: 'El mapa no responde ahora. Vuelve a intentarlo en un minuto.', otra: 'Volver a intentarlo', elige: 'Marca los que quieras como puntos. Tudons te avisará al pasar por cada uno.',
+    clase: { pueblo: 'Pueblo', puerto: 'Puerto', fuente: 'Fuente de agua potable', gasolinera: 'Gasolinera' }, paso: (n: string, v: number) => `${n} (${v}.º paso)`, anadir: (n: number) => (n === 1 ? 'Añadir 1 punto' : `Añadir ${n} puntos`), fuente: 'Datos de OpenStreetMap. Para buscarlos se le envía el trazado del recorrido, sin tu nombre. Puede faltar algún sitio o haber alguna fuente seca.',
+  },
   sim: {
     abrir: 'Simular la salida', titulo: 'Salida simulada', nota: 'Datos inventados para ver cómo será el seguimiento en directo.', parar: 'Terminar', pausar: 'Pausar', seguir: 'Seguir', otraVez: 'Repetir',
     marcha: 'En marcha', parado: 'Parado', sinSenal: 'Sin señal', meta: 'Ha llegado', velocidad: 'Velocidad de la simulación',

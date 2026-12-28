@@ -94,3 +94,6 @@ html, #root { overflow-x: clip; } html { overscroll-behavior-x: none; }
 @media (min-width: 760px) { .noche { grid-template-columns: 260px 1fr; gap: 32px; } .noche .fases li { height: 52px; } .sueno-b .tabla { max-width: 640px; } }
 .sueno-b > h2 { margin-bottom: 12px; } .sueno-b .tabla { margin-top: 22px; } @media (min-width: 760px) { .noche .fases { order: -1; } }
 .banda > .aqui { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 var(--pad) 18px; } .aqui .b:not(.sec) { grid-column: 1 / -1; grid-row: 1; } .aqui .b { padding-inline: 14px; } @media (min-width: 760px) { .banda > .aqui { display: flex; } .aqui .b { padding-inline: 24px; } }
+.compartir > * { margin-inline: 0 !important; padding-inline: 0 !important; text-align: left; justify-self: start; } .compartir > .b { padding-inline: 24px !important; }
+.busca { margin: 14px 0 6px; } .lugares { list-style: none; margin: 14px 0 18px; padding: 0; max-height: 46vh; overflow-y: auto; } .lugares li { border-top: 1px solid var(--b10); } .lugares .casilla { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; min-height: 58px; padding: 6px 8px 6px 2px; } .lugares b, .lugares small { display: block; } .lugares small { color: var(--b70); }
+@media (min-width: 960px) { .compartir { padding-inline: max(var(--pad), calc((100% - 1320px) / 2 + var(--pad))) !important; } }
