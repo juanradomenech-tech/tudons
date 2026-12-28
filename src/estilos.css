@@ -82,7 +82,7 @@ dialog { border: 0; border-top: 2px solid var(--naranja); padding: 0; width: min
 .b-tit small { font-weight: 400; color: var(--b50); }
 .barras-g button small.ult { justify-content: center; } .barras-g ol:has(li:nth-child(21)) small.ult { justify-content: flex-end; }
 .invita { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 18px 0 22px; } .invita p { color: var(--b70); } .ancho-t { width: 100%; justify-content: center; margin-top: 10px; } .maplibregl-ctrl-attrib-inner { color: rgb(255 255 255 / .74) !important; }
-.paso-av { display: grid; gap: 4px; margin-top: 20px; padding: 18px 20px; background: var(--tarjeta); border-left: 6px solid var(--verde); } .paso-av.tarde { border-color: var(--ambar); } .paso-av b { font: 800 1.7rem/1.1 var(--cond); letter-spacing: 1px; } .paso-av span { color: var(--b70); }
+.paso-av { display: grid; gap: 4px; margin-top: 20px; padding: 18px 20px; background: var(--tarjeta); border-left: 6px solid var(--verde); } .paso-av.tarde { border-color: var(--ambar); } .paso-av b { font: 800 1.7rem/1.1 var(--cond); letter-spacing: 1px; }   .paso-av strong { font: 800 5.4rem/.95 var(--cond); font-variant-numeric: tabular-nums; color: var(--verde); } .paso-av.tarde strong { color: var(--ambar); } .paso-av span { color: var(--b70); }
 html, #root { overflow-x: clip; } html { overscroll-behavior-x: none; }
 .ancho-t.agenda { margin: 0 0 22px; }
 :root { --f-des: #ff671f; --f-rem: #7fd4f5; --f-lig: #3d8bf2; --f-prof: #7a6cf0; } [data-f=des] { --f: var(--f-des); } [data-f=rem] { --f: var(--f-rem); } [data-f=lig] { --f: var(--f-lig); } [data-f=prof] { --f: var(--f-prof); }

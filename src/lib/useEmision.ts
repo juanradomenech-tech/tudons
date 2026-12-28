@@ -29,7 +29,7 @@ export function useEmision(n: Nube, id: string, ev: EventoVivo, uid: string, yo:
       const nuevo = ult.current?.estado !== p.estado; ult.current = p;
       // En la prueba, como si se hubiera salido a la hora oficial.
       const q = modo === 'sim' ? { ...p, t: ev.inicio + (p.t - p.ini), ini: ev.inicio } : p, cruza = vigia.lee(q, pausa.parado), { salio, antes } = vigia.memoria; setDif(vigia.ahora(q)); if (desde.current === 'salgo') setReloj(salio === null ? null : { marcha: Math.max(0, q.t - salio - (pausa.parado - (antes ?? 0))) / 1000, pausa: pausa.enPausa });
-      for (const x of cruza) { const tx = textoPaso(x, ev.zona); avisar(tx.titulo, tx.texto); if (!x.meta) auto(tx.chat); hechos.push(x); }
+      for (const x of cruza) { const tx = textoPaso(x, ev.zona); avisar(tx.aviso.titulo, tx.aviso.texto); if (!x.meta) auto(tx.chat); hechos.push(x); }
       if (cruza.length) setPasos([...hechos]);
       if (cruza.length || pausa.enPausa) { if (modo === 'gps') ponG(id, { mem: vigia.memoria, pasos: hechos }); }
       if (!nuevo && Date.now() - env < (modo === 'sim' ? 0 : CADA_MS)) return; env = Date.now(); emitir(n, id, p).catch(() => {});
