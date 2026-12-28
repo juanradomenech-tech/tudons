@@ -52,7 +52,7 @@ function Datos({ w }: { w: DatosWhoop }) {
   return <>
     <section className="bloque"><h2>{hoy ? W.hoy : W.dia(fechaCorta(dia))}</h2><dl className="datos">{caja('rec', d.r?.p)}{caja('vfc', d.r?.vfc)}{caja('rep', d.r?.rep)}{caja('sue', s?.dur, W.sueno)}</dl>
       <dl className="datos segunda">{caja('esf', d.c?.esf, d.c?.fin ? T.esf : T.esfHoy)}{caja('pas', d.c?.pas)}{caja('kcal', d.c?.kj === undefined ? undefined : kcal(d.c.kj))}{caja('resp', s?.resp)}{caja('o2', d.r?.o2)}{caja('piel', d.r?.piel)}</dl><p className="ayuda">{W.segun}</p></section>
-    <Sueno s={s} tabla={noche} />
+    <Sueno s={s} tabla={noche} dias={l} />
     <Reloj sinWhoop />
     <Healthspan />
     <section className="bloque"><h2>{T.evolucion}</h2><div className="elige" role="group" aria-label={T.periodo}>{[30, 90, 365, 0].map((x) => <button key={x} aria-pressed={per === x} onClick={() => { setPer(x); setCur(null); }}>{T.p[x]}</button>)}</div>{ahora - desde > 120 * DIA && <p className="ayuda">{T.semanal}</p>}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparNoches, elegirSerie, type Fase, type Muestra } from '@tudons/core';
+import { agruparNoches, diasDelMes, elegirSerie, repartoCien, type Fase, type Muestra } from '@tudons/core';
 const N = Date.UTC(2026, 11, 27, 23), M = 60_000;
 /** Tramos seguidos: [fase, minutos]. */
 const serie = (f: string, t0: number, l: [Fase, number][]): Muestra[] => l.map(([fase, m]) => { const x = { ini: t0, fin: t0 + m * M, fase, fuente: f }; t0 = x.fin; return x; });
@@ -20,4 +20,9 @@ describe('de qué aparato es cada medida', () => {
   const D = 864e5, H = Date.UTC(2026, 11, 28), s = (fuente: string, apple: boolean, ...hace: number[]) => ({ fuente, apple, dias: hace.map((d) => [H - d * D, 50] as [number, number]) });
   it('Apple si está al día; si no, el dato más reciente', () => { expect(elegirSerie([s('WHOOP', false, 0, 1), s('Reloj', true, 3)], H)!.fuente).toBe('Reloj'); expect(elegirSerie([s('Reloj', true, 200), s('Oura', false, 5), s('WHOOP', false, 0)], H)!.fuente).toBe('WHOOP'); expect(elegirSerie([s('Reloj', true, 200)], H)!.fuente).toBe('Reloj'); });
   it('sin valores no hay medida', () => { expect(elegirSerie([], H)).toBeNull(); expect(elegirSerie([{ fuente: 'x', dias: [[H, 0]] }], H)).toBeNull(); });
+});
+describe('el mes noche a noche', () => {
+  const n = (dia: string, lig: number) => ({ dia, min: { des: 10, rem: 60, lig, prof: 60 } });
+  it('un hueco por día y, si hay dos noches, la más larga', () => { const r = diasDelMes([n('2026-12-01', 200), n('2026-12-03', 30), n('2026-12-03', 240), n('2026-11-30', 200)], '2026-12'); expect(r).toHaveLength(31); expect(r[0].n?.min.lig).toBe(200); expect(r[1].n).toBeNull(); expect(r[2].n?.min.lig).toBe(240); expect(diasDelMes([], '2028-02')).toHaveLength(29); });
+  it('los porcentajes suman 100', () => { expect(repartoCien([57, 132, 202, 104])).toEqual([11, 27, 41, 21]); expect(repartoCien([1, 1, 1]).reduce((a, b) => a + b)).toBe(100); expect(repartoCien([0, 0])).toEqual([0, 0]); });
 });

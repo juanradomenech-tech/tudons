@@ -15,3 +15,4 @@ export * from './lugares';
 export * from './realizado';
 export * from './pausa';
 export * from './trazado';
+export * from './mes';

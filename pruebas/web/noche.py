@@ -21,6 +21,6 @@ with sync_playwright() as pw:
         r = p.locator(".reloj"); expect(r).to_contain_text("VO₂ máx"); expect(r).to_contain_text("De WHOOP: oxígeno en sangre."); expect(r.locator(".datos > div")).to_have_count(8); expect(r.locator(".tendencias section")).to_have_count(8); assert "NaN" not in r.inner_text()
         for x in ["30 días", "1 año", "3 meses"]: r.get_by_role("button", name=x).click(); assert not p.evaluate("document.documentElement.scrollWidth > innerWidth")
         r.screenshot(path=str(CAP / f"{n}-reloj.png"))
-        s.get_by_role("button", name="Anterior").click(); expect(s.locator("h2")).to_contain_text("Noche del"); expect(s.get_by_role("button", name="Anterior")).to_be_disabled(); p.goto(URL + "?x#/conectores"); p.get_by_role("button", name="Desconectar").click(); expect(p.get_by_role("button", name="Conectar Apple Salud")).to_be_visible(); expect(r).to_have_count(0)
+        s.locator(".noche-cab").first.get_by_role("button", name="Anterior").click(); expect(s.locator("h2")).to_contain_text("Noche del"); expect(s.locator(".mes-s").first).to_contain_text("Media de"); expect(s.locator(".rosco")).to_be_visible(); expect(s.locator(".noche-cab").first.get_by_role("button", name="Anterior")).to_be_disabled(); p.goto(URL + "?x#/conectores"); p.get_by_role("button", name="Desconectar").click(); expect(p.get_by_role("button", name="Conectar Apple Salud")).to_be_visible(); expect(r).to_have_count(0)
         print(n, "bien")
     assert not fallos, fallos

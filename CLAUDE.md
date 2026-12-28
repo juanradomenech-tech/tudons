@@ -141,3 +141,6 @@
 - En «Crear evento», «Dibujarlo en el mapa» (`src/componentes/Trazar.tsx`, `src/lib/trazado.ts`, `packages/core/src/trazado.ts`). No usa Google Maps: sus condiciones prohíben mostrar sus rutas en otro mapa y guardar las coordenadas más de 30 días.
 - Calcula con el servidor público de Valhalla (FOSSGIS, unas décimas por consulta); si no responde, con BRouter (el público iba a 3-6 s y rechazaba tramos el 28-12-2026). Busca con Nominatim, solo al pulsar. **Antes de cobrar o de tener muchos usuarios: servidor propio** (los dos son libres) y otro buscador.
 - 28-12-2026: Juanra quiere que por ahora los cambios vayan solo a la web, sin subir TestFlight, para no gastar en GitHub.
+
+## Sueño: círculo y mes (28-12-2026)
+- Visión de Juanra: Tudons es un «Cycling Data Center». `src/componentes/MesSueno.tsx`: `Rosco` (reparto de la noche, incluido el tiempo despierto) y `MesSueno` (fases por día, mes a mes; el día es el de despertarse). El mes sale solo de WHOOP o solo de Apple Salud, nunca mezclado.
