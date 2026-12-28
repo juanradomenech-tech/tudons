@@ -18,14 +18,20 @@ export function useCargas() {
 }
 const texto = (s: Senal) => { const n = s.normal ?? 0; return s.k === 'rec' ? T.s.rec(ent(s.ahora)) : s.k === 'vfc' ? T.s.vfc(ent(s.ahora), ent(n)) : s.k === 'rep' ? T.s.rep(ent(s.ahora), ent(n)) : s.k === 'sueno' ? T.s.sueno(h(s.ahora), h(n)) : T.s.carga(ent(s.ahora), ent(n), Math.round((s.ahora / n - 1) * 100)); };
 
-export function Forma({ w }: { w: DatosWhoop }) {
-  const c = useCargas(), { ss, cs, cargar } = c, dias = useMemo(() => diasOrdenados(w), [w]), [ahora] = useState(Date.now), [modo, setModo] = useState<'dia' | 'semana' | 'mes'>('dia'), [sel, setSel] = useState<number | null>(null), f = useMemo(() => forma(cs, w, ahora), [cs, w, ahora]), des = useMemo(() => diaDespues(cs, w), [cs, w]);
+type Cargas = ReturnType<typeof useCargas>;
+/** Cómo salir hoy: el consejo de la portada. */
+export function Consejo({ w, c: { ss, cs } }: { w: DatosWhoop; c: Cargas }) {
+  const [ahora] = useState(Date.now), f = useMemo(() => forma(cs, w, ahora), [cs, w, ahora]); if (!ss || !f) return null;
+  return <section className="bloque consejo" data-nivel={f.nivel}><h2>{T.t[f.nivel]}</h2><p>{T.txt[f.nivel]}</p><ul>{[...f.senales].sort((a, b) => Number(b.mal) - Number(a.mal)).map((s) => <li key={s.k} className={s.mal ? 'mal' : ''}><b>{s.mal ? T.ojo : T.bien}</b><span>{texto(s)}</span></li>)}</ul><p className="ayuda">{T.nota}</p></section>;
+}
+/** Carga, recuperación y sueño por días, semanas o meses. */
+export function Carga({ w, c }: { w: DatosWhoop; c: Cargas }) {
+  const { ss, cs, cargar } = c, dias = useMemo(() => diasOrdenados(w), [w]), [ahora] = useState(Date.now), [modo, setModo] = useState<'dia' | 'semana' | 'mes'>('dia'), [sel, setSel] = useState<number | null>(null), des = useMemo(() => diaDespues(cs, w), [cs, w]);
   // De la más antigua a la más nueva, para leer el tiempo de izquierda a derecha.
   const l = useMemo(() => periodos(cs, ss ?? [], w, modo === 'mes' ? 'mes' : 'semana', N[modo === 'mes' ? 'mes' : 'semana'], ahora).reverse(), [cs, ss, w, modo, ahora]); if (!ss) return null;
   const hayEst = cs.some((c) => c.estimada && c.t >= l[0].ini), i = sel ?? l.length - 1, act = l[i], fecha = (t0: number, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(t.local, o).format(t0), corta = (x: Semana) => (modo === 'mes' ? fecha(x.ini, { month: 'short' }) : fecha(x.ini, { day: 'numeric', month: 'numeric' })), larga = (x: Semana) => (modo === 'mes' ? fecha(x.ini, { month: 'long', year: 'numeric' }) : T.del(fecha(x.ini, { day: 'numeric', month: 'short' }), fecha(x.fin - 1, { day: 'numeric', month: 'short' }))), curso = (k: number) => k === l.length - 1;
   const series: Serie[] = [{ k: 'carga', n: T.n.carga, v: l.map((x) => x.carga), curso }, { k: 'horas', n: T.n.horas, v: l.map((x) => x.seg / 3600), curso }, { k: 'rec', n: T.n.rec, v: l.map((x) => x.rec) }, { k: 'sueno', n: T.n.sueno, v: l.map((x) => x.sueno), fases: l.map((x) => x.fases) }];
   return <><Garmin alCambiar={cargar} desde={l[0].ini} hasta={ahora + 864e5} breve />
-    {f && <section className="bloque consejo" data-nivel={f.nivel}><h2>{T.t[f.nivel]}</h2><p>{T.txt[f.nivel]}</p><ul>{[...f.senales].sort((a, b) => Number(b.mal) - Number(a.mal)).map((s) => <li key={s.k} className={s.mal ? 'mal' : ''}><b>{s.mal ? T.ojo : T.bien}</b><span>{texto(s)}</span></li>)}</ul><p className="ayuda">{T.nota}</p></section>}
     {(cs.length > 0 || dias.some((d) => d.r?.p !== undefined || d.s?.dur !== undefined)) && <section className="bloque carga-s mes-c"><h2>{T.titulo}</h2>{cs.length > 0 && <><p className="ayuda">{T.queEs}{modo !== 'dia' && hayEst && ` ${T.estimada}`}</p>
       <div className="elige" role="group" aria-label={T.agrupa}>{(['dia', 'semana', 'mes'] as const).map((k) => <button key={k} aria-pressed={modo === k} onClick={() => { setModo(k); setSel(null); }}>{T.por[k]}</button>)}</div></>}
       {modo === 'dia' ? <MesDatos l={dias} c={c} /> : <><div className="mc-dia"><b>{larga(act)}</b>{curso(i) && <span>{T.esta}</span>}</div>
