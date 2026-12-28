@@ -5,9 +5,9 @@ CAP = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/cap"); CAP.mkdir(
 with sync_playwright() as pw:
     b = pw.chromium.launch(); fallos = []
     for n, w, h in [("movil", 393, 852), ("pequeno", 320, 600), ("ordenador", 1280, 860)]:
-        p = b.new_context(locale="es-ES", timezone_id="Europe/Madrid", viewport={"width": w, "height": h}, is_mobile=w < 700, has_touch=w < 700).new_page(); p.on("pageerror", lambda e: fallos.append(str(e))); p.route(re.compile("openfreemap"), lambda r: r.abort()); est = {"mal": 0, "n": 0}
+        p = b.new_context(locale="es-ES", timezone_id="Europe/Madrid", viewport={"width": w, "height": h}, is_mobile=w < 700, has_touch=w < 700).new_page(); p.on("pageerror", lambda e: fallos.append(str(e))); p.route(re.compile("openfreemap"), lambda r: r.abort()); est = {"mal": 0, "n": 0, "urls": []}
         def brouter(r):
-            est["n"] += 1
+            est["n"] += 1; est["urls"].append(r.request.url)
             if est["mal"]: est["mal"] -= 1; return r.fulfill(status=400, headers=H, body="operation killed by thread-priority-watchdog after 1 seconds")
             a, z = [[float(x) for x in y.split(",")] for y in urllib.parse.parse_qs(urllib.parse.urlparse(r.request.url).query)["lonlats"][0].split("|")]; c = [[a[0] + (z[0] - a[0]) * i / 40, a[1] + (z[1] - a[1]) * i / 40, 400 + 300 * abs(20 - i) / 20] for i in range(41)]
             r.fulfill(headers=H, content_type="application/json", body=json.dumps({"features": [{"geometry": {"type": "LineString", "coordinates": c}}]}))
@@ -23,5 +23,5 @@ with sync_playwright() as pw:
         usar.click(); expect(d).to_have_count(0); expect(p.locator(".subir")).to_contain_text("Dibujado por ti"); p.get_by_role("button", name="Cambiar el dibujo").click(); expect(p.locator(".hito")).to_have_count(3); p.get_by_role("button", name="Cerrar").click()
         p.screenshot(path=str(CAP / f"{n}-trazado-form.png")); p.locator("#f-nombre").fill("Vuelta mía"); p.get_by_label("Fecha").fill("2027-05-02"); p.get_by_label("Hora de salida").fill("08:00"); p.get_by_role("button", name="Crear evento").click(); expect(p.locator("h1")).to_have_text("Vuelta mía"); expect(p.locator(".cab .datos")).to_contain_text("km")
         with p.expect_download() as x: p.get_by_role("button", name="Descargar GPX para el Garmin").click()
-        assert "<trkpt" in pathlib.Path(x.value.path()).read_text(); print(n, "bien")
+        assert "<trkpt" in pathlib.Path(x.value.path()).read_text(); assert len(est["urls"]) - len(set(est["urls"])) <= 1, est["urls"]; print(n, "bien")
     assert not fallos, fallos

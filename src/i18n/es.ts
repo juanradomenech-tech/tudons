@@ -168,7 +168,7 @@ export const es = {
   modalidad: { marcha: 'Marcha', competicion: 'Competición', entrenamiento: 'Entrenamiento' },
   form: {
     crear: 'Crear evento', editar: 'Editar evento', gpx: 'Recorrido', elegir: 'Elegir archivo GPX', cambiar: 'Cambiar GPX',
-    ayudaGpx: 'Lo encontrarás en la web del evento, o en Garmin Connect, Strava o Komoot con la opción «Exportar GPX».',
+    ayudaGpx: 'El GPX está en la web del evento, o en Garmin Connect, Strava o Komoot con la opción «Exportar GPX».',
     nombre: 'Nombre', fecha: 'Fecha', salida: 'Hora de salida', zona: 'Zona horaria', modalidad: 'Tipo',
     objetivo: 'Tiempo objetivo (opcional)', horas: 'horas', minutos: 'minutos', ayudaObjetivo: 'Con él calculamos a qué hora pasarás por cada punto.',
     desde: 'Contar mi tiempo', desdeOp: { salgo: 'Desde que salgo', oficial: 'Desde la hora oficial' }, desdeAyuda: { salgo: 'Para tus rutas. Empieza a contar cuando echas a rodar y se pausa solo cuando te paras, como tu ciclocomputador.', oficial: 'Para marchas con salida y cortes a hora fija. Si sales tarde o te paras, ese tiempo cuenta.' },

@@ -4,7 +4,7 @@ import { crearRecorrido, tramoCercano, unirTramos, VIAS, type Coord, type Hito, 
 import { t } from '../i18n/es';
 import { leerEventos } from '../lib/eventos';
 import { ent, km1 } from '../lib/formato';
-import { estilo } from '../lib/mapa';
+import { estilo, ESTILO_CLARO } from '../lib/mapa';
 import { buscarSitio, pedirTramo, tramoHecho, type Sitio } from '../lib/trazado';
 import { Silueta } from './Perfil';
 const T = t.trazar, MAX = 60;
@@ -33,9 +33,9 @@ export default function Trazar({ dibujo, onUsar, onCerrar }: { dibujo: Dibujo; o
   useEffect(() => {
     let vivo = true;
     (async () => {
-      const evs = await leerEventos().catch(() => []), u = evs.filter((e) => !e.ejemplo).sort((a, b) => (b.mod ?? 0) - (a.mod ?? 0))[0]?.recorrido, { s, falla } = await estilo(); if (!vivo || !caja.current) return; setFalla(falla);
+      const evs = await leerEventos().catch(() => []), u = evs.filter((e) => !e.ejemplo).sort((a, b) => (b.mod ?? 0) - (a.mod ?? 0))[0]?.recorrido, { s, falla } = await estilo(ESTILO_CLARO); if (!vivo || !caja.current) return; setFalla(falla);
       const linea = { 'line-join': 'round', 'line-cap': 'round' } as const, ini = act.current;
-      const st: StyleSpecification = { ...s, sources: { ...s.sources, trazo: { type: 'geojson', data: FC([]) } }, layers: [...s.layers, { id: 'trazo-toca', type: 'line', source: 'trazo', layout: linea, paint: { 'line-color': '#ff671f', 'line-opacity': 0.22, 'line-width': 18 } }, { id: 'trazo', type: 'line', source: 'trazo', layout: linea, paint: { 'line-color': '#ff671f', 'line-width': 4 } }] };
+      const st: StyleSpecification = { ...s, sources: { ...s.sources, trazo: { type: 'geojson', data: FC([]) } }, layers: [...s.layers, { id: 'trazo-toca', type: 'line', source: 'trazo', layout: linea, paint: { 'line-color': '#ff671f', 'line-opacity': 0.28, 'line-width': 18 } }, { id: 'trazo', type: 'line', source: 'trazo', layout: linea, paint: { 'line-color': '#e04a00', 'line-width': 5 } }] };
       let m: MapaGL;
       try { m = new MapaGL({ container: caja.current, style: st, attributionControl: { compact: true }, ...(ini.length > 1 ? { bounds: ini.reduce((b, h) => b.extend([h.lon, h.lat]), new LngLatBounds([ini[0].lon, ini[0].lat], [ini[0].lon, ini[0].lat])), fitBoundsOptions: { padding: 60 } } : ini.length ? { center: [ini[0].lon, ini[0].lat] as [number, number], zoom: 13 } : u ? { center: [u.lon[0], u.lat[0]] as [number, number], zoom: 12 } : { center: [-3.7, 40.2] as [number, number], zoom: 5 }),
         locale: { 'NavigationControl.ZoomIn': 'Acercar', 'NavigationControl.ZoomOut': 'Alejar', 'GeolocateControl.FindMyLocation': 'Ir a donde estoy', 'GeolocateControl.LocationNotAvailable': 'No se puede saber dónde estás' } }); } catch { setFalla(true); return; }

@@ -8,10 +8,12 @@ setWorkerUrl(trabajador);
 const ESTILO = import.meta.env.VITE_MAPA_ESTILO || 'https://tiles.openfreemap.org/styles/dark';
 const VACIO: StyleSpecification = { version: 8, sources: {}, layers: [{ id: 'fondo', type: 'background', paint: { 'background-color': '#0b0b0b' } }] };
 
-export async function estilo(): Promise<{ s: StyleSpecification; falla: boolean }> {
+/** Para dibujar hace falta ver bien las carreteras: mapa claro. */
+export const ESTILO_CLARO = 'https://tiles.openfreemap.org/styles/liberty';
+export async function estilo(dir = ESTILO): Promise<{ s: StyleSpecification; falla: boolean }> {
   if (import.meta.env.VITE_DEMO) return { s: VACIO, falla: true };
   try {
-    const r = await fetch(ESTILO, { signal: AbortSignal.timeout(8000) });
+    const r = await fetch(dir, { signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error(String(r.status));
     return { s: await r.json(), falla: false };
   } catch { return { s: VACIO, falla: true }; }
