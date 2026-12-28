@@ -26,7 +26,7 @@ export function Paneles({ titulo, cols, series, i, onI }: { titulo: string; cols
     <rect x={IZ + i * paso} y={CAB - 4} width={paso} height={H - CAB} className="m-sel" />
     {series.map((s, j) => {
       const m = M[s.k], y0 = j * (CAB + ALTO + SEP) + CAB + ALTO, may = Math.max(0, ...s.v.map((v, k) => Math.max(v ?? 0, s.fases?.[k] ? PILA.reduce((a, f) => a + s.fases![k]![f], 0) : 0))), ejes = m.ejes(may), alto = Math.max(ejes[ejes.length - 1], may), y = (v: number) => y0 - (v / alto) * ALTO, med = media(s);
-      return <g key={s.k} data-p={s.k}><text x={w} y={y0 - ALTO - 14} textAnchor="end" className="mc-v">{dice(s)}{med !== null && <tspan className="mc-m">{`  ${T.media} ${escrito(s.k, med)}`}</tspan>}</text>
+      return <g key={s.k} data-p={s.k}><text x={w} y={y0 - ALTO - 14} textAnchor="end" className="mc-v">{dice(s)}{med !== null && !(w < 420 && s.curso?.(i)) && <tspan className="mc-m">{`  ${T.media} ${escrito(s.k, med)}`}</tspan>}</text>
         {ejes.map((q) => <g key={q}><line x1={IZ} x2={w} y1={y(q)} y2={y(q)} className="g-reja" /><text x={0} y={y(q) + 4} className="eje">{m.eje ? m.eje(q) : q}</text></g>)}
         {s.v.map((v, k) => (v && s.fases?.[k] ? <Pila key={cols[k].id} p={s.fases[k]!} x={IZ + k * paso + (paso - an) / 2} an={an} y={y} otra={k !== i} /> : v ? <rect key={cols[k].id} data-n={m.nivel?.(v)} className={`${k === i ? '' : 'otra'}${s.curso?.(k) ? ' curso' : ''}`} x={IZ + k * paso + (paso - an) / 2} y={y(v)} width={an} height={Math.max(1.5, y0 - y(v))} rx={Math.min(4, an / 4)} /> : null))}
         {med !== null && med > 0 && <line x1={IZ} x2={w} y1={y(med)} y2={y(med)} className="mc-med" />}
