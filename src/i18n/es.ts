@@ -152,7 +152,7 @@ export const es = {
     noExiste: 'Este evento ya no existe en este dispositivo.', salida: (h: string) => `Salida a las ${h}`,
     km: 'Distancia', desnivel: 'Desnivel', puertos: 'Puertos', objetivo: 'Objetivo', sinObjetivo: 'Sin definir',
     sinAltitud: 'Este GPX no trae la altitud, así que no se pueden calcular el perfil ni los puertos.',
-    perfil: 'Perfil', perfilAyuda: 'Desliza por el perfil para ver cada kilómetro.', perfilLeido: (k: string, a: string, p: string) => `Kilómetro ${k}, ${a} metros, pendiente ${p}`, altitud: (a: string) => `${a} m de altitud`, llano: 'Llano o bajada', mapa: 'Mapa',
+    perfil: 'Perfil', menos: 'Retroceder 100 metros', mas: 'Avanzar 100 metros', ponAqui: (k: string) => `Poner un punto en el km ${k}`, perfilAyuda: 'Desliza por el perfil para ver cada kilómetro.', perfilLeido: (k: string, a: string, p: string) => `Kilómetro ${k}, ${a} metros, pendiente ${p}`, altitud: (a: string) => `${a} m de altitud`, llano: 'Llano o bajada', mapa: 'Mapa',
     mapaDemo: 'En esta demostración no se muestra el fondo del mapa.', mapaFalla: 'No se ha podido cargar el fondo del mapa. El recorrido sigue siendo correcto.',
     listaPuertos: 'Puertos', sinPuertos: 'No hay puertos: ninguna subida supera 800 m de largo con un 3 % de media.',
     notaPuertos: 'Categoría orientativa, calculada con la longitud y la pendiente.', categoria: (c: string) => (c === 'HC' ? 'Fuera de categoría' : `Categoría ${c}`), sinCategoria: 'Sin categoría',

@@ -37,6 +37,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
   const exportar = () => {
     entregar(new File([crearGpx(ev.nombre, r, ev.puntos, (k) => enKm(r, k))], `${ev.nombre.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'recorrido'}.gpx`, { type: 'application/gpx+xml' })).catch(() => setFallo(true));
   };
+  const mueve = (d: number) => setKm((k) => Math.min(r.distanciaKm, Math.max(0, Math.round(((k ?? 0) + d) * 10) / 10)));
   const paso = (k: number) => { if (!tiempo) return null; const h = horaDePaso(ev.salida, tiempo(k)); return <><b>{h.hora}</b>{h.dia > 0 && <small> {t.evento.dia(h.dia)}</small>}</>; };
   const margen = (p: PuntoRecorrido) => { const c = segundosHastaCorte(ev.salida, p); return c === null || !tiempo ? null : c - tiempo(p.km); };
   const prox = d && ([...ev.puntos, { id: 'meta', km: r.distanciaKm, nombre: t.evento.metaPunto }].find((p) => p.km > d.km + 0.05));
@@ -61,6 +62,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
 
       <section className="banda" aria-label={t.evento.perfil}>
         <Perfil r={r} puntos={ev.puntos} km={km} onKm={setKm} marcha={marcha} onPunto={setPunto} />
+        {!simula && km !== null && <div className="aqui"><button className="b sec" aria-label={t.evento.menos} onClick={() => mueve(-0.1)}>−100 m</button><button className="b" onClick={() => setPunto('nuevo')}>{t.evento.ponAqui(km1(km))}</button><button className="b sec" aria-label={t.evento.mas} onClick={() => mueve(0.1)}>+100 m</button></div>}
         {!simula ? <button className="b sec" onClick={() => { setKm(null); setSimula(true); }}>{t.sim.abrir}</button> : d && (
           <div className="sim" data-estado={d.estado}>
             <div className="sim-cab"><p className="estado" role="status"><i />{t.sim[d.estado]}</p><p className="edad">{d.estado === 'sinSenal' ? t.sim.hace(duracion(d.antiguedad)) : d.estado === 'meta' ? duracion(d.seg) : t.sim.ahora}</p></div>
