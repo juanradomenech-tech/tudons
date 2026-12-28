@@ -9,14 +9,14 @@ permissions:
   contents: read
 jobs:
   safari:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci && npm run build
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip install -q playwright && /tmp/v/bin/playwright install webkit
+      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip install -q playwright && /tmp/v/bin/playwright install --with-deps webkit
       - run: (npx vite preview --port 4173 & sleep 4; /tmp/v/bin/python pruebas/web/trazar.py /tmp/cap webkit)
       - if: always()
         uses: actions/upload-artifact@v4
