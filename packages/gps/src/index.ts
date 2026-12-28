@@ -13,5 +13,7 @@ export const Gps = registerPlugin<Gps>('TudonsGps');
 export interface Contacto { elegir(): Promise<{ numero?: string; nombre?: string }> }
 export const Contacto = registerPlugin<Contacto>('TudonsContacto');
 /** Apple Salud: fases del sueño que han guardado el Apple Watch u otras apps. */
-export interface Salud { pedir(): Promise<void>; sueno(o: { dias: number }): Promise<{ tramos: { ini: number; fin: number; fase: 'des' | 'rem' | 'lig' | 'prof'; fuente: string }[] }> }
+export interface Salud { pedir(): Promise<void>; sueno(o: { dias: number }): Promise<{ tramos: { ini: number; fin: number; fase: 'des' | 'rem' | 'lig' | 'prof'; fuente: string }[] }>;
+  /** Por día: [medianoche en ms, valor]. Solo de aparatos de Apple. */
+  medidas(o: { dias: number }): Promise<{ medidas: Record<string, [number, number][]> }> }
 export const Salud = registerPlugin<Salud>('TudonsSalud');

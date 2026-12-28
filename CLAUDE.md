@@ -73,6 +73,7 @@
 - Error 400 «Cookie Too Large» en api.prod.whoop.com: se arregla borrando las cookies de whoop.com del navegador.
 - Se trae todo el historial y todos los campos de la API (también pasos y medidas). Al añadir un campo, subir `VERSION` en `functions/whoop.js` y se vuelve a traer todo.
 - **La API de WHOOP no da la noche por tramos**, solo el total de cada fase (comprobado el 28-12-2026). El gráfico de la noche (`Hipnograma`) sale de Apple Salud (`TudonsSalud`, `lib/salud.ts`, `core/noche.ts`): solo lectura, solo en la app, sin guardar ni enviar nada. En la web se ven los totales. Nunca se dibuja una noche inventada. Si reloj y WHOOP escriben la misma noche, se usa la fuente con más tramos.
+- **Apple Watch** (`Reloj.tsx`, `TudonsSalud.medidas`): no hay app de reloj; se lee de Apple Salud con el mismo permiso que el sueño. Un valor por día, solo de fuentes de Apple (`com.apple.health…`), para no repetir WHOOP ni Garmin. SDNN (Apple) y RMSSD (WHOOP) no son comparables: nunca se mezclan. Las subidas a TestFlight gastan cupo de GitHub (12 $ al mes para todas las apps): agrupar cambios en pocas subidas.
 - **Healthspan (edad WHOOP y ritmo de envejecimiento) no está en la API** (comprobado el 27-12-2026 en su OpenAPI y su lista de cambios): se apunta a mano en `healthspan/{uid}/{fecha}`.
 - Pruebas: `pruebas/whoop.test.ts` y `pruebas/web/whoop.py` (`VITE_NUBE=local`).
 
