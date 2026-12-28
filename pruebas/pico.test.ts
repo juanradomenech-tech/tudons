@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aprende, bajada, dudosas, historia, NORMAL, extremos, hoyToca, planear, punta, type Pico } from '../src/lib/pico';
+import { aprende, bajada, diasUsuales, dudosas, historia, NORMAL, extremos, hoyToca, planear, punta, type Pico } from '../src/lib/pico';
 const D = 864e5, z = new Date(2026, 11, 28, 9).getTime(), iso = (n: number) => new Date(Date.UTC(2026, 11, 28) + n * D).toISOString().slice(0, 10);
 /** Rueda seis días por semana; el lunes libra. `x`: cuánto se ha pasado la última semana. */
 const cs = (x = 1) => { const l = []; for (let i = 1; i < 500; i++) { const w = new Date(z - i * D).getDay(); if (w !== 1) l.push({ t: z - i * D, v: (w === 0 || w === 6 ? 115 : 80) * (i <= 7 ? x : 1), estimada: false }); } return l; };
@@ -26,4 +26,5 @@ describe('plan para llegar a un pico', () => {
     expect(aprende(l, [5, 25, 44, 61, 80, 102].map((n, i) => ({ dia: iso(-n), w: 200 + (i % 2 ? 9 : -9), id: String(n) })), '2026-12-28')).toMatchObject({ modelo: NORMAL, vatios: null });
   });
   it('pregunta solo por lo que parece un esfuerzo a tope', () => { const s = (id: string, d: number, w: number) => ({ id, inicio: (z - d * D) / 1000, resumen: { mejores: { 1200: w } } }), l = [s('a', 2, 210), s('b', 3, 150), s('c', 20, 200), s('d', 30, 190), s('e', 40, 205)]; expect(dudosas(l, new Set(), z).map((x) => x.s.id)).toEqual(['a']); expect(dudosas(l, new Set(['a']), z)).toEqual([]); });
+  it('sabe qué días sueles salir', () => { expect(diasUsuales(cs(), '2026-12-28')).toEqual([0, 2, 3, 4, 5, 6]); expect(diasUsuales([], '2026-12-28')).toHaveLength(7); });
 });

@@ -89,6 +89,10 @@ export function hoyToca(d: DiaPlan, nivel: Nivel | null): Hoy {
   // Un test cansado no sirve: se deja para otro día.
   if (d.tipo === 'test' && (nivel === 'afloja' || nivel === 'calma')) return corta(nivel === 'afloja' ? 0.35 : 0.55, nivel); if (nivel === 'afloja') return corta(0.4, 'afloja'); if (nivel === 'calma' && (d.tipo === 'calidad' || d.tipo === 'largo' || d.tipo === 'fondo')) return corta(0.6, 'calma'); return { tipo: d.tipo, carga: d.carga, min: d.min, cambio: null };
 }
+/** Días de la semana en los que suele salir: al menos una de cada tres semanas de las últimas doce. */
+export function diasUsuales(cs: Carga[], hoy: string): number[] { const m = cargaDia(cs), n = Array(7).fill(0) as number[], z = num(hoy); for (let k = z - 84; k < z; k++) if ((m.get(iso(k)) ?? 0) > 0) n[sem(k)]++; const l = n.flatMap((x, d) => (x >= 4 ? [d] : [])); return l.length >= 2 ? l : [0, 1, 2, 3, 4, 5, 6]; }
+/** Media de una semana alrededor de cada día, para que el sube y baja de cada salida no parezca un pico. */
+export const suaviza = (v: number[], n = 3) => v.map((_, i) => { const q = v.slice(Math.max(0, i - n), i + n + 1); return q.reduce((a, b) => a + b, 0) / q.length; });
 /** Picos y valles de una serie: solo los que sobresalen de verdad. */
 export function extremos(v: number[], min: number): { i: number; pico: boolean }[] {
   const r: { i: number; pico: boolean }[] = []; let hi = 0, lo = 0, dir = 0;

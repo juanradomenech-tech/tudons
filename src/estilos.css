@@ -173,3 +173,4 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
 .pi-ev { margin: 10px 0; }
 [data-t=test] { --t: #fff; } .pi-q { margin: 18px 0; } .pi-q li { padding: 14px 0; border-top: 1px solid var(--b10); } .pi-q li a::first-letter { text-transform: uppercase; } .pi-q li a { display: inline-block; } .pi-q .acciones { margin-top: 8px; }
 .pi-7 li { align-content: start; }
+.pi-mal { display: grid; gap: 12px; justify-items: start; margin: 18px 0; padding: 18px; border: 1px solid var(--ambar); } .pi-mal .b { white-space: normal; text-align: left; }
