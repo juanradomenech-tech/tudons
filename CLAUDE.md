@@ -145,3 +145,5 @@
 ## Sueño: círculo y mes (28-12-2026)
 - Visión de Juanra: Tudons es un «Cycling Data Center». `src/componentes/MesSueno.tsx`: `Rosco` (reparto de la noche, incluido el tiempo despierto) y `MesSueno` (fases por día, mes a mes; el día es el de despertarse). El mes sale solo de WHOOP o solo de Apple Salud, nunca mezclado.
 - «Tu mes» (`MesDatos.tsx`, `src/lib/mesDatos.ts`): carga en bici, esfuerzo, recuperación y sueño por días, alineados. El día es el de despertarse; el esfuerzo de hoy no entra en la media.
+- «Tu potencia, mes a mes» (`Potencia.tsx`, `src/lib/potencia.ts`): mejores 1, 5, 20 y 60 min de cada mes. Dato de Juanra: FTP 240 W de una prueba con Garmin de enero de 2025; sus últimos 90 días estiman 180 W.
+- «Carga y recuperación» se agrupa por semanas (8) o meses (12). `Paneles.tsx` es el gráfico común de «Tu mes» y de este: columnas alineadas, una medida por panel, el sueño por fases y lo que está en curso, hueco.

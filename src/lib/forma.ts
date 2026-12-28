@@ -1,4 +1,5 @@
 import { carga } from '@tudons/core';
+import { fasesDe, type Fases } from './mesDatos';
 import type { Salida } from './salidas';
 import { diaDe, diasOrdenados, type DatosWhoop, type DiaWhoop } from './whoop';
 /** Cruza la carga de las salidas con la recuperación y el sueño. Todo se compara con lo normal de esta persona, no con otras. */
@@ -38,13 +39,15 @@ export function forma(cs: Carga[], w: DatosWhoop | null | undefined, ahora: numb
   return { nivel, senales: s };
 }
 
-export interface Semana { ini: number; carga: number; seg: number; rec: number | null; sueno: number | null; vfc: number | null; fin: number }
-/** De lunes a domingo, de la más nueva a la más antigua. */
-export function semanas(cs: Carga[], ss: Salida[], w: DatosWhoop | null | undefined, n: number, ahora: number): Semana[] {
-  const h = new Date(ahora), lunes = (k: number) => new Date(h.getFullYear(), h.getMonth(), h.getDate() - ((h.getDay() + 6) % 7) - 7 * k).getTime(), l = w ? diasOrdenados(w) : [];
-  return Array.from({ length: n }, (_, k) => { const ini = lunes(k), fin = lunes(k - 1), q = l.filter((d) => { const x = d.s?.fin ?? d.c!.ini!; return x >= ini && x < fin; }), m = (f: (d: DiaWhoop) => number | undefined) => { const v = q.map(f).filter((x): x is number => typeof x === 'number'); return v.length ? media(v) : null; };
-    return { ini, fin, carga: cs.filter((c) => c.t >= ini && c.t < fin).reduce((a, c) => a + c.v, 0), seg: ss.filter((s) => !s.ejemplo && s.inicio * 1000 >= ini && s.inicio * 1000 < fin).reduce((a, s) => a + s.resumen.marcha, 0), rec: m((d) => d.r?.p), sueno: m((d) => d.s?.dur), vfc: m((d) => d.r?.vfc) }; });
+export interface Semana { ini: number; carga: number; seg: number; rec: number | null; sueno: number | null; vfc: number | null; fin: number; /** Media de minutos por fase. */ fases: Fases | null }
+const mediaFases = (l: (Fases | null)[]): Fases | null => { const v = l.filter((x): x is Fases => !!x); return v.length ? { des: media(v.map((x) => x.des)), rem: media(v.map((x) => x.rem)), lig: media(v.map((x) => x.lig)), prof: media(v.map((x) => x.prof)) } : null; };
+/** Por semanas (de lunes a domingo) o por meses, del periodo más nuevo al más antiguo. */
+export function periodos(cs: Carga[], ss: Salida[], w: DatosWhoop | null | undefined, modo: 'semana' | 'mes', n: number, ahora: number): Semana[] {
+  const h = new Date(ahora), desde = (k: number) => (modo === 'mes' ? new Date(h.getFullYear(), h.getMonth() - k, 1) : new Date(h.getFullYear(), h.getMonth(), h.getDate() - ((h.getDay() + 6) % 7) - 7 * k)).getTime(), l = w ? diasOrdenados(w) : [];
+  return Array.from({ length: n }, (_, k) => { const ini = desde(k), fin = desde(k - 1), q = l.filter((d) => { const x = d.s?.fin ?? d.c!.ini!; return x >= ini && x < fin; }), m = (f: (d: DiaWhoop) => number | undefined) => { const v = q.map(f).filter((x): x is number => typeof x === 'number'); return v.length ? media(v) : null; };
+    return { ini, fin, carga: cs.filter((c) => c.t >= ini && c.t < fin).reduce((a, c) => a + c.v, 0), seg: ss.filter((s) => !s.ejemplo && s.inicio * 1000 >= ini && s.inicio * 1000 < fin).reduce((a, s) => a + s.resumen.marcha, 0), rec: m((d) => d.r?.p), sueno: m((d) => d.s?.dur), vfc: m((d) => d.r?.vfc), fases: mediaFases(q.map(fasesDe)) }; });
 }
+export const semanas = (cs: Carga[], ss: Salida[], w: DatosWhoop | null | undefined, n: number, ahora: number) => periodos(cs, ss, w, 'semana', n, ahora);
 /** Recuperación a la mañana siguiente de los días duros (el tercio con más carga) y de los días sin bici. */
 export function diaDespues(cs: Carga[], w: DatosWhoop | null | undefined): { duros: number; nd: number; libres: number; nl: number } | null {
   if (!w) return null; const l = diasOrdenados(w), de = new Map<DiaWhoop, number>(); for (const c of cs) { const d = diaDe(w, { inicio: c.t / 1000 }); if (d) de.set(d, (de.get(d) ?? 0) + c.v); }
