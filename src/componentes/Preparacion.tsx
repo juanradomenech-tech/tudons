@@ -9,9 +9,11 @@ import { conSigno, crono, diaLocal, ent, horasMin, hoyIso } from '../lib/formato
 import { histo, histogramas, reparto, type Histo, type Tres } from '../lib/intensidad';
 import { aprende } from '../lib/pico';
 import { situacion, tocaba } from '../lib/preparacion';
-import type { Salida } from '../lib/salidas';
-import type { DatosWhoop } from '../lib/whoop';
+import { deducir, leerSeries, type Salida } from '../lib/salidas';
+import { diaDe, entrenoDe, useWhoop, type DatosWhoop } from '../lib/whoop';
 import { Dato } from './Dato';
+import { useCargas } from './Forma';
+import { SalidaWhoop } from './Whoop';
 const T = t.prep, NIV = ['suave', 'medio', 'fuerte'] as const, suma = (v: Tres) => v[0] + v[1] + v[2];
 /** Una salida dentro de la preparación: cómo se llegaba, qué tocaba y si fue más o menos dura de lo habitual. */
 export function Preparacion({ s, d, ss, cs, yo, w, ftp, fcMax }: { s: Salida; d: Series; ss: Salida[]; cs: Carga[]; yo: Ciclista; w: DatosWhoop | null | undefined; ftp: number | null; fcMax: number | null }) {
@@ -29,4 +31,10 @@ export function Preparacion({ s, d, ss, cs, yo, w, ftp, fcMax }: { s: Salida; d:
       {p && <div><h3>{T.plan}</h3><table className="tabla sueltos"><tbody><tr><td>{T.tocaba}</td><td>{t.pico.tipo[p.tipo]}{p.carga > 0 && `: ${t.pico.dia(ent(p.carga), horasMin(p.min * 60))}`}</td></tr><tr><td>{T.hiciste(x.dia.n)}</td><td>{t.pico.dia(ent(x.dia.carga), horasMin(x.dia.seg))}</td></tr></tbody></table><p className="ayuda">{T.cumple(p.tipo, p.carga ? x.dia.carga / p.carga : null)} <Link to="/">{t.pico.verPlan}</Link></p></div>}
       {pc && <div><h3>{t.intens.titulo}</h3><ul className="zonas tres">{NIV.map((n, i) => <li key={n}><span>{t.intens.n[n]}{suele && <small>{T.sueles(suele[i])}</small>}</span><b>{crono(mia![i])}<small>{pc[i]} %</small></b><i style={{ ['--v' as string]: `${pc[i]}%` }} /></li>)}</ul><p className="ayuda">{k === 'w' ? t.intens.queW(ent(ref * 0.75), ent(ref * 1.05)) : t.intens.queFc(ent(ref * 0.7), ent(ref * 0.8))}</p></div>}
     </div></section>;
+}
+/** Lo mismo que en la salida, para un evento ya hecho: la preparación y WHOOP ese día. */
+export function PreparacionEvento({ s }: { s: Salida }) {
+  const { ss, cs, yo } = useCargas(), w = useWhoop(), [d, setD] = useState<Series | null>(null), ref = useMemo(() => (ss ? deducir(ss) : null), [ss]);
+  useEffect(() => { let vivo = true; leerSeries(s).then((x) => { if (vivo) setD(x); }, () => {}); return () => { vivo = false; }; }, [s]);
+  return <div className="tras-ev">{d && ss && yo && ref && <Preparacion s={s} d={d} ss={ss} cs={cs} yo={yo} w={w} ftp={yo.ftp || ref.aparato.ftp || ref.ftp} fcMax={yo.fcMax || ref.fcMax} />}{w && <SalidaWhoop w={w} e={entrenoDe(w, s)} d={diaDe(w, s)} inicio={s.inicio} />}</div>;
 }

@@ -16,6 +16,7 @@ import { duracionHabla } from '../lib/pasos';
 import { enElKm, Franja, Meteo, PieFranja, usePorZonas } from '../componentes/Meteo';
 import { Comida, useComida } from '../componentes/Comida';
 import { FranjaComida } from '../componentes/FranjaComida';
+import { PreparacionEvento } from '../componentes/Preparacion';
 import { Previo } from '../componentes/Previo';
 import { Lugares } from '../componentes/Lugares';
 import { Dato } from '../componentes/Dato';
@@ -75,7 +76,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
           <Dato n={t.evento.objetivo} v={ev.objetivoMin ? `${Math.floor(ev.objetivoMin / 60)}:${String(ev.objetivoMin % 60).padStart(2, '0')}` : <Link to="editar">{t.evento.sinObjetivo}</Link>} u={ev.objetivoMin ? 'h' : undefined} />
         </dl>
       </header>
-      {hecho ? <ComoFue ev={ev} h={hecho} km={km} onKm={setKm} /> : hecho === null && ev.fecha <= hoyIso() && !ev.ejemplo && <section className="banda como-fue"><h2>{t.fue.titulo}</h2><p>{directo.length ? t.fue.esperaD : t.fue.espera}</p><Link className="b sec" to="/salidas">{t.fue.irSalidas}</Link></section>}
+      {hecho ? <><ComoFue ev={ev} h={hecho} km={km} onKm={setKm} />{!hecho.s.ejemplo && <PreparacionEvento s={hecho.s} />}</> : hecho === null && ev.fecha <= hoyIso() && !ev.ejemplo && <section className="banda como-fue"><h2>{t.fue.titulo}</h2><p>{directo.length ? t.fue.esperaD : t.fue.espera}</p><Link className="b sec" to="/salidas">{t.fue.irSalidas}</Link></section>}
       {!hecho && !ev.ejemplo && ev.fecha >= hoyIso() && !directo.length && <Previo ev={ev} />}
       {!hecho && !ev.ejemplo && <Meteo ev={ev} />}
       {come && <Comida ev={ev} m={come} onBuscar={() => setLug(true)} onKm={(k) => { setKm(k); document.querySelector('.perfil')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }} />}

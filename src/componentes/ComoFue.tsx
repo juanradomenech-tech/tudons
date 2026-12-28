@@ -2,10 +2,10 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { Realizado } from '@tudons/core';
 import { t } from '../i18n/es';
-import { crono, ent, horasMin, km1 } from '../lib/formato';
+import { crono, ent, km1 } from '../lib/formato';
 import { difCorta, duracionHabla } from '../lib/pasos';
 import type { Hecho } from '../lib/realizado';
-import { diaDe, entrenoDe, useWhoop } from '../lib/whoop';
+import { entrenoDe, useWhoop } from '../lib/whoop';
 import { cuentaDesde, type Evento } from '../lib/eventos';
 import { Dato } from './Dato';
 import { useAncho } from './Perfil';
@@ -39,7 +39,7 @@ function Curva({ titulo, c, fin, cur, onCur }: { titulo: string; c: NonNullable<
 }
 
 export function ComoFue({ ev, h, km, onKm }: { ev: Evento; h: Hecho; km: number | null; onKm: (k: number) => void }) {
-  const { x, s } = h, w = useWhoop(!s.ejemplo), we = entrenoDe(w, s), wd = diaDe(w, s), obj = ev.objetivoMin ? ev.objetivoMin * 60 : null, r = ev.recorrido;
+  const { x, s } = h, w = useWhoop(!s.ejemplo), we = entrenoDe(w, s), obj = ev.objetivoMin ? ev.objetivoMin * 60 : null, r = ev.recorrido;
   // En una ruta propia manda el tiempo en marcha, como en el ciclocomputador; en una marcha con hora oficial, el reloj no se para.
   const oficial = cuentaDesde(ev) === 'oficial', difM = x.llego !== null ? x.dif : null, difT = obj && x.llego !== null ? x.total - obj : null, para = x.parado >= 15;
   const titular = !oficial && para && difM !== null ? (Math.abs(difM) < 15 ? T.marchaJusto(crono(x.marcha)) : T.marchaF(crono(x.marcha), duracionHabla(difM), difM > 0)) : x.llego === null ? T.hasta(km1(x.hastaKm), km1(r.distanciaKm)) : x.dif === null ? T.hecho(crono(x.total)) : Math.abs(x.dif) < 15 ? T.justo(crono(x.total)) : T.frase(crono(x.total), duracionHabla(x.dif), x.dif > 0);
@@ -49,7 +49,6 @@ export function ComoFue({ ev, h, km, onKm }: { ev: Evento; h: Hecho; km: number 
     <dl className="datos segunda">
       {hay(x.fc) ? <Dato n={`${T.pulso}. ${T.max(ent(x.fcMax))}`} v={ent(x.fc)} u="lpm" /> : hay(we?.med) && <Dato n={`${T.pulso} (WHOOP)${hay(we?.max) ? `. ${T.max(ent(we.max))}` : ''}`} v={ent(we.med)} u="lpm" />}
       {hay(x.w) && <Dato n={T.vatios} v={ent(x.w)} u="W" />}{hay(x.wNorm) && <Dato n={T.norm} v={ent(x.wNorm)} u="W" />}{hay(x.cad) && <Dato n={T.cad} v={ent(x.cad)} u="rpm" />}{hay(h.carga) && <Dato n={T.carga} v={ent(h.carga)} />}
-      {hay(we?.esf) && <Dato n={T.esfuerzo} v={km1(we.esf)} />}{hay(wd?.r?.p) && <Dato n={T.rec} v={ent(wd.r.p)} u="%" />}{hay(wd?.s?.dur) && <Dato n={T.sueno} v={horasMin(wd.s.dur * 60)} u="h" />}
     </dl>
     {claves.length > 0 && <ul className="frases">{claves.map((c) => <li key={c}>{c}</li>)}</ul>}
     {x.curva && <Curva titulo={oficial ? T.curvaO : T.curva} c={x.curva} fin={r.distanciaKm} cur={km} onCur={onKm} />}

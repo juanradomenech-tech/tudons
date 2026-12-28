@@ -23,7 +23,7 @@ def probar(b, nombre, **ctx):
     d.get_by_text("Corte", exact=True).click(); d.get_by_label("Kilómetro").fill("500"); d.get_by_role("button", name="Guardar").click()
     expect(d.get_by_text("Escribe un kilómetro entre 0 y 118,5.")).to_be_visible(); expect(d.get_by_text("Un corte necesita su hora.")).to_be_visible(); foto("3-punto", False)
     d.get_by_label("Kilómetro").fill("40,5"); d.get_by_label("Hora de corte").fill("09:00"); d.get_by_label("Nombre").fill("Cruce de la Vega"); d.get_by_role("button", name="Guardar").click()
-    f = p.locator(".ruta li", has_text="Cruce de la Vega"); expect(f).to_contain_text("40,5"); expect(f).to_contain_text("tarde")
+    f = p.locator(".col-listas .ruta li", has_text="Cruce de la Vega"); expect(f).to_contain_text("40,5"); expect(f).to_contain_text("tarde")
     p.reload(); expect(f).to_be_visible(); f.get_by_role("button").click(); d.get_by_role("button", name="Quitar punto").click(); expect(f).to_have_count(0)
     # Simulación hasta la meta, pasando por parada y pérdida de señal
     p.get_by_role("button", name="Simular la salida").click(); p.locator("label", has_text="×900").click(); vistos = set()
@@ -43,7 +43,7 @@ def probar(b, nombre, **ctx):
     arch = p.locator("#f-gpx"); arch.set_input_files(GPX / "roto.gpx"); expect(p.get_by_text("no es un GPX válido")).to_be_visible()
     arch.set_input_files(GPX / "bucle.gpx"); expect(p.get_by_label("Nombre")).to_have_value("Bucle de prueba")
     p.get_by_label("Fecha").fill("2027-05-09"); p.get_by_label("Hora de salida").fill("22:00"); p.get_by_label("horas").fill("3"); expect(p.locator(".error")).to_have_count(0); foto("6-crear"); p.get_by_role("button", name="Crear evento").click()
-    expect(p.locator(".ruta")).to_contain_text("Fuente del Pino"); expect(p.locator(".ruta li").last).to_contain_text("01:00"); expect(p.locator(".ruta li").last).to_contain_text("+1 d")
+    expect(p.locator(".col-listas .ruta")).to_contain_text("Fuente del Pino"); expect(p.locator(".col-listas .ruta li").last).to_contain_text("01:00"); expect(p.locator(".col-listas .ruta li").last).to_contain_text("+1 d")
     # Duplicar, cambiar a un GPX sin altitud y borrar
     p.get_by_role("button", name="Duplicar").click(); expect(p.get_by_label("Nombre")).to_have_value("Bucle de prueba (copia)")
     arch.set_input_files(GPX / "sin-altitud.gpx"); p.get_by_role("button", name="Guardar cambios").click(); expect(p.get_by_text("no trae la altitud")).to_be_visible(); sinDesborde(); foto("7-sin-altitud")
