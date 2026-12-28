@@ -9,6 +9,8 @@ import { aprende, cargaDia, diasUsuales, dudosas, extremos, historia, hoyToca, M
 import { fijosDe, horasSem, ritmo } from '../lib/preparacion';
 import { deducir, guardarPico, guardarTest, quitarTest } from '../lib/salidas';
 import type { DatosWhoop } from '../lib/whoop';
+import { ajustes, comidaDelDia, gramos, idealPorHora } from '../lib/comida';
+import { usePeso } from './Comida';
 import { Que } from './Duda';
 import type { Cargas } from './Forma';
 import { useAncho } from './Perfil';
@@ -23,7 +25,7 @@ export function PicoForma({ c, w }: { c: Cargas; w?: DatosWhoop | null }) {
   if (!ss || !evs) return null; const hay = historia(cs, hoy).length >= 14; if (!hay) return null;
   const guarda = async (p: Pico | null) => { await guardarPico(p); setEdita(false); c.cargar(); }, ev = evs.find((e) => e.id === pico?.evento && e.fecha === pico.fecha);
   if (!pico || edita || pico.fecha <= hoy || !plan) return <section className="bloque pico"><h2>{T.titulo}</h2>{pico && pico.fecha <= hoy && <p className="frase">{pico.fecha === hoy ? T.esHoy : T.fue(f(pico.fecha, { day: 'numeric', month: 'long' }))}</p>}<p className="ayuda">{T.intro}</p><Formulario pico={edita ? pico : null} evs={evs} horas={horasSem(c)} usuales={diasUsuales(cs, hoy)} onGuardar={guarda} onCerrar={edita ? () => setEdita(false) : undefined} /></section>;
-  return <Vista {...{ c, w, plan, pico, ev, evs, hoy, sabe }} onEditar={() => setEdita(true)} onQuitar={() => guarda(null)} />;
+  return <Vista {...{ c, w, plan, pico, ev, evs, todos, hoy, sabe }} onEditar={() => setEdita(true)} onQuitar={() => guarda(null)} />;
 }
 const SEM = [1, 2, 3, 4, 5, 6, 0], resto = (l: number[]) => SEM.filter((d) => !l.includes(d));
 function Formulario({ pico, evs, horas, usuales, onGuardar, onCerrar }: { pico: Pico | null; evs: Evento[]; horas: number; usuales: number[]; onGuardar: (p: Pico) => Promise<void>; onCerrar?: () => void }) {
@@ -37,22 +39,24 @@ function Formulario({ pico, evs, horas, usuales, onGuardar, onCerrar }: { pico: 
     {mal && <p className="error" role="alert">{mal}</p>}<div className="acciones izq"><button className="b">{T.crear}</button>{onCerrar && <button type="button" className="b sec" onClick={onCerrar}>{t.comun.cancelar}</button>}</div></form>;
 }
 const rango = (m: number) => horasMin(m * 60);
-function Vista({ c, w, plan, pico, ev, evs, hoy, sabe, onEditar, onQuitar }: { sabe: Aprendido; c: Cargas; w?: DatosWhoop | null; plan: Plan; pico: Pico; ev?: Evento; evs: Evento[]; hoy: string; onEditar: () => void; onQuitar: () => void }) {
+function Vista({ c, w, plan, pico, ev, evs, todos, hoy, sabe, onEditar, onQuitar }: { sabe: Aprendido; c: Cargas; w?: DatosWhoop | null; plan: Plan; pico: Pico; ev?: Evento; evs: Evento[]; todos: Evento[]; hoy: string; onEditar: () => void; onQuitar: () => void }) {
   const { cs, ss, yo } = c, ftp = useMemo(() => { const d = deducir([...ss!]); return yo?.ftp || d.aparato.ftp || d.ftp; }, [ss, yo]), hecho = cargaDia(cs).get(hoy) ?? 0, d0 = plan.dias[0], nivel = useMemo(() => forma(cs, w, Date.now(), d0.forma - d0.fatiga)?.nivel ?? null, [cs, w, d0]);
   const h = hoyToca(d0, nivel), pc = (x: number) => (plan.mejor && plan.mejor.v > 0 ? Math.round((x / plan.mejor.v) * 100) : null), como = (x: Tipo, d: DiaPlan) => T.como[x](ftp ? (q: number) => ent(ftp * q) : null, d.fase === 'afinar', Math.floor(d.faltan / 3) % 2 === 0), hechoYa = hecho >= Math.max(20, h.carga * 0.8), pasado = h.carga > 0 && hecho > h.carga * 1.3;
   const sems = useMemo(() => { const r: { a: string; b: string; fase: DiaPlan['fase']; carga: number; min: number }[] = []; let ya = ''; for (const d of plan.dias) { const k = d.fase === 'afinar' ? `a${Math.ceil(d.faltan / 7)}` : `c${Math.floor((d.faltan - plan.afinar - 1) / 7)}`, u = r[r.length - 1]; if (k !== ya) { r.push({ a: d.dia, b: d.dia, fase: d.fase, carga: d.carga, min: d.min }); ya = k; } else { u.b = d.dia; u.carga += d.carga; u.min += d.min; } } return r; }, [plan]);
+  // Lo que toca comer: carga los días antes de un evento, el plan del propio evento y los hidratos de las salidas largas.
+  const kg = usePeso(yo), come = (d: { dia: string; tipo: Tipo; min: number }) => { const x = comidaDelDia(todos, d.dia), g = x?.gkg && kg ? gramos(x.gkg, kg) : null, gh = d.tipo === 'largo' ? Math.min(idealPorHora(d.min / 60), ajustes(yo).tol) : 0; return x || gh ? <span className="pi-come">{gh > 0 && `${t.comida.larga(ent(gh))} `}{x && <>{g ? t.comida.diaCarga(ent(g[0]), ent(g[1])) : x.gkg ? t.comida.diaCargaKg(...x.gkg) : t.comida.diaEvento} <Link to={`/evento/${x.ev.id}`}>{x.ev.nombre}</Link></>}</span> : null; };
   const falta = diasHasta(pico.fecha), usual = horasSem(c), [quita, setQuita] = useState(false), usuales = useMemo(() => diasUsuales(cs, hoy), [cs, hoy]), peor = falta > 14 && plan.llega.punta < plan.igual * 0.99;
   return <section className="bloque pico mes-c"><h2>{T.titulo}</h2>
     <p className="frase">{T.para(f(pico.fecha, { day: 'numeric', month: 'long', year: 'numeric' }), falta)}{ev && <> <Link to={`/evento/${ev.id}`}>{ev.nombre}</Link></>}</p>
     <div className="pi-hoy" data-t={h.tipo}><div><span>{T.hoyToca}</span><b>{T.tipo[h.tipo]}</b></div>{h.carga > 0 && <dl><div><dt>{T.carga}<Que k="carga" /></dt><dd>{ent(h.carga)}</dd></div><div><dt>{T.tiempo}</dt><dd>{rango(h.min)}<small>h</small></dd></div></dl>}
-      <p>{como(h.tipo, d0)}</p>{h.cambio && <p className="pi-ojo">{T.cambio[h.cambio](T.tipo[d0.tipo].toLowerCase(), ent(d0.carga))}</p>}{hecho > 0 && <p className="pi-ya">{h.tipo === 'descanso' && hecho >= 20 ? T.yaDescanso(ent(hecho)) : pasado ? T.yaMas(ent(hecho)) : hechoYa ? T.ya(ent(hecho)) : T.parte(ent(hecho), ent(Math.max(0, h.carga - hecho)))}</p>}</div>
+      <p>{como(h.tipo, d0)}</p>{come({ dia: hoy, tipo: h.tipo, min: h.min })}{h.cambio && <p className="pi-ojo">{T.cambio[h.cambio](T.tipo[d0.tipo].toLowerCase(), ent(d0.carga))}</p>}{hecho > 0 && <p className="pi-ya">{h.tipo === 'descanso' && hecho >= 20 ? T.yaDescanso(ent(hecho)) : pasado ? T.yaMas(ent(hecho)) : hechoYa ? T.ya(ent(hecho)) : T.parte(ent(hecho), ent(Math.max(0, h.carga - hecho)))}</p>}</div>
     {peor && <div className="pi-mal" role="status"><p>{T.peor(7 - pico.libres.length, Math.round([...cargaDia(cs)].filter(([d, x]) => x > 0 && d < hoy && d >= mas(hoy, -84)).length / 12))}</p>{usuales.some((d) => pico.libres.includes(d)) && <button className="b" onClick={async () => { await guardarPico({ ...pico, libres: resto(usuales) }); c.cargar(); }}>{T.misDias(SEM.filter((d) => usuales.includes(d)).map((d) => T.semana[d].toLowerCase()))}</button>}</div>}
     <dl className="datos pi-d"><div><dd>{pc(plan.llega.punta) ?? ent(plan.llega.punta)}{plan.mejor && <small>%</small>}</dd><dt>{T.llegas(plan.mejor ? f(plan.mejor.dia, { month: 'long', year: 'numeric' }) : '')}</dt></div><div><dd>{pc(plan.igual) ?? ent(plan.igual)}{plan.mejor && <small>%</small>}</dd><dt>{T.igual}</dt></div><div><dd>{pc(plan.hoy) ?? ent(plan.hoy)}{plan.mejor && <small>%</small>}</dd><dt>{T.hoy}</dt></div><div><dd>{horasMin(plan.horas * 3600)}<small>h</small></dd><dt>{T.horasPlan(horasMin(usual * 3600))}</dt></div></dl>
     {pico.horas === null && <p className="ayuda">{T.pideMas}</p>}{falta < 21 && <p className="ayuda">{T.poco}</p>}
     {sabe.vatios && <p className="frase">{T.previstos(ent(sabe.vatios(plan.llega.punta)), ent(sabe.margen))}</p>}
     <Grafico ss={ss!} evs={evs} modelo={sabe.modelo} cs={cs} plan={plan} hoy={hoy} fecha={pico.fecha} />
     <Dudas c={c} dias={7} titulo />
-    <h3>{T.siete}</h3><ol className="pi-7">{plan.dias.slice(1, 8).map((d) => <li key={d.dia} data-t={d.tipo}><span>{f(d.dia, { weekday: 'long', day: 'numeric' })}</span><b>{T.tipo[d.tipo]}</b><span>{d.carga ? T.dia(ent(d.carga), rango(d.min)) : '–'}</span><small>{como(d.tipo, d)}</small></li>)}</ol>
+    <h3>{T.siete}</h3><ol className="pi-7">{plan.dias.slice(1, 8).map((d) => <li key={d.dia} data-t={d.tipo}><span>{f(d.dia, { weekday: 'long', day: 'numeric' })}</span><b>{T.tipo[d.tipo]}</b><span>{d.carga ? T.dia(ent(d.carga), rango(d.min)) : '–'}</span><small>{como(d.tipo, d)}</small>{come(d)}</li>)}</ol>
     <details className="ver-t"><summary>{T.semanas}</summary><div className="rueda"><table className="tabla"><thead><tr>{T.col.map((x) => <th key={x} scope="col">{x}</th>)}</tr></thead><tbody>{sems.map((s) => <tr key={s.a}><td>{s.a === s.b ? corta(s.a) : t.forma.del(corta(s.a), corta(s.b))}</td><td>{T.fase[s.fase]}</td><td>{ent(s.carga)}</td><td>{rango(s.min)}</td></tr>)}</tbody></table></div></details>
     <Tests c={c} sabe={sabe} />
     <details className="ver-t"><summary>{T.sabe}</summary>{T.explica.map((x) => <p className="ayuda" key={x}>{x}</p>)}</details>

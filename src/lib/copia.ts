@@ -22,6 +22,6 @@ export async function recuperarCopia(f: File): Promise<Recuento> {
   const n: Recuento = { eventos: 0, salidas: 0 }, hay = new Set((await leerEventos()).map((e) => e.id));
   for (const e of c.eventos) if (!hay.has(e.id)) { await guardarEvento(e); n.eventos++; }
   for (const s of c.salidas) if (await restaurarSalida(s, (id) => z[`originales/${id}`])) n.salidas++;
-  const yo = await leerCiclista(); await guardarCiclista({ peso: yo.peso ?? c.perfil.peso, fcMax: yo.fcMax ?? c.perfil.fcMax, ftp: yo.ftp ?? c.perfil.ftp, ...((yo.pico ?? c.perfil.pico) ? { pico: yo.pico ?? c.perfil.pico } : {}), ...((yo.tests ?? c.perfil.tests) ? { tests: yo.tests ?? c.perfil.tests } : {}) });
+  const yo = await leerCiclista(); await guardarCiclista({ peso: yo.peso ?? c.perfil.peso, fcMax: yo.fcMax ?? c.perfil.fcMax, ftp: yo.ftp ?? c.perfil.ftp, ...((yo.pico ?? c.perfil.pico) ? { pico: yo.pico ?? c.perfil.pico } : {}), ...((yo.tests ?? c.perfil.tests) ? { tests: yo.tests ?? c.perfil.tests } : {}), ...((yo.come ?? c.perfil.come) ? { come: yo.come ?? c.perfil.come } : {}) });
   return n;
 }

@@ -14,6 +14,7 @@ import { ComoFue } from '../componentes/ComoFue';
 import { pasosDelDirecto, useHecho } from '../lib/realizado';
 import { duracionHabla } from '../lib/pasos';
 import { enElKm, Franja, Meteo, PieFranja, usePorZonas } from '../componentes/Meteo';
+import { Comida } from '../componentes/Comida';
 import { Previo } from '../componentes/Previo';
 import { Lugares } from '../componentes/Lugares';
 import { Dato } from '../componentes/Dato';
@@ -74,6 +75,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
       {hecho ? <ComoFue ev={ev} h={hecho} km={km} onKm={setKm} /> : hecho === null && ev.fecha <= hoyIso() && !ev.ejemplo && <section className="banda como-fue"><h2>{t.fue.titulo}</h2><p>{directo.length ? t.fue.esperaD : t.fue.espera}</p><Link className="b sec" to="/salidas">{t.fue.irSalidas}</Link></section>}
       {!hecho && !ev.ejemplo && ev.fecha >= hoyIso() && !directo.length && <Previo ev={ev} />}
       {!hecho && !ev.ejemplo && <Meteo ev={ev} />}
+      {!hecho && !ev.ejemplo && ev.fecha >= hoyIso() && !directo.length && <Comida ev={ev} mt={mt} onBuscar={() => setLug(true)} onKm={(k) => { setKm(k); document.querySelector('.perfil')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }} />}
       {HAY_NUBE && <section className="banda compartir"><h2>{t.directo.titulo}</h2><p>{t.directo.ofrece}</p><Link className="b" to={ev.nube ? `/directo/${ev.nube}` : `/evento/${ev.id}/directo`}>{ev.nube ? t.directo.abrir : t.directo.compartir}</Link></section>}
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
 

@@ -140,6 +140,7 @@ export const guardarCiclista = async (c: Ciclista, mod?: number) => { await set(
 /** Apunta un test de 20 minutos. Si es el último, el FTP pasa a ser el 95 % de sus vatios. */
 export const guardarTest = async (x: { dia: string; w: number; id: string }) => { const { mod: _, ...yo } = await leerCiclista(), tests = [...(yo.tests ?? []).filter((q) => q.id !== x.id && q.dia !== x.dia), { ...x, w: Math.round(x.w) }].sort((a, b) => (a.dia < b.dia ? -1 : 1)), nuevo = tests[tests.length - 1].id === x.id && Date.now() - Date.parse(x.dia) < 42 * 864e5; await guardarCiclista({ ...yo, tests, ...(nuevo ? { ftp: Math.round(x.w * 0.95) } : {}) }); };
 export const quitarTest = async (id: string) => { const { mod: _, ...yo } = await leerCiclista(); await guardarCiclista({ ...yo, tests: (yo.tests ?? []).filter((q) => q.id !== id) }); };
+export const guardarCome = async (come: NonNullable<Ciclista['come']>) => { const { mod: _, ...yo } = await leerCiclista(); await guardarCiclista({ ...yo, come }); };
 /** Cambia la fecha del pico sin tocar el resto del perfil. */
 export const guardarPico = async (pico: Ciclista['pico']) => { const { mod: _, ...yo } = await leerCiclista(); await guardarCiclista({ ...yo, pico: pico ? cambiaPico(yo.pico, pico, hoyIso()) : null }); };
 /** Lo que se deduce de las salidas cuando el perfil está vacío. Los ejemplos no cuentan. */
