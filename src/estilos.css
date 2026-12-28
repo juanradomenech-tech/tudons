@@ -183,3 +183,6 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
 .banda > .horas-km { margin-inline: auto; }
 .cu-t b { font: 800 21px/22px var(--cond); } .cu-t small { color: var(--b70); font: 400 14px/22px Figtree, sans-serif; margin: 0; } .cu-t i { width: 12px; height: 12px; border-radius: 50%; background: var(--f-rem); } .cu-t i[data-c=fatiga] { background: var(--naranja); margin-left: 14px; }
 .duda { vertical-align: middle; } .datos small + .duda, .con-q .duda { margin-left: 8px; } .con-q { display: flex; align-items: center; } .datos dt .duda > button { background: transparent; } .datos dt .duda > button[aria-expanded=true] { background: rgb(255 255 255 / .22); }
+/* El gráfico del pico, por meses, quincenas o semanas, se desplaza de lado: rueda .pi-r y el dibujo va fijo dentro. */
+.pi-r { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; } .pi-r::-webkit-scrollbar { display: none; } .pico .pi-r svg { display: block; position: sticky; left: 0; touch-action: pan-x pan-y; cursor: grab; user-select: none; -webkit-user-select: none; } .pico .pi-r svg:active { cursor: grabbing; }
+.pi-b.va { cursor: pointer; } @media (hover: hover) { .pi-b.va:hover { stroke: #fff; stroke-width: 2; } }
