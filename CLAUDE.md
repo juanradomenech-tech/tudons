@@ -144,3 +144,4 @@
 
 ## Sueño: círculo y mes (28-12-2026)
 - Visión de Juanra: Tudons es un «Cycling Data Center». `src/componentes/MesSueno.tsx`: `Rosco` (reparto de la noche, incluido el tiempo despierto) y `MesSueno` (fases por día, mes a mes; el día es el de despertarse). El mes sale solo de WHOOP o solo de Apple Salud, nunca mezclado.
+- «Tu mes» (`MesDatos.tsx`, `src/lib/mesDatos.ts`): carga en bici, esfuerzo, recuperación y sueño por días, alineados. El día es el de despertarse; el esfuerzo de hoy no entra en la media.

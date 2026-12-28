@@ -120,6 +120,10 @@ export const es = {
     porSalida: 'Media por salida', km: 'Distancia', m: 'Desnivel', tiempo: 'En marcha', vatios: (n: string) => `Vatios medios, en ${n} con potenciómetro`, pulso: (n: string, w: boolean) => `Pulso medio, en ${n}${w ? '. Incluye WHOOP' : ''}`,
     marcas: 'Tus marcas', marcasP: 'Lo mejor de este periodo', larga: 'La más larga', alta: 'La de más desnivel', rapida: 'La más rápida, de 20 km o más', w20: 'Mejores 20 minutos', pulsoAlto: 'Pulso más alto',
   },
+  mesD: {
+    titulo: (m: string) => `Tu mes: ${m}`, intro: 'Bici y cuerpo, día a día. Toca un día o pasa el ratón para ver sus datos.', n: { carga: 'Carga en bici', esf: 'Esfuerzo del día', rec: 'Recuperación', sueno: 'Sueño' }, media: 'media', hastaAhora: 'hasta ahora', sinBici: 'Sin salida en bici', porVenir: 'Todavía no ha llegado',
+    nota: 'Línea de puntos: tu media del mes. La recuperación y el sueño son los de esa mañana, antes de salir. Colores de WHOOP: verde desde el 67 %, amarillo desde el 34 %, rojo por debajo.', sinCarga: 'Para ver la carga hacen falta cinco salidas con potenciómetro y tu FTP.',
+  },
   forma: {
     t: { afloja: 'Conviene aflojar', calma: 'Ve con calma', normal: 'Sigue con tu plan', aprieta: 'Buen momento para apretar' },
     txt: { afloja: 'En tu próxima salida, descansa o rueda suave. Deja las series y los puertos fuertes para cuando te recuperes.', calma: 'Hay una señal fuera de lo normal. Puedes salir, pero sin buscar el límite.', normal: 'Nada se sale de lo habitual en ti.', aprieta: 'Estás bien recuperado y nada se sale de lo habitual. Si tenías una sesión dura, este es buen día.' },

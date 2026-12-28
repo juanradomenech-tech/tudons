@@ -10,7 +10,7 @@ import { Barras } from './Barras';
 import { Garmin } from './Garmin';
 const T = t.forma, N = 8, h = (min: number) => `${horasMin(min * 60)} h`;
 /** Las salidas de este dispositivo y el FTP con el que se calcula su carga. */
-function useCargas() {
+export function useCargas() {
   const [v, setV] = useState<{ ss: Salida[]; yo: Ciclista } | null>(null), cargar = () => { Promise.all([leerSalidas(), leerCiclista()]).then(([ss, yo]) => setV({ ss: ss.filter((s) => !s.ejemplo), yo }), () => {}); };
   useEffect(() => { cargar(); return alLlegar(cargar); }, []);
   const cs = useMemo(() => { if (!v) return []; const d = deducir(v.ss); return cargas(v.ss, v.yo.ftp || d.aparato.ftp || d.ftp); }, [v]); return { ss: v?.ss ?? null, cs, cargar };
