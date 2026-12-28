@@ -40,12 +40,12 @@ let vuelta: { codigo?: string; mal?: true } | null = null;
 /** Al arrancar: recoge la respuesta de WHOOP y limpia la dirección. */
 export function recogerVuelta() {
   const q = new URLSearchParams(location.search), estado = q.get('state'); if (!estado || !(q.has('code') || q.has('error'))) return;
-  if (!ES_APP && estado.startsWith('i')) { location.replace(`tudons://whoop?${q}`); history.replaceState(null, '', `${location.pathname}#/cuerpo`); return; }
+  if (!ES_APP && estado.startsWith('i')) { location.replace(`tudons://whoop?${q}`); history.replaceState(null, '', `${location.pathname}#/conectores`); return; }
   let mio: string | null = null; try { mio = sessionStorage.getItem(ESTADO); sessionStorage.removeItem(ESTADO); } catch { /* sin almacén */ }
   vuelta = q.has('code') && mio === estado ? { codigo: q.get('code')! } : { mal: true };
-  history.replaceState(null, '', `${location.pathname}#/cuerpo`);
+  history.replaceState(null, '', `${location.pathname}#/conectores`);
 }
-export function vueltaApp(q: URLSearchParams) { const mio = sessionStorage.getItem(ESTADO); sessionStorage.removeItem(ESTADO); vuelta = q.get('code') && mio && mio === q.get('state') ? { codigo: q.get('code')! } : { mal: true }; if (location.hash === '#/cuerpo') location.hash = '#/perfil'; setTimeout(() => { location.hash = '#/cuerpo'; }, 50); }
+export function vueltaApp(q: URLSearchParams) { const mio = sessionStorage.getItem(ESTADO); sessionStorage.removeItem(ESTADO); vuelta = q.get('code') && mio && mio === q.get('state') ? { codigo: q.get('code')! } : { mal: true }; if (location.hash === '#/conectores') location.hash = '#/perfil'; setTimeout(() => { location.hash = '#/conectores'; }, 50); }
 export const hayVuelta = () => !!vuelta;
 export const cogerVuelta = () => { const v = vuelta; vuelta = null; return v; };
 export async function empezar(n: Nube) {

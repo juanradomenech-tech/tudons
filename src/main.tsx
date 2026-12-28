@@ -12,7 +12,7 @@ import { arrancarApp } from './lib/nativo';
 import { recogerVuelta, vueltaApp } from './lib/whoop';
 import { Sincronia } from './componentes/Sincronia';
 import { ConSesion } from './lib/sesion';
-import { Marca } from './componentes/Iconos';
+import { IconoMenu, Marca } from './componentes/Iconos';
 import { Inicio } from './pantallas/Inicio';
 import { Formulario } from './pantallas/Formulario';
 import { Detalle } from './pantallas/Detalle';
@@ -22,15 +22,16 @@ import { Directo, Entrar, Publicar, Seguir } from './pantallas/Directo';
 import { Legal } from './pantallas/Legal';
 import { Cuerpo } from './pantallas/Cuerpo';
 import { HAY_NUBE } from './lib/nube';
+import { Conectores } from './pantallas/Conectores';
 import { Perfil } from './pantallas/Perfil';
 import { ConPlan } from './componentes/Suscripcion';
 
 function Menu() {
-  const { pathname: p } = useLocation(), a = p.startsWith('/salida') ? 'salidas' : p === '/perfil' ? 'perfil' : p === '/cuerpo' ? 'cuerpo' : 'eventos';
-  return <>{([['eventos', '/'], ['salidas', '/salidas'], ['cuerpo', '/cuerpo'], ['perfil', '/perfil']] as const).filter(([k]) => k !== 'cuerpo' || HAY_NUBE).map(([k, r]) => <Link key={k} to={r} className={a === k ? 'active' : ''} aria-current={a === k ? 'page' : undefined}>{t.menu[k]}</Link>)}</>;
+  const { pathname: p } = useLocation(), a = p.startsWith('/salida') ? 'salidas' : p === '/perfil' ? 'perfil' : p === '/cuerpo' ? 'cuerpo' : p === '/conectores' ? 'conectores' : 'eventos';
+  return <>{([['eventos', '/'], ['salidas', '/salidas'], ['cuerpo', '/cuerpo'], ['conectores', '/conectores'], ['perfil', '/perfil']] as const).filter(([k]) => (k !== 'cuerpo' && k !== 'conectores') || HAY_NUBE).map(([k, r]) => <Link key={k} to={r} className={a === k ? 'active' : ''} aria-current={a === k ? 'page' : undefined}><IconoMenu k={k} />{t.menu[k]}</Link>)}</>;
 }
 recogerVuelta(); arrancarApp(vueltaApp);
 createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><ConSesion><Sincronia />
   <nav className="barra"><Link to="/" className="logo"><Marca /><span>Tudons</span></Link><span className="menu"><Menu /></span></nav>
-  <Routes><Route path="/" element={<Inicio />} /><Route path="/nuevo" element={<ConPlan que="crear"><Formulario key="nuevo" /></ConPlan>} /><Route path="/evento/:id" element={<Detalle />} /><Route path="/evento/:id/editar" element={<Formulario />} /><Route path="/salidas" element={<Salidas />} /><Route path="/salida/:id" element={<Analisis />} /><Route path="/evento/:id/directo" element={<Publicar />} /><Route path="/directo/:id" element={<Directo />} /><Route path="/seguir/:id/:codigo" element={<Seguir />} /><Route path="/entrar" element={<Entrar />} /><Route path="/legal" element={<Legal />} /><Route path="/cuerpo" element={<Cuerpo />} /><Route path="/perfil" element={<Perfil />} /><Route path="*" element={<Inicio />} /></Routes>
+  <Routes><Route path="/" element={<Inicio />} /><Route path="/nuevo" element={<ConPlan que="crear"><Formulario key="nuevo" /></ConPlan>} /><Route path="/evento/:id" element={<Detalle />} /><Route path="/evento/:id/editar" element={<Formulario />} />{HAY_NUBE && <Route path="/conectores" element={<Conectores />} />}<Route path="/salidas" element={<Salidas />} /><Route path="/salida/:id" element={<Analisis />} /><Route path="/evento/:id/directo" element={<Publicar />} /><Route path="/directo/:id" element={<Directo />} /><Route path="/seguir/:id/:codigo" element={<Seguir />} /><Route path="/entrar" element={<Entrar />} /><Route path="/legal" element={<Legal />} /><Route path="/cuerpo" element={<Cuerpo />} /><Route path="/perfil" element={<Perfil />} /><Route path="*" element={<Inicio />} /></Routes>
 </ConSesion></HashRouter></StrictMode>);

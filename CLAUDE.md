@@ -126,3 +126,7 @@
 - Wahoo (cloud-api.wahooligan.com): alta inmediata en modo de pruebas (250 peticiones al día), OAuth, aviso al terminar la salida y FIT. Producción, con revisión.
 - Hammerhead Karoo: cuenta de desarrollador y aceptar su licencia. Polar AccessLink: alta libre, últimos 30 días. Suunto y COROS: solicitud y revisión.
 - Las altas y las licencias las acepta Juanra; las credenciales van a Secret Manager (sin el secreto creado, el despliegue de funciones falla).
+
+## Conectores y menú (28-12-2026)
+- `/conectores` (`src/pantallas/Conectores.tsx`, filas `Conector`) reúne Garmin, WHOOP, Apple Watch e importar archivos. Cuerpo y Salidas solo enseñan datos. Lo nuevo que se pueda conectar va aquí. WHOOP vuelve a `#/conectores`.
+- El menú tiene cinco opciones: arriba en pantallas anchas; abajo, fijo y con iconos, hasta 640 px. Una sexta no cabría.

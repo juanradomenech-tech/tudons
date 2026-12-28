@@ -1,26 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { t } from '../i18n/es';
 import { crono, diaLocal, ent, fechaCorta, horaLocal, horasMin, km1 } from '../lib/formato';
 import { useSesion } from '../lib/sesion';
 import { cogerVuelta, desconectar, diasOrdenados, empezar, hayVuelta, terminar, useWhoop, type DatosWhoop, type DiaWhoop, type EntrenoWhoop } from '../lib/whoop';
+import { Conector } from './Conector';
 import { Dato } from './Dato';
 import { Dialogo } from './Dialogo';
 const T = t.whoop;
 
 export function ConexionWhoop() {
-  const { n, uid } = useSesion(), w = useWhoop(), [abre, setAbre] = useState<null | 'conectar' | 'quitar'>(null), [e, setE] = useState(''), [dice, setDice] = useState(''), [ocupa, setOcupa] = useState(false), ref = useRef<HTMLElement>(null);
+  const { n, uid } = useSesion(), w = useWhoop(), [abre, setAbre] = useState<null | 'conectar' | 'quitar'>(null), [e, setE] = useState(''), [dice, setDice] = useState(''), [ocupa, setOcupa] = useState(false), ref = useRef<HTMLLIElement>(null);
   useEffect(() => { if (!n || !uid || !hayVuelta()) return; const v = cogerVuelta()!; ref.current?.scrollIntoView({ block: 'center' }); if (!v.codigo) return setE(T.fallo);
     setOcupa(true); setDice(T.trayendo); terminar(n, v.codigo).then(() => setDice(T.fin), () => { setDice(''); setE(T.fallo); }).finally(() => setOcupa(false)); }, [n, uid]);
   if (!n || !uid || w === undefined) return null;
   const est = w?.estado, cierra = () => setAbre(null);
   const haz = async (f: () => Promise<unknown>, falla: string) => { cierra(); setE(''); setDice(''); setOcupa(true); try { await f(); } catch { setE(falla); setDice(''); } setOcupa(false); };
-  return <section className="cuenta" ref={ref}><h2>{T.titulo}</h2>
-    {est ? <p role="status">{est.error ? T.e[est.error] : est.completo ? T.alDia(horaLocal(est.ultima / 1000)) : T.preparando}</p> : <p>{T.ofrece}</p>}
-    {e && <p className="error" role="alert">{e}</p>}{dice && <p role="status">{dice}</p>}
-    <div className="acciones izq">{(!est || est.error === 'permiso') && <button className="b" disabled={ocupa} onClick={() => setAbre('conectar')}>{est ? T.otraVez : T.conectar}</button>}{est && <button className="b sec" disabled={ocupa} onClick={() => setAbre('quitar')}>{T.desconectar}</button>}</div>
+  return <><Conector r={ref} nombre={T.titulo} bien={!!est && !est.error} estado={est ? (est.error ? T.e[est.error] : est.completo ? T.alDia(horaLocal(est.ultima / 1000)) : T.preparando) : ''} txt={T.ofrece}>
+    {(!est || est.error === 'permiso') && <button className="b" disabled={ocupa} onClick={() => setAbre('conectar')}>{est ? T.otraVez : T.conectar}</button>}{est && <><Link className="b sec" to="/cuerpo">{t.conectores.verCuerpo}</Link><button className="b texto" disabled={ocupa} onClick={() => setAbre('quitar')}>{T.desconectar}</button></>}
+    {e && <p className="error" role="alert">{e}</p>}{dice && <p role="status">{dice}</p>}</Conector>
     {abre === 'conectar' && <Dialogo titulo={T.aceptoT} onCerrar={cierra}><p>{T.acepto}</p><div className="acciones"><button className="b sec" onClick={cierra}>{t.comun.cancelar}</button><button className="b" onClick={() => haz(async () => { setDice(T.yendo); await empezar(n); }, T.fallo)}>{T.aceptoB}</button></div></Dialogo>}
     {abre === 'quitar' && <Dialogo titulo={T.quitarT} onCerrar={cierra}><p>{T.quitar}</p><div className="acciones"><button className="b sec" onClick={cierra}>{t.comun.cancelar}</button><button className="b rojo" onClick={() => haz(() => desconectar(n), T.falloQuitar)}>{T.desconectar}</button></div></Dialogo>}
-  </section>;
+  </>;
 }
 
 /** Todo lo que WHOOP sabe de una salida: el entreno, cómo llegaba y cómo amaneció al día siguiente. */

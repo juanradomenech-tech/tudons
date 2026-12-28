@@ -6,7 +6,6 @@ import { Healthspan } from '../componentes/Healthspan';
 import { Reloj } from '../componentes/Reloj';
 import { Sueno } from '../componentes/Sueno';
 import { Tendencia, type Punto } from '../componentes/Tendencia';
-import { ConexionWhoop } from '../componentes/Whoop';
 import { t } from '../i18n/es';
 import { diaLocal, ent, fechaCorta, horaLocal, horasMin, km1 } from '../lib/formato';
 import { useSesion } from '../lib/sesion';
@@ -25,7 +24,7 @@ export function Cuerpo() {
   const { n, uid, cargando } = useSesion(), w = useWhoop();
   useEffect(() => { document.title = `${T.titulo} · ${t.app}`; }, []);
   return <main className="hoja cuerpo-p"><h1>{T.titulo}</h1><p className="entradilla">{T.intro}</p>
-    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Forma w={w} /><Datos w={w} /></> : <><Sueno /><Reloj /><Healthspan /></>}<ConexionWhoop /></>}
+    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Forma w={w} /><Datos w={w} /></> : <><Sueno /><Reloj /><Healthspan /></>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
     {n === null && !cargando && <p className="error">{t.nube.sinConexion}</p>}</main>;
 }
 function Datos({ w }: { w: DatosWhoop }) {
