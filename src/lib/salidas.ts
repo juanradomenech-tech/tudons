@@ -69,7 +69,8 @@ export async function borrarSalida(s: Salida, deCuenta = false) {
   await del(s.id, salidas); for (const g of s.grabaciones) { await del(g.id, series); await del(g.id, originales); }
   if (!deCuenta && !s.ejemplo) apuntarBorrado('salidas', s.id);
 }
-export const vaciarSalidas = async () => { for (const x of [salidas, series, originales, perfil]) await clear(x); };
+const histos = createStore('tudons-histogramas', 'histogramas');
+export const vaciarSalidas = async () => { for (const x of [salidas, series, originales, perfil, histos]) await clear(x); };
 /** Elige qué grabación manda, salvo que el usuario ya lo haya decidido. */
 function componer(s: Salida, gs: Grabacion[]): Salida {
   const p = (s.elegida && gs.find((x) => x.id === s.principal)) || gs.reduce((x, y) => (valorGrabacion(y) > valorGrabacion(x) ? y : x));

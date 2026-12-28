@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom';
 import { t } from '../i18n/es';
 import { diaLocal, ent, fechaCorta, hoyIso } from '../lib/formato';
 import { DUR, escala, mejoresMes, type Dur } from '../lib/potencia';
-import { useCargas } from './Forma';
+import type { Cargas } from './Forma';
 import { useAncho } from './Perfil';
 const T = t.potencia, IZ = 38, ALTO = 92, CAB = 34, SEP = 24;
 
 /** Cómo cambian los mejores vatios mes a mes. Un panel por duración, con los mismos meses uno debajo de otro. */
-export function Potencia() {
-  const { ss, yo } = useCargas(), hoy = hoyIso(), todo = useMemo(() => mejoresMes(ss ?? [], hoy), [ss, hoy]); return todo.length < 2 ? null : <Grafico todo={todo} n={(ss ?? []).length} peso={yo?.peso ?? null} />;
+export function Potencia({ c: { ss, yo } }: { c: Cargas }) {
+  const hoy = hoyIso(), todo = useMemo(() => mejoresMes(ss ?? [], hoy), [ss, hoy]); return todo.length < 2 ? null : <Grafico todo={todo} n={(ss ?? []).length} peso={yo?.peso ?? null} />;
 }
 function Grafico({ todo, n, peso }: { todo: ReturnType<typeof mejoresMes>; n: number; peso: number | null }) {
   const [per, setPer] = useState(24), [sel, setSel] = useState<string | null>(null), [ref, w] = useAncho(), l = useMemo(() => (per ? todo.slice(-per) : todo), [todo, per]);

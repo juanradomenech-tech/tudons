@@ -147,5 +147,7 @@
 - «Tu mes» (`MesDatos.tsx`, `src/lib/mesDatos.ts`): carga en bici, esfuerzo, recuperación y sueño por días, alineados. El día es el de despertarse; el esfuerzo de hoy no entra en la media.
 - «Tu potencia, mes a mes» (`Potencia.tsx`, `src/lib/potencia.ts`): mejores 1, 5, 20 y 60 min de cada mes. Dato de Juanra: FTP 240 W de una prueba con Garmin de enero de 2025; sus últimos 90 días estiman 180 W.
 - «Carga y recuperación» se ve por días (por defecto: es «Tu mes», `MesDatos.tsx`, dentro de este bloque), semanas (8) o meses (12). Juanra no quiere perder los días. `Paneles.tsx` es el gráfico común: columnas alineadas, una medida por panel, el sueño por fases y lo que está en curso, hueco.
-- «Tu potencia, mes a mes» va la última de la portada (lo pidió Juanra).
-- Orden de la portada (lo pidió Juanra): consejo, cómo estás hoy, última noche, reloj, Healthspan, «Carga y recuperación», evolución, medias, entrenos, medidas y potencia.
+- Orden de la portada (lo pidió Juanra): consejo, cómo estás hoy, última noche, reloj, Healthspan, «Carga y recuperación», «Forma, fatiga y frescura», «Suave, medio y fuerte», evolución (con las medias plegadas), entrenos, «Este año contra los anteriores» y, la última, la potencia. Las medidas de WHOOP están en Perfil.
+- `Curva.tsx` + `src/lib/forma42.ts`: medias exponenciales de 42 y 7 días; la frescura de un día es la de la víspera; las 6 primeras semanas no se enseñan; con un evento a 60 días o menos, previsión con la carga media de 28 días.
+- `Intensidad.tsx` + `src/lib/intensidad.ts`: segundos por vatio y por pulsación de cada salida, calculados una vez y guardados en `tudons-histogramas` (IndexedDB). No subir `VERSION_CALCULO` por algo así: rehace de golpe todas las salidas. Suave/medio/fuerte agrupa las zonas (75 y 105 % del FTP; 70 y 80 % del pulso máximo).
+- `Anios.tsx` + `src/lib/anios.ts`: acumulado por años con las fechas alineadas (año de 366 días).

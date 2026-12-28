@@ -18,7 +18,7 @@ export function useCargas() {
 }
 const texto = (s: Senal) => { const n = s.normal ?? 0; return s.k === 'rec' ? T.s.rec(ent(s.ahora)) : s.k === 'vfc' ? T.s.vfc(ent(s.ahora), ent(n)) : s.k === 'rep' ? T.s.rep(ent(s.ahora), ent(n)) : s.k === 'sueno' ? T.s.sueno(h(s.ahora), h(n)) : T.s.carga(ent(s.ahora), ent(n), Math.round((s.ahora / n - 1) * 100)); };
 
-type Cargas = ReturnType<typeof useCargas>;
+export type Cargas = ReturnType<typeof useCargas>;
 /** Cómo salir hoy: el consejo de la portada. */
 export function Consejo({ w, c: { ss, cs } }: { w: DatosWhoop; c: Cargas }) {
   const [ahora] = useState(Date.now), f = useMemo(() => forma(cs, w, ahora), [cs, w, ahora]); if (!ss || !f) return null;
