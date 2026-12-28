@@ -5,7 +5,7 @@ import { t } from '../i18n/es';
 import { leerEventos } from '../lib/eventos';
 import { ent, km1 } from '../lib/formato';
 import { estilo, ESTILO_CLARO } from '../lib/mapa';
-import { buscarSitio, pedirTramo, tramoHecho, type Sitio } from '../lib/trazado';
+import { buscarSitio, calcular, ErrorTramo, tramoHecho, type Sitio } from '../lib/trazado';
 import { Silueta } from './Perfil';
 const T = t.trazar, MAX = 60;
 export interface Dibujo { hitos: Hito[]; via: Via }
@@ -23,10 +23,9 @@ export default function Trazar({ dibujo, onUsar, onCerrar }: { dibujo: Dibujo; o
   const vivos = useRef(tramos); vivos.current = tramos;
 
   useEffect(() => { const d = dlg.current!; if (!d.open) d.showModal(); return () => d.close(); }, []);
-  // Calcula los tramos que falten, de uno en uno, para no cargar el servidor.
   useEffect(() => {
-    let vivo = true; setMal(null); const faltan = hitos.slice(1).map((b, i) => ({ i, a: hitos[i], b })).filter((x) => !tramoHecho(x.a, x.b, via)); if (!faltan.length) { setOcupa(false); return; } setOcupa(true);
-    const h = setTimeout(async () => { for (const x of faltan) { try { await pedirTramo(x.a, x.b, via); if (!vivo) return; setVuelta((v) => v + 1); } catch (e) { if (vivo) { setMal({ i: x.i, que: (e as Error).message === 'lejos' ? 'lejos' : 'red' }); setOcupa(false); } return; } } if (vivo) setOcupa(false); }, 150);
+    let vivo = true; setMal(null); if (hitos.slice(1).every((b, i) => tramoHecho(hitos[i], b, via))) { setOcupa(false); return; } setOcupa(true);
+    const h = setTimeout(() => calcular(hitos, via, () => vivo).then(() => vivo && setVuelta((v) => v + 1), (e) => { if (!vivo) return; setVuelta((v) => v + 1); setMal(e instanceof ErrorTramo ? { i: e.i, que: e.que } : { i: 0, que: 'red' }); }).finally(() => vivo && setOcupa(false)), 150);
     return () => { vivo = false; clearTimeout(h); };
   }, [hitos, via]);
 

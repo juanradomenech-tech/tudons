@@ -49,7 +49,7 @@ export const es = {
     ayuda: 'Sigue tocando para alargarlo, o toca la línea para añadir un paso. Arrastra un punto o tócalo para quitarlo.', quitar: (n: number) => `Quitar el punto ${n}`,
     volver: 'Volver a la salida', idaVuelta: 'Ida y vuelta', vaciar: 'Borrar todo', usar: 'Usar este recorrido', otra: 'Volver a intentar', tope: (n: number) => `Has llegado al máximo de ${n} puntos.`,
     mal: { lejos: (n: number) => `No sale un camino entre el punto ${n} y el ${n + 1}. Acércalos o mueve uno a una carretera.`, red: (_: number) => 'No se ha podido calcular la ruta. Comprueba tu conexión.' },
-    sinMapa: 'No se ha podido cargar el mapa. Comprueba tu conexión.', credito: 'Ruta calculada por BRouter con datos de OpenStreetMap. Comprueba el estado y las normas de cada vía antes de salir.',
+    sinMapa: 'No se ha podido cargar el mapa. Comprueba tu conexión.', credito: 'Ruta calculada con Valhalla o BRouter y datos de OpenStreetMap. Comprueba el estado y las normas de cada vía antes de salir.',
   },
   suscripcion: {
     titulo: 'Tu suscripción', siempre: 'Tienes Tudons completo, sin pagar.', gratis: (d: number, f: string) => `${d === 1 ? 'Te queda 1 día' : `Te quedan ${d} días`} gratis, hasta el ${f}. No se cobra nada si no te suscribes.`,
