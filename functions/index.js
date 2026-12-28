@@ -1,9 +1,10 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getDatabase } from 'firebase-admin/database';
 import { defineSecret } from 'firebase-functions/params';
-import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { traer } from './garmin.js';
+import { activar, avisoApple, ErrorCompra, raizApple } from './suscripcion.js';
 import { desconectar, direccion, terminar, traerWhoop } from './whoop.js';
 
 initializeApp();
@@ -54,3 +55,20 @@ export const sincronizarWhoop = onSchedule(
     }
   },
 );
+
+const conCompras = () => { const db = getDatabase(); return { raiz: () => raizApple(), leer: async (p) => (await db.ref(p).get()).val(), poner: (c) => db.ref().update(c), cambia: async (p, f) => (await db.ref(p).transaction(f)).snapshot.val() }; };
+/** Activa en la cuenta la suscripción que se acaba de comprar o restaurar. */
+export const suscripcion = onCall(
+  { region: 'europe-west1', cors: ['https://tudons.juanradomenech.com', 'capacitor://localhost'], timeoutSeconds: 60, memory: '256MiB', maxInstances: 5 },
+  async (p) => {
+    const uid = p.auth?.uid; if (!uid) throw new HttpsError('unauthenticated', 'sesion');
+    const o = conCompras(); if (!(await o.leer(`usuarios/${uid}/nombre`))) throw new HttpsError('failed-precondition', 'cuenta');
+    try { return await activar(o, uid, p.data?.jws); } catch (e) { console.warn('compra', e instanceof ErrorCompra ? e.codigo : 'otro'); throw new HttpsError('failed-precondition', e instanceof ErrorCompra ? e.codigo : 'otro'); }
+  },
+);
+/** Dirección que se pone en App Store Connect para los avisos de Apple (versión 2). Todo llega firmado. */
+export const avisosApple = onRequest({ region: 'europe-west1', timeoutSeconds: 60, memory: '256MiB', maxInstances: 5 }, async (req, res) => {
+  if (req.method !== 'POST') { res.status(405).end(); return; }
+  try { console.log(JSON.stringify(await avisoApple(conCompras(), req.body))); res.status(200).end(); }
+  catch (e) { console.warn('aviso', e instanceof ErrorCompra ? e.codigo : 'otro'); res.status(e instanceof ErrorCompra ? 400 : 500).end(); }
+});

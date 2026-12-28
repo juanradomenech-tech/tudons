@@ -3,6 +3,7 @@ import type { Ciclista } from '@tudons/core';
 import { alLlegar } from '../lib/cambios';
 import { Copias } from '../componentes/Copias';
 import { Cuenta } from '../componentes/Cuenta';
+import { Suscripcion } from '../componentes/Suscripcion';
 import { HAY_NUBE } from '../lib/nube';
 import { t } from '../i18n/es';
 import { aNumero, ent } from '../lib/formato';
@@ -33,7 +34,7 @@ export function Perfil() {
       <form onSubmit={enviar} noValidate>{campo('peso')}{campo('fcMax')}{campo('ftp', t.perfil.ayudaFtp)}
         {e.guardar && <span className="error" role="alert">{e.guardar}</span>}
         <div className="acciones"><span role="status">{ok && t.perfil.guardado}</span><button className="b">{t.comun.guardar}</button></div></form>
-      {HAY_NUBE && <Cuenta />}
+      {HAY_NUBE && <><Suscripcion /><Cuenta /></>}
       <Copias alRecuperar={cargar} />
     </main>);
 }

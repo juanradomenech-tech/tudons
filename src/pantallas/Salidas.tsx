@@ -7,6 +7,7 @@ import { ponerSalidasEjemplo } from '../lib/ejemploSalidas';
 import { HAY_NUBE } from '../lib/nube';
 import { alLlegar } from '../lib/cambios';
 import { Guardado } from '../componentes/Guardado';
+import { useSesion } from '../lib/sesion';
 import { Garmin } from '../componentes/Garmin';
 import { Periodos } from '../componentes/Periodos';
 import { guardado, nombre, rango, recordar, valido, type Periodo } from '../lib/periodo';
@@ -16,14 +17,14 @@ import { Trazo } from '../componentes/Trazo';
 /** Tarjetas que se dibujan de una vez. */
 const PAG = 30;
 export function Salidas() {
-  const [ss, setSs] = useState<Salida[] | null>(null), [res, setRes] = useState<Resultado[]>([]), [lee, setLee] = useState(false), [p, setP] = useState<Periodo>(guardado), [ver, setVer] = useState(PAG);
+  const { plan } = useSesion(), [ss, setSs] = useState<Salida[] | null>(null), [res, setRes] = useState<Resultado[]>([]), [lee, setLee] = useState(false), [p, setP] = useState<Periodo>(guardado), [ver, setVer] = useState(PAG);
   const cargar = () => leerSalidas().then(setSs, () => setSs([]));
   useEffect(() => { document.title = `${t.salidas.titulo} · ${t.app}`; cargar(); return alLlegar(cargar); }, []);
   if (!ss) return null;
   const primera = Math.min(Date.now(), ...ss.map((s) => s.inicio * 1000)), r = valido(p) ? rango(p, primera) : null, vistas = r ? ss.filter((s) => s.inicio * 1000 >= r[0] && s.inicio * 1000 < r[1]) : [];
   const cambia = (x: Periodo) => { setP(x); setVer(PAG); recordar(x); };
-  const elegir = async (l: FileList | null) => { if (!l?.length) return; const f = [...l]; setLee(true); setRes([]); setRes(await importar(f)); await cargar(); setLee(false); };
-  const boton = <label className="b">{lee ? t.salidas.leyendo : t.salidas.importar}<input type="file" multiple className="oculto" disabled={lee} onChange={(e) => { elegir(e.target.files); e.target.value = ''; }} /></label>;
+  const elegir = async (l: FileList | null) => { if (!l?.length || !plan.puede) return; const f = [...l]; setLee(true); setRes([]); setRes(await importar(f)); await cargar(); setLee(false); };
+  const boton = !plan.puede ? <Link className="b" to={plan.tipo === 'sinCuenta' ? '/entrar' : '/perfil'}>{t.suscripcion.importar[plan.tipo === 'sinCuenta' ? 'entrar' : 'plan']}</Link> : <label className="b">{lee ? t.salidas.leyendo : t.salidas.importar}<input type="file" multiple className="oculto" disabled={lee} onChange={(e) => { elegir(e.target.files); e.target.value = ''; }} /></label>;
   return (
     <main className="hoja" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); elegir(e.dataTransfer.files); }}>
       <div className="titular"><h1>{t.salidas.titulo}</h1>{ss.length > 0 && boton}</div>

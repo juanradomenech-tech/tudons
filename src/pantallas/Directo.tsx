@@ -17,6 +17,7 @@ import { Invitar } from '../componentes/Invitar';
 import { IconoTipo } from '../componentes/Iconos';
 import { Perfil } from '../componentes/Perfil';
 import { Puerta } from '../componentes/Puerta';
+import { ConPlan } from '../componentes/Suscripcion';
 const Mapa = lazy(() => import('../componentes/Mapa')), T = t.directo;
 
 const Aviso = ({ x }: { x: string }) => <main className="hoja estrecha"><p role="status">{x}</p><p className="acciones izq"><Link className="b sec" to="/">{t.comun.volver}</Link></p></main>;
@@ -28,7 +29,7 @@ function Paso({ hacer }: { hacer: () => Promise<string> }) {
 }
 export function Publicar() {
   const { id } = useParams();
-  return <Puerta motivo="compartir">{(n, uid, yo) => <Paso hacer={async () => { const e = await leerEvento(id!); if (!e) throw new Error('no'); const nube = await publicar(n, e, uid, yo); await guardarEvento({ ...e, nube }); return nube; }} />}</Puerta>;
+  return <Puerta motivo="compartir">{(n, uid, yo) => <ConPlan que="compartir"><Paso hacer={async () => { const e = await leerEvento(id!); if (!e) throw new Error('no'); const nube = await publicar(n, e, uid, yo); await guardarEvento({ ...e, nube }); return nube; }} /></ConPlan>}</Puerta>;
 }
 export function Seguir() {
   const { id, codigo } = useParams();

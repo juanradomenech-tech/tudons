@@ -10,6 +10,10 @@ if [ "$(curl -s -H "Authorization: Bearer $T" "$DB/servidor/garmin/uid.json")" =
   [ -n "$U" ] || { echo "UID: no hay un único usuario"; exit 1; }
   curl -s -o /dev/null -w "uid guardado: %{http_code}\n" -X PUT -H "Authorization: Bearer $T" -d "\"$U\"" "$DB/servidor/garmin/uid.json"
 fi
+# La cuenta de Juanra no paga nunca. El cobro sigue apagado mientras ajustes/suscripcion/activa no sea true.
+U=$(curl -s -H "Authorization: Bearer $T" "$DB/servidor/garmin/uid.json" | tr -d '"')
+[ "$U" = null ] || curl -s -f -o /dev/null -w "cuenta sin pago: %{http_code}\n" -X PATCH -H "Authorization: Bearer $T" -d '{"siempre":true}' "$DB/suscripciones/$U.json"
+echo "cobro: $(curl -s -H "Authorization: Bearer $T" "$DB/ajustes/suscripcion.json")"
 (cd functions && npm install --no-audit --no-fund 2>&1 | tail -1)
 # Los permisos van por la API de la base de datos: con `firebase deploy --only database` falla «Failed to get instance details».
 curl -s -f -o /dev/null -w "permisos: %{http_code}\n" -X PUT -H "Authorization: Bearer $T" -H 'Content-Type: application/json' --data-binary @database.rules.json "$DB/.settings/rules.json"

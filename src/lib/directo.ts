@@ -70,6 +70,7 @@ export async function borrarCuenta(n: Nube, uid: string) {
     await n.poner({ [`entradas/${id}/${uid}`]: null }); await dejar(n, id, uid);
   }
   await n.poner({ [`usuarios/${uid}`]: null, [`bloqueados/${uid}`]: null, [`misEventos/${uid}`]: null, [`garmin/${uid}`]: null, [`whoop/${uid}`]: null, [`healthspan/${uid}`]: null, [`garminFit/${uid}`]: null, [`garminOmitidas/${uid}`]: null, [`cuenta/${uid}`]: null, [`cuentaArchivos/${uid}`]: null });
+  await n.poner({ [`suscripciones/${uid}`]: null }).catch(() => {});
   ponPend([]); await n.borrarAcceso();
 }
 export const textoError = (e: unknown) => t.nube.e[(e as { codigo?: keyof typeof t.nube.e })?.codigo ?? 'otro'] ?? t.nube.e.otro;

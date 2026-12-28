@@ -42,6 +42,16 @@ export const es = {
     guardada: (e: number, s: number) => `Copia creada con ${e} ${e === 1 ? 'evento' : 'eventos'} y ${s} ${s === 1 ? 'salida' : 'salidas'}. Comprueba que el archivo se ha guardado.`, nada: 'Todavía no tienes eventos ni salidas que guardar.',
     recuperada: (e: number, s: number) => `Añadido: ${e} ${e === 1 ? 'evento' : 'eventos'} y ${s} ${s === 1 ? 'salida' : 'salidas'}.`, yaEstaba: 'Todo lo de esta copia ya estaba aquí.', eGuardar: 'No se ha podido crear la copia.', eRecuperar: 'Este archivo no es una copia de Tudons o está dañado.',
   },
+  suscripcion: {
+    titulo: 'Tu suscripción', siempre: 'Tienes Tudons completo, sin pagar.', gratis: (d: number, f: string) => `${d === 1 ? 'Te queda 1 día' : `Te quedan ${d} días`} gratis, hasta el ${f}. No se cobra nada si no te suscribes.`,
+    fin: 'Tus 30 días gratis o tu suscripción han terminado. Tus eventos, tus salidas y tus análisis siguen aquí. Para crear eventos, compartirlos en directo o importar salidas necesitas una suscripción.',
+    renueva: (p: string, f: string) => `Plan ${p.toLowerCase()}. Se renueva el ${f}.`, termina: (p: string, f: string) => `Plan ${p.toLowerCase()}. Termina el ${f} y no se renueva.`,
+    elige: 'Elige tu plan', plan: { mensual: 'Mensual', anual: 'Anual' }, precio: { mensual: (p: string) => `${p} al mes`, anual: (p: string) => `${p} al año` }, ahorro: 'Ahorras casi dos meses',
+    suscribirme: 'Suscribirme', esperando: 'Esperando a Apple', restaurar: 'Restaurar compras', gestionar: 'Cambiar o cancelar', gestionarWeb: 'La cambias o la cancelas en tu iPhone: Ajustes, tu nombre, Suscripciones.', cargando: 'Consultando los precios',
+    enWeb: 'La suscripción se gestiona en la app de Tudons para iPhone y vale también aquí.', letra: 'Se cobra en tu cuenta de Apple al confirmar y se renueva sola, salvo que la canceles al menos 24 horas antes. La cancelas cuando quieras en Ajustes, tu nombre, Suscripciones.', eula: 'Condiciones de uso de Apple',
+    muro: { crear: 'Crear un evento', compartir: 'Compartir en directo' }, entra: 'Entra con tu cuenta y tendrás 30 días gratis con todo. No hace falta tarjeta.', importar: { entrar: 'Entrar para importar', plan: 'Ver suscripción' },
+    e: { otro: 'No se ha podido activar. Si Apple te ha cobrado, pulsa «Restaurar compras».', otraCuenta: 'Esa suscripción ya está en otra cuenta de Tudons. Entra con esa cuenta.', nada: 'No hay ninguna suscripción a Tudons en esta cuenta de Apple.', precios: 'No se han podido leer los precios. Comprueba la conexión y vuelve a entrar.', gestionar: 'No se ha podido abrir. Ve a Ajustes, tu nombre, Suscripciones.' },
+  },
   legal: { titulo: 'Condiciones y privacidad' },
   menu: { eventos: 'Eventos', salidas: 'Salidas', cuerpo: 'Cuerpo', perfil: 'Perfil' },
   salidas: {

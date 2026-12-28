@@ -109,3 +109,11 @@
 
 ## Antes de dar algo por terminado
 `npm test`, `npm run build` `pruebas/web/recorrido.py` y `pruebas/web/salidas.py` (antes, `npx vite-node pruebas/generar-fit.ts`) sin errores de consola, y mirar las capturas.
+
+## Suscripción (28-12-2026, apagada)
+- 2,99 €/mes y 29,99 €/año (`tudons.mensual`, `tudons.anual`, grupo «Tudons», solo España). Ingreso según Apple: 2,10 € y 21,02 €. Creadas en App Store Connect con `productos.mjs` (rama `tudons` de personal-health); les falta la captura de revisión y no se han enviado.
+- 30 días gratis desde el alta en Tudons (no es una oferta de Apple), o desde que se encienda si la cuenta ya existía. Los seguidores no pagan. Al terminar se conserva y se ve todo; no se pueden crear eventos, compartirlos ni importar archivos. Un evento ya compartido sigue funcionando.
+- Interruptor: `ajustes/suscripcion` = `{activa, desde}` en la base de datos (solo servidor). Sin `activa: true` no se ve ni se limita nada. **No encender sin el ok de Juanra.**
+- `suscripciones/{uid}`: `alta` (la pone la app una vez, con la hora del servidor), `siempre` (Juanra), `probar` (enseña la suscripción a una sola cuenta con el cobro apagado), `hasta`, `producto`, `renueva`, `entorno`. El mismo cálculo está en `src/lib/suscripcion.ts` y en `database.rules.json`: cambiar los dos a la vez.
+- Servidor: `functions/suscripcion.js` comprueba la firma de Apple; funciones `suscripcion` (activar y restaurar) y `avisosApple` (avisos de la App Store, versión 2). `servidor/compras/{id}` dice de quién es cada compra.
+- La web no enlaza a ningún pago (Apple rechazó otra app por eso, norma 3.1.1).

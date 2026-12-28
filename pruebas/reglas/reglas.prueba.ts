@@ -77,3 +77,18 @@ describe('borrar', () => {
   it('el ciclista borra todo el evento de una vez; un seguidor no', async () => { await crear(); await unir('eva'); await pon('eva', { [`chat/${E}/000000000001`]: msj('eva') }); await pon('ana', { [`directo/${E}`]: P }); const t = Object.fromEntries(['eventos', 'invitaciones', 'entradas', 'vetados', 'miembros', 'directo', 'chat', 'denuncias'].map((k) => [`${k}/${E}`, null])); await no(pon('eva', t)); await si(pon('ana', { ...t, [`misEventos/ana/${E}`]: null })); });
   it('cada uno solo toca su perfil', async () => { await si(pon('eva', { 'usuarios/eva': { nombre: 'Eva', condiciones: 1 } })); await no(pon('leo', { 'usuarios/eva': null })); await no(pon('eva', { 'usuarios/eva': { nombre: 'Eva', condiciones: 1, telefono: '600' } })); });
 });
+describe('suscripción', () => {
+  const D = 864e5, u = { 'usuarios/ana': { nombre: 'Ana', condiciones: 1 } }, srv = (d: object) => env.withSecurityRulesDisabled(async (c) => { await update(ref(c.database() as any), d); }), S = 'suscripciones/ana', on = { 'ajustes/suscripcion': { activa: true, desde: Date.now() - 100 * D } };
+  it('el alta se apunta una vez, con la hora del servidor, y nadie se regala días', async () => {
+    await no(pon('ana', { [`${S}/alta`]: AH })); await si(pon('ana', u)); await no(pon('ana', { [`${S}/alta`]: Date.now() + 99 * D })); await no(pon('eva', { [`${S}/alta`]: AH })); await si(pon('ana', { [`${S}/alta`]: AH })); await no(pon('ana', { [`${S}/alta`]: AH }));
+    for (const k of ['siempre', 'probar', 'hasta', 'renueva']) await no(pon('ana', { [`${S}/${k}`]: k === 'hasta' ? 9e15 : true })); await no(pon('ana', { [S]: null })); await no(pon('ana', { 'ajustes/suscripcion/activa': false })); await si(lee('ana', S)); await no(lee('eva', S)); await si(lee(undefined, 'ajustes/suscripcion')); await no(pon('ana', { 'servidor/compras/1': 'ana' }));
+    await si(pon('ana', { 'usuarios/ana': null })); await si(pon('ana', { [S]: null }));
+  });
+  it('apagada, se comparte como siempre', async () => { await si(crear()); });
+  it('encendida: gratis 30 días, pagada o siempre; si no, no se comparte', async () => {
+    await srv(on); await no(crear());
+    for (const [x, ok] of [[{ alta: Date.now() - 29 * D }, true], [{ alta: Date.now() - 31 * D }, false], [{ alta: 1, hasta: Date.now() + D }, true], [{ alta: 1, hasta: Date.now() - 2 * D }, false], [{ alta: 1, siempre: true }, true]] as const) { await env.clearDatabase(); await srv({ ...on, [S]: x }); await (ok ? si(crear()) : no(crear())); }
+    await env.clearDatabase(); await srv({ 'ajustes/suscripcion': { activa: true, desde: Date.now() }, [S]: { alta: 1 } }); await si(crear());
+  });
+  it('si caduca con un evento compartido, sigue funcionando y sus seguidores entran', async () => { await crear(); await srv({ ...on, [S]: { alta: 1 } }); await si(pon('ana', { [`directo/${E}`]: P })); await si(pon('ana', { [`eventos/${E}`]: evento({ nombre: 'Otro' }) })); await si(unir('eva')); await si(lee('eva', `directo/${E}`)); });
+});
