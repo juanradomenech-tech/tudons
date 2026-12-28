@@ -15,7 +15,7 @@ export function cargas(ss: Salida[], ftp: number | null): Carga[] {
   const de = (s: Salida) => carga(s.resumen.wNorm, ftp, s.resumen.marcha).carga, hora = mediana(con.map((s) => de(s) / (s.resumen.marcha / 3600)));
   return l.map((s) => { const est = Number.isNaN(s.resumen.wNorm); return { t: s.inicio * 1000, v: est ? hora * (s.resumen.marcha / 3600) : de(s), estimada: est }; });
 }
-export type Clave = 'rec' | 'vfc' | 'rep' | 'sueno' | 'carga';
+export type Clave = 'rec' | 'vfc' | 'rep' | 'sueno' | 'carga' | 'fresc';
 export interface Senal { k: Clave; mal: boolean; ahora: number; normal: number | null }
 export type Nivel = 'afloja' | 'calma' | 'normal' | 'aprieta';
 export interface Forma { nivel: Nivel; senales: Senal[] }
@@ -24,7 +24,7 @@ export interface Forma { nivel: Nivel; senales: Senal[] }
  * Señales de los últimos 7 días frente a los 30 anteriores. Se separan de lo normal si pasan de media desviación típica,
  * el margen que se usa para la variabilidad del pulso. Sin datos suficientes, la señal no aparece.
  */
-export function forma(cs: Carga[], w: DatosWhoop | null | undefined, ahora: number): Forma | null {
+export function forma(cs: Carga[], w: DatosWhoop | null | undefined, ahora: number, frescura: number | null = null): Forma | null {
   const l = w ? diasOrdenados(w) : [], t = (d: DiaWhoop) => d.s?.fin ?? d.c!.ini!, entre = (a: number, b: number, f: (d: DiaWhoop) => number | undefined) => l.filter((d) => t(d) > ahora - a * DIA && t(d) <= ahora - b * DIA).map(f).filter((x): x is number => typeof x === 'number');
   const s: Senal[] = [], ult = l.find((d) => d.r?.p !== undefined);
   if (ult && ahora - t(ult) < 1.5 * DIA) s.push({ k: 'rec', mal: ult.r!.p! < 34, ahora: ult.r!.p!, normal: null });
@@ -34,8 +34,9 @@ export function forma(cs: Carga[], w: DatosWhoop | null | undefined, ahora: numb
   const suma = (x: number, y: number) => cs.filter((c) => c.t > ahora - x * DIA && c.t <= ahora - y * DIA).reduce((q, c) => q + c.v, 0), antes = suma(35, 7) / 4;
   if (cs.some((c) => c.t < ahora - 28 * DIA) && antes > 0) s.push({ k: 'carga', mal: suma(7, 0) > 1.3 * antes, ahora: suma(7, 0), normal: antes });
   if (!s.some((x) => x.k !== 'carga')) return null; // sin datos del cuerpo no se aconseja nada
-  const mal = s.filter((x) => x.mal), cuerpo = mal.filter((x) => x.k !== 'carga').length, roja = mal.some((x) => x.k === 'rec');
-  const nivel: Nivel = roja || cuerpo >= 2 || (cuerpo >= 1 && mal.some((x) => x.k === 'carga')) ? 'afloja' : mal.length ? 'calma' : ult && s[0].k === 'rec' && s[0].ahora >= 67 ? 'aprieta' : 'normal';
+  if (frescura !== null) s.push({ k: 'fresc', mal: frescura < -20, ahora: frescura, normal: null });
+  const mal = s.filter((x) => x.mal), cuerpo = mal.filter((x) => x.k !== 'carga' && x.k !== 'fresc').length, roja = mal.some((x) => x.k === 'rec');
+  const nivel: Nivel = roja || cuerpo >= 2 || (cuerpo >= 1 && mal.some((x) => x.k === 'carga' || x.k === 'fresc')) ? 'afloja' : mal.length ? 'calma' : ult && s[0].k === 'rec' && s[0].ahora >= 67 && !(frescura !== null && frescura < -10) ? 'aprieta' : 'normal';
   return { nivel, senales: s };
 }
 

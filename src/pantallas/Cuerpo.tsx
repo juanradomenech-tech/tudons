@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Dato } from '../componentes/Dato';
+import { Avisos } from '../componentes/Avisos';
+import { Indice } from '../componentes/Indice';
 import { Anios } from '../componentes/Anios';
 import { Curva } from '../componentes/Curva';
 import { Carga, Consejo, useCargas, type Cargas } from '../componentes/Forma';
@@ -31,8 +33,8 @@ const med = (k: string) => M.find((m) => m.k === k)!;
 export function Cuerpo() {
   const { n, uid, cargando } = useSesion(), w = useWhoop(), c = useCargas();
   useEffect(() => { document.title = t.app; }, []);
-  return <main className="hoja cuerpo-p"><h1>{T.titulo}</h1><p className="entradilla">{T.intro}</p><Proximo /><Seguidos />
-    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Consejo w={w} c={c} /><Datos w={w} c={c} /></> : <><Sueno /><Reloj />{w?.estado && <Healthspan />}<Bici c={c} /></>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
+  return <main className="hoja cuerpo-p"><h1>{T.titulo}</h1><p className="entradilla">{T.intro}</p><Indice /><Proximo /><Seguidos />
+    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Avisos c={c} w={w} /><Consejo w={w} c={c} /><Datos w={w} c={c} /></> : <><Avisos c={c} /><Sueno /><Reloj />{w?.estado && <Healthspan />}<Bici c={c} /></>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
     {n === null && !cargando && <p className="error">{t.nube.sinConexion}</p>}</main>;
 }
 /** El evento que viene, a un toque. Sin ninguno, invita a crearlo. */
@@ -43,7 +45,7 @@ function Proximo() {
   return <Link className="proximo" to={e ? `/evento/${e.id}` : '/nuevo'}><span>{e ? T.proximo : T.sinProximo}</span><b>{e ? e.nombre : t.inicio.crear}</b>{e && <small>{d === 0 ? t.inicio.hoy : d === 1 ? t.inicio.manana : t.inicio.faltan(d!)}. {km1(e.recorrido.distanciaKm)} km</small>}</Link>;
 }
 /** Lo que sale solo de las salidas, sin reloj ni pulsera. */
-const Bici = ({ c }: { c: Cargas }) => <><Curva c={c} /><Intensidad c={c} /><Anios c={c} /><Potencia c={c} /></>;
+const Bici = ({ c }: { c: Cargas }) => <><Curva c={c} conHoy /><Intensidad c={c} /><Anios c={c} /><Potencia c={c} /></>;
 function Datos({ w, c: cg }: { w: DatosWhoop; c: Cargas }) {
   const l = useMemo(() => diasOrdenados(w), [w]), [per, setPer] = useState(90), [cur, setCur] = useState<number | null>(null), [ver, setVer] = useState(8);
   const series = useMemo(() => M.map((m) => ({ m, p: l.flatMap((d): Punto[] => { const v = m.f(d); return typeof v === 'number' ? [{ t: d.s?.fin ?? d.c!.ini! + DIA / 3, v }] : []; }) })).filter((x) => x.p.length > 1), [l]);

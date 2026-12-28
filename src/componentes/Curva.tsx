@@ -3,21 +3,25 @@ import { Link } from 'react-router-dom';
 import { t } from '../i18n/es';
 import { leerEventos, repartir, type Evento } from '../lib/eventos';
 import { curva, frescor, type DiaForma } from '../lib/forma42';
-import { ent, hoyIso } from '../lib/formato';
+import { conSigno, ent, hoyIso } from '../lib/formato';
 import { hechosHoy } from '../lib/realizado';
 import type { Cargas } from './Forma';
 import { useAncho } from './Perfil';
-const T = t.curva, IZ = 38, CAB = 34, A1 = 150, A2 = 96, SEP = 26, sig = (x: number) => { const n = Math.round(x); return `${n > 0 ? '+' : n < 0 ? '−' : ''}${ent(Math.abs(n))}`; };
+const T = t.curva, IZ = 38, CAB = 34, A1 = 150, A2 = 96, SEP = 26, sig = conSigno;
 const redondo = (m: number) => [5, 10, 20, 25, 50, 100, 200].find((p) => m / p <= 3.2) ?? 400;
 
 /** Forma y fatiga en un panel y frescura en otro, con los mismos días. Si hay evento cerca, prevé cómo se llega. */
-export function Curva({ c: { cs } }: { c: Cargas }) {
+export function useEventoCerca() {
   const hoy = hoyIso(), [ev, setEv] = useState<Evento | null>(null);
   useEffect(() => { leerEventos().then(async (l) => setEv(repartir(l, hoyIso(), await hechosHoy(l)).proximos[0] ?? null), () => {}); }, []);
-  const cerca = ev && ev.fecha > hoy && Date.parse(ev.fecha) - Date.parse(hoy) <= 60 * 864e5 ? ev : null, todo = useMemo(() => curva(cs, hoy, cerca?.fecha), [cs, hoy, cerca]);
-  return todo.filter((x) => !x.previsto).length < 14 ? null : <Grafico todo={todo} ev={cerca} />;
+  return ev && ev.fecha > hoy && Date.parse(ev.fecha) - Date.parse(hoy) <= 60 * 864e5 ? ev : null;
 }
-function Grafico({ todo, ev }: { todo: DiaForma[]; ev: Evento | null }) {
+/** `conHoy`: sin consejo encima, dice también cómo se llega hoy. */
+export function Curva({ c: { cs }, conHoy }: { c: Cargas; conHoy?: boolean }) {
+  const hoy = hoyIso(), cerca = useEventoCerca(), todo = useMemo(() => curva(cs, hoy, cerca?.fecha), [cs, hoy, cerca]);
+  return todo.filter((x) => !x.previsto).length < 14 ? null : <Grafico todo={todo} ev={conHoy ? cerca : null} conHoy={conHoy} />;
+}
+function Grafico({ todo, ev, conHoy }: { todo: DiaForma[]; ev: Evento | null; conHoy?: boolean }) {
   const [per, setPer] = useState(90), [sel, setSel] = useState<string | null>(null), [ref, w] = useAncho(), reales = useMemo(() => todo.filter((x) => !x.previsto), [todo]), l = useMemo(() => (per ? todo.slice(Math.max(0, reales.length - per)) : todo), [todo, reales, per]);
   const ih = l.length - 1 - (todo.length - reales.length), i0 = sel ? l.findIndex((x) => x.dia === sel) : ih, i = i0 < 0 ? ih : i0, act = l[i], ult = reales[reales.length - 1], mes = reales[reales.length - 29], fin = todo[todo.length - 1];
   const f = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(t.local, { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00Z`)), larga = f(act.dia, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -28,8 +32,8 @@ function Grafico({ todo, ev }: { todo: DiaForma[]; ev: Evento | null }) {
   // Un rótulo por mes, trimestre o año, según lo que quepa.
   const px = paso * 30.4, cada = px > 44 ? 1 : px > 15 ? 3 : 12, sep = cada === 12 && px * 12 < 40 ? 2 : 1, rot = l.flatMap((x, k) => { const [a, m, d] = x.dia.split('-').map(Number); return d === 1 && (m - 1) % cada === 0 && a % sep === 0 && X(k) < w - 26 ? [{ k, t: cada === 12 ? String(a) : f(x.dia, { month: 'short' }) + (m === 1 ? ` ${String(a).slice(2)}` : '') }] : []; });
   const cambio = mes ? ult.forma - mes.forma : null;
-  return <section className="bloque mes-c curva"><h2>{T.titulo}</h2><p className="ayuda">{T.intro}</p>
-    <p className="cu-hoy"><b>{T.f[frescor(ult.frescura)]}</b>{cambio !== null && <span>{T.cambio(Math.round(cambio), ent(ult.forma))}</span>}{ev && <span>{T.evento(f(ev.fecha, { day: 'numeric', month: 'long' }), ent(fin.forma), sig(fin.frescura))} <Link to={`/evento/${ev.id}`}>{ev.nombre}</Link></span>}</p>
+  return <section className="bloque mes-c curva"><h2>{T.titulo}</h2>{cambio !== null && <p className="frase">{T.cambio(Math.round(cambio), ent(ult.forma))}</p>}<p className="ayuda">{T.intro}</p>
+    {conHoy && <p className="cu-hoy"><b>{T.f[frescor(ult.frescura)]}</b>{ev && <span>{T.evento(f(ev.fecha, { day: 'numeric', month: 'long' }), ent(fin.forma), sig(fin.frescura))} <Link to={`/evento/${ev.id}`}>{ev.nombre}</Link></span>}</p>}
     <div className="elige" role="group" aria-label={t.cuerpo.periodo}>{[90, 365, 0].filter((p) => !p || reales.length > p / 2).map((p) => <button key={p} aria-pressed={per === p} onClick={() => { setPer(p); setSel(null); }}>{t.cuerpo.p[p]}</button>)}</div>
     <div className="mc-dia"><b>{larga}</b><span>{act.previsto ? T.previsto : T.carga(ent(act.carga))}</span></div>
     <div ref={ref} className="lienzo">{w > 0 && <svg width={w} height={H} role="slider" tabIndex={0} aria-label={T.titulo} aria-valuemin={1} aria-valuemax={l.length} aria-valuenow={i + 1} aria-valuetext={`${larga}. ${T.forma}: ${ent(act.forma)}. ${T.fatiga}: ${ent(act.fatiga)}. ${T.frescura}: ${sig(act.frescura)}`} onKeyDown={tecla} onPointerDown={mover} onPointerMove={(e) => { if (e.pointerType === 'mouse' || e.buttons) mover(e); }}>

@@ -1,0 +1,13 @@
+import { describe, expect, it } from 'vitest';
+import { forma } from '../src/lib/forma';
+import { deAnios, deCarga, deIntensidad, dePotencia, deSueno, sinVatios } from '../src/lib/frases';
+const H = Date.now(), D = 864e5, s = (d: number, w = NaN) => ({ id: `s${d}`, inicio: (H - d * D) / 1000, resumen: { wMedia: w, marcha: 3600 } }) as any, c = (d: number, v: number) => ({ t: H - d * D, v, estimada: false });
+describe('frases de la portada', () => {
+  it('la carga de 4 semanas contra las 4 anteriores', () => { expect(deCarga([c(3, 60), c(20, 60), c(30, 100)], [s(3), s(40)], H)).toEqual({ v: 120, dif: 20, seg: 3600 }); expect(deCarga([c(3, 60)], [], H)).toBeNull(); });
+  it('el sueño necesita una semana de noches', () => { const n = (i: number, m: number) => ({ dia: new Date(Date.parse('2026-12-28') - i * D).toISOString().slice(0, 10), min: { des: 10, rem: 0, lig: m, prof: 0 } }), l = Array.from({ length: 8 }, (_, i) => n(i, i < 2 ? 300 : 420)); expect(deSueno(l, '2026-12-28')).toEqual({ media: 390, cortas: 2, n: 8 }); expect(deSueno(l.slice(0, 6), '2026-12-28')).toBeNull(); });
+  it('potencia: 12 meses contra 12', () => { const l = Array.from({ length: 24 }, (_, i) => ({ mes: `m${i}`, n: 1, v: { 1200: { w: i === 3 ? 249 : i === 15 ? 202 : 180 } } })) as any; expect(dePotencia(l)).toEqual({ w: 202, mes: 'm15', dif: -47 }); expect(dePotencia(l.slice(-5))!.dif).toBeNull(); });
+  it('años: solo contra el anterior y por la misma fecha', () => { const a = (x: number, n: number, k: number) => ({ a: x, n: 1, v: { km: new Array(n).fill(k), h: [], m: [] } }) as any; expect(deAnios([a(2026, 363, 900), a(2025, 366, 1000)], '2026-12-28')).toEqual({ km: 900, dif: -100, con: 2025 }); expect(deAnios([a(2026, 363, 900), a(2018, 366, 1000)], '2026-12-28')).toBeNull(); });
+  it('intensidad: el mes en curso no cuenta', () => { const m = (f: number) => ({ v: [36000 - f, 0, f] as const, tot: 36000 }), l = Array.from({ length: 24 }, (_, i) => m(i === 23 ? 36000 : i >= 20 ? 3600 : 7200)); expect(deIntensidad(l)).toEqual({ pc: 10, seg: 3600, antes: { pc: 20, seg: 7200 } }); });
+  it('avisa de las salidas sin vatios solo si antes los había', () => { const con = Array.from({ length: 8 }, (_, i) => s(10 + i, 150)); expect(sinVatios([s(1), s(2), s(3), ...con])).toEqual({ n: 3, id: 's3' }); expect(sinVatios([s(1), ...con])).toBeNull(); expect(sinVatios([s(1), s(2), s(3), s(4)])).toBeNull(); expect(sinVatios(con)).toBeNull(); });
+  it('con fatiga acumulada, el consejo nunca es apretar', () => { const w = { dias: { a: { c: { ini: H - D }, r: { p: 90 }, s: { fin: H - 36e5, dur: 480 } } } } as any; expect(forma([], w, H)!.nivel).toBe('aprieta'); expect(forma([], w, H, -15)!.nivel).toBe('normal'); expect(forma([], w, H, -25)!.nivel).toBe('calma'); });
+});

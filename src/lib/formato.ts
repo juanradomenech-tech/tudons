@@ -17,3 +17,5 @@ export const aNumero = (s: string) => (/^\s*\d+([.,]\d+)?\s*$/.test(s) ? Number(
 export const fechaCorta = (iso: string) => new Intl.DateTimeFormat(t.local, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
 /** «27 de enero de 2027», en la hora de quien mira. */
 export const diaLargo = (ms: number) => new Intl.DateTimeFormat(t.local, { day: 'numeric', month: 'long', year: 'numeric' }).format(ms);
+/** «+5», «−12» o «0». */
+export const conSigno = (x: number) => { const n = Math.round(x); return `${n > 0 ? '+' : n < 0 ? '−' : ''}${ent(Math.abs(n))}`; };
