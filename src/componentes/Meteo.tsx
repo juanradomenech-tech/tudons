@@ -23,7 +23,7 @@ export function Meteo({ ev }: { ev: Evento }) {
     <p className="ayuda">{ev.objetivoMin ? T.nota : T.notaSin} <a href="https://www.met.no/en" target="_blank" rel="noreferrer">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noreferrer">CC BY 4.0</a>).{dias > 2.5 && ` ${T.pronto}`}</p></>);
 }
 
-export interface PorZonas { l: Media[]; cada: number }
+export interface PorZonas { l: Media[]; cada: number; cuando: (km: number) => number }
 /** El tiempo por el recorrido. null mientras no llega, o si no hay previsión para ese día. */
 export function usePorZonas(ev: Evento, activa: boolean): PorZonas | null {
   const [z, setZ] = useState<PorZonas | null>(null);
@@ -33,9 +33,10 @@ export function usePorZonas(ev: Evento, activa: boolean): PorZonas | null {
 /** Apunta a la derecha, que es hacia donde se avanza en el perfil. */
 const FLECHA = 'M-6.5 0H6.5M2-4.5 6.5 0 2 4.5', GIRO = { cara: 180, favor: 0, lado: 90 } as const, vie = (x: Media) => `${ent(x.viento)} km/h del ${T.rumbos[Math.round(x.de / 45) % 8]}, ${T.lado[x.lado]}`;
 /** Lo que hace en un kilómetro cualquiera, para leerlo al deslizar por el perfil. */
-export function enElKm({ l }: PorZonas, km: number, zona: string): string {
-  const i = l.findIndex((x) => x.km >= km), j = i < 0 ? l.length - 1 : Math.max(1, i), a = l[j - 1], b = l[j], f = b.km > a.km ? Math.max(0, Math.min(1, (km - a.km) / (b.km - a.km))) : 0, m = (x: number, y: number) => x + (y - x) * f, c = f < 0.5 ? a : b;
-  return T.lectura(horaZona(m(a.t, b.t), zona), ent(m(a.temp, b.temp)), T.cielo[c.cielo].toLowerCase(), vie({ ...c, viento: m(a.viento, b.viento) }));
+export function enElKm({ l, cuando }: PorZonas, km: number, zona: string): string {
+  // Por la hora, no por la distancia: subiendo, un kilómetro dura mucho más.
+  const t0 = cuando(km), i = l.findIndex((x) => x.t >= t0), j = i < 0 ? l.length - 1 : Math.max(1, i), a = l[j - 1], b = l[j], f = b.t > a.t ? Math.max(0, Math.min(1, (t0 - a.t) / (b.t - a.t))) : 0, m = (x: number, y: number) => x + (y - x) * f, c = f < 0.5 ? a : b;
+  return T.lectura(horaZona(Math.round(t0 / 6e4) * 6e4, zona), ent(m(a.temp, b.temp)), T.cielo[c.cielo].toLowerCase(), vie({ ...c, viento: m(a.viento, b.viento) }));
 }
 /** Franja pegada al perfil, con su misma escala: cada dato cae en la zona por la que se va a esa hora. */
 export function Franja({ z, dist, zona, km, onKm }: { z: PorZonas; dist: number; zona: string; km: number | null; onKm: (km: number) => void }) {

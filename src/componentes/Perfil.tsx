@@ -37,7 +37,7 @@ export function Silueta({ r, alto }: { r: Recorrido; alto: number }) {
   return <div ref={ref} style={{ height: alto }} aria-hidden="true">{s && <svg width={w} height={alto}>{s.tramos.map((a, i) => <path key={i} d={a.d} className={`n${a.n}`} />)}</svg>}</div>;
 }
 
-interface Props { r: Recorrido; puntos: PuntoRecorrido[]; km: number | null; onKm: (km: number | null) => void; marcha?: { km: number; viejo: boolean } | null; onPunto: (p: PuntoRecorrido) => void; /** Se dibuja pegado debajo, con el mismo ancho. */ pie?: ReactNode; /** Añade algo a la lectura de cada kilómetro. */ lee?: (km: number) => string }
+interface Props { r: Recorrido; puntos: PuntoRecorrido[]; km: number | null; onKm: (km: number | null) => void; marcha?: { km: number; viejo: boolean } | null; onPunto: (p: PuntoRecorrido) => void; /** Se dibuja pegado debajo, con el mismo ancho. */ pie?: ReactNode; /** Añade algo a la lectura de cada kilómetro. */ lee?: (km: number) => string; /** Hora a la que se pasa por cada kilómetro, si hay objetivo. */ hora?: (km: number) => string }
 /** Separa los pines que se pisarían, sin sacarlos del lienzo. */
 function separar(xs: number[], w: number) {
   const D = 37, M = 17, p = xs.map((x) => Math.max(M, Math.min(w - M, x)));
@@ -47,7 +47,7 @@ function separar(xs: number[], w: number) {
   return p;
 }
 export function Perfil(p: Props) { return p.r.ele.length ? <ConAltitud {...p} /> : <><p className="aviso">{t.evento.sinAltitud}</p>{p.pie}</>; }
-function ConAltitud({ r, puntos, km, onKm, marcha, onPunto, pie, lee }: Props) {
+function ConAltitud({ r, puntos, km, onKm, marcha, onPunto, pie, lee, hora }: Props) {
   const [ref, w] = useAncho(), H = w > 700 ? 250 : 200, TOPE = 46, s = useSilueta(r, w, H, TOPE);
   const mover = (e: PointerEvent<SVGSVGElement>) => { const b = e.currentTarget.getBoundingClientRect(); onKm(Math.max(0, Math.min(r.distanciaKm, ((e.clientX - b.left) / b.width) * r.distanciaKm))); };
   const tecla = (e: KeyboardEvent) => {
@@ -61,14 +61,15 @@ function ConAltitud({ r, puntos, km, onKm, marcha, onPunto, pie, lee }: Props) {
   // Los nombres no se escriben sobre el perfil: cada pin lleva su icono y abre su punto.
   return (
     <div className="perfil">
-      <p className="lectura" aria-live="off">{val ? <><b>km {km1(km!)}</b><span>{t.evento.altitud(ent(val.alt))}</span><span>{pct(val.p)}</span>{lee && <span>{lee(km!)}</span>}</> : <span>{t.evento.perfilAyuda}</span>}</p>
+      <p className="lectura" aria-live="off">{val ? <><b>km {km1(km!)}</b><span>{t.evento.altitud(ent(val.alt))}</span><span>{pct(val.p)}</span>{lee ? <span>{lee(km!)}</span> : hora && <span>{t.evento.aLas(hora(km!))}</span>}</> : <span>{t.evento.perfilAyuda}</span>}</p>
       <div ref={ref} className="lienzo">
-        {s && <svg width={w} height={H + 22} role="slider" tabIndex={0} aria-label={t.evento.perfil} aria-valuemin={0} aria-valuemax={Math.round(r.distanciaKm)} aria-valuenow={Math.round(km ?? 0)}
+        {s && <svg width={w} height={H + (hora ? 42 : 22)} role="slider" tabIndex={0} aria-label={t.evento.perfil} aria-valuemin={0} aria-valuemax={Math.round(r.distanciaKm)} aria-valuenow={Math.round(km ?? 0)}
           aria-valuetext={val ? t.evento.perfilLeido(km1(km!), ent(val.alt), pct(val.p)) : t.evento.perfilAyuda}
           onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); mover(e); }} onPointerMove={(e) => { if (e.pointerType === 'mouse' || e.buttons) mover(e); }} onKeyDown={tecla}>
           {s.tramos.map((a, i) => <path key={i} d={a.d} className={`n${a.n}`} />)}
           <path d={s.linea} className="cresta" />
           {Array.from({ length: Math.floor(r.distanciaKm / paso) + 1 }, (_, i) => i * paso).map((k) => <text key={k} x={k === 0 ? 5 : s.x(k)} y={H + 16} textAnchor={k === 0 ? 'start' : s.x(k) > w - 14 ? 'end' : 'middle'} className="eje">{k}{k === 0 ? ' km' : ''}</text>)}
+          {hora && Array.from({ length: Math.floor(r.distanciaKm / paso) + 1 }, (_, i) => i * paso).map((k) => <text key={k} x={k === 0 ? 5 : s.x(k)} y={H + 34} textAnchor={k === 0 ? 'start' : s.x(k) > w - 17 ? 'end' : 'middle'} className="eje-h">{hora(k)}</text>)}
           {puntos.map((p, i) => <line key={p.id} x1={pines[i]} x2={s.x(p.km)} y1={34} y2={s.y(enKm(r, p.km).ele!)} className="hilo" />)}
           {km !== null && <g className="cursor"><line x1={s.x(km)} x2={s.x(km)} y1={TOPE - 6} y2={H} /><circle cx={s.x(km)} cy={s.y(val!.alt)} r={5} /></g>}
           {marcha && <circle cx={s.x(marcha.km)} cy={s.y(enKm(r, marcha.km).ele!)} r={9} className={`ciclista${marcha.viejo ? ' viejo' : ''}`} />}

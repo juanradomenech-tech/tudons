@@ -71,12 +71,12 @@ async function clima(ev: Ev) {
     const k = t <= t0 ? 0 : t >= t1 ? D : km(t), j = sitios.reduce((m, s, i) => (Math.abs(s.km - k) < Math.abs(sitios[m].km - k) ? i : m), 0), h = entreHoras(pr[j], t); if (!h) return null; const e = enKm(r, k).ele, s = sitios[j].ele;
     return { ...h, temp: h.temp + (e !== null && s !== null ? ((s - e) * 6.5) / 1000 : 0), km: k, ...empuje(r, Math.max(0, k - 1), Math.min(D, k + 1), h.de) };
   };
-  return { t0, t1, dato };
+  return { t0, t1, dato, cuando: (k: number) => t0 + f(k) * 1000 };
 }
 /** Minutos entre un dato y otro en el perfil: media hora, o un cuarto si la salida es corta y solo cabrían dos o tres. */
 export const cadaMin = (seg: number) => (seg <= 5400 ? 15 : 30);
 /** El tiempo en ruta, contando desde la salida y hasta la meta, para ponerlo debajo del perfil. null si la previsión no llega. */
-export async function porZonas(ev: Ev): Promise<{ l: Media[]; cada: number } | null> {
-  const { t0, t1, dato } = await clima(ev), cada = cadaMin((t1 - t0) / 1000), ts = [t0]; for (let t = t0 + cada * 6e4; t < t1 - cada * 24e3; t += cada * 6e4) ts.push(t); ts.push(t1);
-  const l = ts.map(dato); return l.every((x): x is Media => !!x) ? { l, cada } : null;
+export async function porZonas(ev: Ev): Promise<{ l: Media[]; cada: number; /** Momento en el que se pasa por un kilómetro. */ cuando: (km: number) => number } | null> {
+  const { t0, t1, dato, cuando } = await clima(ev), cada = cadaMin((t1 - t0) / 1000), ts = [t0]; for (let t = t0 + cada * 6e4; t < t1 - cada * 24e3; t += cada * 6e4) ts.push(t); ts.push(t1);
+  const l = ts.map(dato); return l.every((x): x is Media => !!x) ? { l, cada, cuando } : null;
 }

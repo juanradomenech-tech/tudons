@@ -52,6 +52,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
   };
   const mueve = (d: number) => setKm((k) => Math.min(r.distanciaKm, Math.max(0, Math.round(((k ?? 0) + d) * 10) / 10)));
   const paso = (k: number) => { if (!tiempo) return null; const h = horaDePaso(ev.salida, tiempo(k)); return <><b>{h.hora}</b>{h.dia > 0 && <small> {t.evento.dia(h.dia)}</small>}</>; };
+  const hora = tiempo && !hecho ? (k: number) => horaDePaso(ev.salida, tiempo(k)).hora : undefined;
   const margen = (p: PuntoRecorrido) => { const c = segundosHastaCorte(ev.salida, p); return c === null || !tiempo ? null : c - tiempo(p.km); };
   const prox = d && ([...ev.puntos, { id: 'meta', km: r.distanciaKm, nombre: t.evento.metaPunto }].find((p) => p.km > d.km + 0.05));
   const porSubir = (desde: number) => { let s = 0; const n = r.km.length; for (let i = Math.max(1, Math.ceil((desde / r.distanciaKm) * (n - 1))); i < n; i++) s += Math.max(0, r.ele[i] - r.ele[i - 1]); return s; };
@@ -77,7 +78,8 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
 
       <section className="banda" aria-label={t.evento.perfil}>
-        <Perfil r={r} puntos={ev.puntos} km={km} onKm={(k) => { setKm(k); setElige(true); }} marcha={marcha} onPunto={setPunto} pie={mt && <><Franja z={mt} dist={r.distanciaKm} zona={ev.zona} km={km} onKm={setKm} /><PieFranja z={mt} /></>} lee={mt ? (k) => enElKm(mt, k, ev.zona) : undefined} />
+        <Perfil r={r} puntos={ev.puntos} km={km} onKm={(k) => { setKm(k); setElige(true); }} marcha={marcha} onPunto={setPunto} pie={mt && <><Franja z={mt} dist={r.distanciaKm} zona={ev.zona} km={km} onKm={setKm} /><PieFranja z={mt} /></>} lee={mt ? (k) => enElKm(mt, k, ev.zona) : undefined} hora={hora} />
+        {hora && <details className="ver-t horas-km"><summary>{t.evento.horasKm}</summary><ol>{Array.from({ length: Math.floor(r.distanciaKm) + 1 }, (_, k) => k).map((k) => <li key={k}><span>km {k}</span><b>{hora(k)}</b></li>)}{r.distanciaKm % 1 > 0.05 && <li><span>{t.evento.metaPunto}</span><b>{hora(r.distanciaKm)}</b></li>}</ol></details>}
         {!simula && elige && km !== null && <div className="aqui"><button className="b sec" aria-label={t.evento.menos} onClick={() => mueve(-0.1)}>−100 m</button><button className="b" onClick={() => setPunto('nuevo')}>{t.evento.ponAqui(km1(km))}</button><button className="b sec" aria-label={t.evento.mas} onClick={() => mueve(0.1)}>+100 m</button></div>}
         {!simula ? <button className="b sec" onClick={() => { setKm(null); setSimula(true); }}>{t.sim.abrir}</button> : d && (
           <div className="sim" data-estado={d.estado}>
