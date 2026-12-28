@@ -66,7 +66,7 @@ export interface PuertoSubido extends Puerto {
   ini: [number, number]; fin: [number, number];
 }
 /** Datos personales que hacen falta para interpretar una salida. Todos opcionales. */
-export interface Ciclista { peso: number | null; fcMax: number | null; ftp: number | null; mod?: number; /** Fecha en la que quiere llegar a su pico de forma. */ pico?: { fecha: string; evento?: string; libres: number[]; horas: number | null } | null }
+export interface Ciclista { peso: number | null; fcMax: number | null; ftp: number | null; mod?: number; /** Fecha en la que quiere llegar a su pico de forma. */ pico?: { fecha: string; evento?: string; libres: number[]; horas: number | null } | null; /** Tests de 20 minutos a tope que ha confirmado: día, vatios y salida. */ tests?: { dia: string; w: number; id: string }[] }
 /** FTP estimado: el 95 % de la mejor media de 20 minutos. */
 export const ftpEstimado = (rs: Resumen[]) => { const m = Math.max(0, ...rs.map((r) => r.mejores[1200] ?? 0)); return m ? Math.round(m * 0.95) : null; };
 /** La deriva solo dice algo si el esfuerzo fue parejo: con muchos cambios de ritmo no se muestra. */
