@@ -7,7 +7,7 @@ import type { Evento } from './eventos';
  */
 const API = 'https://api.met.no/weatherapi/locationforecast/2.0/compact', DIA = 864e5, RITMO = 22;
 export type Cielo = 'sol' | 'claros' | 'nubes' | 'niebla' | 'lluvia' | 'tormenta' | 'nieve';
-export interface Hora { t: number; temp: number; viento: number; /** De dónde viene, en grados. */ de: number; cielo: Cielo; /** Milímetros por hora. */ mm: number }
+export interface Hora { t: number; temp: number; viento: number; /** De dónde viene, en grados. */ de: number; cielo: Cielo; /** Milímetros por hora. */ mm: number; noche?: boolean }
 export type Sitio = 'salida' | 'alto' | 'meta';
 export interface Paso { sitio: Sitio; km: number; t: number; lat: number; lon: number; ele: number | null }
 export const cieloDe = (s: string): Cielo => (/thunder/.test(s) ? 'tormenta' : /snow|sleet/.test(s) ? 'nieve' : /rain/.test(s) ? 'lluvia' : /fog/.test(s) ? 'niebla' : /clearsky|fair/.test(s) ? 'sol' : /partly/.test(s) ? 'claros' : 'nubes');
@@ -20,7 +20,7 @@ export function pasosMeteo(ev: Pick<Evento, 'fecha' | 'salida' | 'zona' | 'objet
 }
 interface Bruto { properties?: { timeseries?: { time: string; data: { instant: { details: { air_temperature?: number; wind_speed?: number; wind_from_direction?: number } } } & Partial<Record<'next_1_hours' | 'next_6_hours', { summary?: { symbol_code?: string }; details?: { precipitation_amount?: number } }>> }[] } }
 export function leerPrevision(j: Bruto): Hora[] {
-  return (j.properties?.timeseries ?? []).flatMap((x) => { const d = x.data.instant.details, u = x.data.next_1_hours, s = x.data.next_6_hours, q = u ?? s; return d.air_temperature === undefined || !q ? [] : [{ t: Date.parse(x.time), temp: d.air_temperature, viento: (d.wind_speed ?? 0) * 3.6, de: d.wind_from_direction ?? 0, cielo: cieloDe(q.summary?.symbol_code ?? ''), mm: (q.details?.precipitation_amount ?? 0) / (u ? 1 : 6) }]; });
+  return (j.properties?.timeseries ?? []).flatMap((x) => { const d = x.data.instant.details, u = x.data.next_1_hours, s = x.data.next_6_hours, q = u ?? s; return d.air_temperature === undefined || !q ? [] : [{ t: Date.parse(x.time), temp: d.air_temperature, viento: (d.wind_speed ?? 0) * 3.6, de: d.wind_from_direction ?? 0, cielo: cieloDe(q.summary?.symbol_code ?? ''), ...(/_night/.test(q.summary?.symbol_code ?? '') ? { noche: true } : {}), mm: (q.details?.precipitation_amount ?? 0) / (u ? 1 : 6) }]; });
 }
 /** La hora más cercana. Más allá del final de la previsión, nada. */
 export const enHora = (l: Hora[], t: number): Hora | null => { const h = l.reduce<Hora | null>((m, x) => (!m || Math.abs(x.t - t) < Math.abs(m.t - t) ? x : m), null); return h && Math.abs(h.t - t) <= 3.1 * 36e5 ? h : null; };
@@ -48,5 +48,27 @@ async function trae(lat: number, lon: number, ele: number | null): Promise<Hora[
     try { for (const x of Object.keys(localStorage)) if (x.startsWith('tudons-meteo-') && x !== k && !((JSON.parse(localStorage.getItem(x) ?? 'null')?.hasta ?? 0) > Date.now() - DIA)) localStorage.removeItem(x); localStorage.setItem(k, JSON.stringify({ hasta, l })); } catch { /* sin espacio */ } return l;
   } catch (e) { if (ya && ya.hasta > Date.now() - DIA) return ya.l; throw e; } // sin conexión vale la de hace unas horas
 }
+const horas = (p: { lat: number; lon: number; ele: number | null }): Promise<Hora[]> => { const k = `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`; let q = memo.get(k); if (!q) { q = trae(p.lat, p.lon, p.ele); memo.set(k, q); const f = () => { memo.delete(k); }; q.then(() => setTimeout(f, 6e5), f); } return q; };
 /** Previsión en cada paso. null donde todavía no llega. */
-export const prevision = (l: Paso[]): Promise<(Hora | null)[]> => Promise.all(l.map(async (p) => { const k = `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`; let q = memo.get(k); if (!q) { q = trae(p.lat, p.lon, p.ele); memo.set(k, q); const f = () => { memo.delete(k); }; q.then(() => setTimeout(f, 6e5), f); } return enHora(await q, p.t); }));
+export const prevision = (l: Paso[]): Promise<(Hora | null)[]> => Promise.all(l.map(async (p) => enHora(await horas(p), p.t)));
+
+/** Un momento de la línea del tiempo. `km` solo mientras se está en ruta. */
+export interface Media extends Hora { km: number | null; /** Cómo pega el viento, si se nota y se está en ruta. */ lado: Lado | null }
+const MEDIA = 18e5;
+/** Entre dos horas de la previsión se reparte la temperatura, el viento y la lluvia; el cielo es el de la hora que empieza. */
+export function entreHoras(l: Hora[], t: number): Hora | null {
+  const i = l.findIndex((x) => x.t > t); if (i <= 0) return i < 0 && l.length && t === l[l.length - 1].t ? l[l.length - 1] : null; const a = l[i - 1], b = l[i], f = (t - a.t) / (b.t - a.t), m = (x: number, y: number) => x + (y - x) * f, R = Math.PI / 180;
+  const vx = m(a.viento * Math.sin(a.de * R), b.viento * Math.sin(b.de * R)), vy = m(a.viento * Math.cos(a.de * R), b.viento * Math.cos(b.de * R)); return { ...a, t, temp: m(a.temp, b.temp), viento: m(a.viento, b.viento), de: (Math.atan2(vx, vy) / R + 360) % 360 };
+}
+/** Cada media hora en punto, desde una hora antes de salir hasta una después de llegar, en el sitio por el que se va. */
+export async function linea(ev: Pick<Evento, 'fecha' | 'salida' | 'zona' | 'objetivoMin' | 'recorrido'>): Promise<{ l: Media[]; gruesa: boolean }> {
+  const r = ev.recorrido, pasos = pasosMeteo(ev), t0 = pasos[0].t, t1 = pasos[pasos.length - 1].t, D = r.distanciaKm, f = repartirTiempo(r, (t1 - t0) / 1000), n = D > 40 ? Math.min(6, Math.round(D / 25)) : 0;
+  const km = (t: number) => { let a = 0, b = D; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (f(m) * 1000 < t - t0) a = m; else b = m; } return b; };
+  // En recorridos largos se consultan más sitios; entre ellos manda el más cercano, corregido por la altura (6,5 °C cada 1000 m).
+  const sitios = [...pasos.map((p) => ({ km: p.km, lat: p.lat, lon: p.lon, ele: p.ele })), ...Array.from({ length: n }, (_, i) => { const k = ((i + 1) / (n + 1)) * D; return { km: k, ...enKm(r, k) }; })], pr = await Promise.all(sitios.map(horas));
+  const l: Media[] = []; for (let t = Math.floor((t0 - 36e5) / MEDIA) * MEDIA; t <= Math.ceil((t1 + 36e5) / MEDIA) * MEDIA; t += MEDIA) {
+    const en = t >= t0 && t <= t1, k = t < t0 ? 0 : t > t1 ? D : km(t), j = sitios.reduce((m, s, i) => (Math.abs(s.km - k) < Math.abs(sitios[m].km - k) ? i : m), 0), h = entreHoras(pr[j], t); if (!h) continue; const e = enKm(r, k).ele, s = sitios[j].ele;
+    l.push({ ...h, temp: h.temp + (e !== null && s !== null ? ((s - e) * 6.5) / 1000 : 0), km: en ? k : null, lado: en && h.viento >= 10 ? lado(r, Math.max(0, k - 1), Math.min(D, k + 1), h.de) : null });
+  }
+  const p0 = pr[0], i = p0.findIndex((x) => x.t > t1); return { l, gruesa: i > 0 && p0[i].t - p0[i - 1].t > 1.5 * 36e5 };
+}
