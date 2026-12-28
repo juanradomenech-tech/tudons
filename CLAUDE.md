@@ -129,5 +129,10 @@
 
 ## Conectores y menú (28-12-2026)
 - `/conectores` (`src/pantallas/Conectores.tsx`, filas `Conector`) reúne Garmin, WHOOP, Apple Watch e importar archivos. Cuerpo y Salidas solo enseñan datos. Lo nuevo que se pueda conectar va aquí. WHOOP vuelve a `#/conectores`.
-- El menú tiene cinco opciones: arriba en pantallas anchas; abajo, fijo y con iconos, hasta 640 px. Una sexta no cabría.
-- 28-12-2026: la sección «Cuerpo» se llama «Estado» en pantalla; en el código y en la dirección sigue siendo `cuerpo`.
+- El menú tiene cuatro opciones (Eventos, Salidas, Conectores y Perfil): arriba en pantallas anchas; abajo, fijo y con iconos, hasta 640 px. Más de cinco no cabrían.
+- 28-12-2026: «Cuerpo» es ahora la portada (`/`, título «Tu estado», `src/pantallas/Cuerpo.tsx`), sin opción de menú: se llega con el logotipo. Encima, el próximo evento. Los eventos están en `/eventos`.
+
+## Plazas de WHOOP y Apple Salud (28-12-2026)
+- WHOOP admite 10 personas (`PLAZAS` en `functions/whoop.js`). Para pedir 100 exige 5 conectadas; había 1. Llenas, `empezar` devuelve `lleno` y Conectores propone Apple Salud.
+- Apple Salud vale para cualquier aparato que escriba ahí. Cada medida sale de un solo aparato (`elegirSerie`): Apple si tiene datos de las dos últimas semanas; si no, el más reciente. Con WHOOP conectado directamente no se enseña lo que WHOOP guarda en Salud. Las noches sin fases se enseñan sin gráfico.
+- Garmin Connect Developer Program (Starter): solicitud enviada por Juanra el 28-12-2026. Wahoo: preguntado por su acuerdo antes de aceptarlo (solicitud 2355504).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparNoches, type Fase, type Muestra } from '@tudons/core';
+import { agruparNoches, elegirSerie, type Fase, type Muestra } from '@tudons/core';
 const N = Date.UTC(2026, 11, 27, 23), M = 60_000;
 /** Tramos seguidos: [fase, minutos]. */
 const serie = (f: string, t0: number, l: [Fase, number][]): Muestra[] => l.map(([fase, m]) => { const x = { ini: t0, fin: t0 + m * M, fase, fuente: f }; t0 = x.fin; return x; });
@@ -11,4 +11,13 @@ describe('noches de Apple Salud', () => {
   it('solapes y repetidos no cuentan dos veces', () => { const [n] = agruparNoches([...A, ...A]); expect(n.dormido).toBe(276); });
   it('una siesta no es una noche, y una noche partida sigue siendo una', () => { expect(agruparNoches(serie('Reloj', N, [['lig', 40]]))).toEqual([]); const r = agruparNoches([...A, ...serie('Reloj', A[5].fin + 50 * M, [['lig', 60]])]); expect(r).toHaveLength(1); expect(r[0].dormido).toBe(336); });
   it('sin datos', () => expect(agruparNoches([])).toEqual([]));
+  it('una pulsera que no guarda fases también da la noche, pero gana quien las tiene', () => {
+    const w = serie('WHOOP', N, [['dor' as Fase, 200], ['des', 10], ['dor' as Fase, 220]]), [n] = agruparNoches(w); expect(n).toMatchObject({ fuente: 'WHOOP', sinFases: true, dormido: 420, tramos: [], min: { des: 10, lig: 0 } });
+    const r = agruparNoches([...w, ...A]); expect(r).toHaveLength(1); expect(r[0].fuente).toBe('Reloj'); expect(r[0].sinFases).toBeUndefined();
+  });
+});
+describe('de qué aparato es cada medida', () => {
+  const D = 864e5, H = Date.UTC(2026, 11, 28), s = (fuente: string, apple: boolean, ...hace: number[]) => ({ fuente, apple, dias: hace.map((d) => [H - d * D, 50] as [number, number]) });
+  it('Apple si está al día; si no, el dato más reciente', () => { expect(elegirSerie([s('WHOOP', false, 0, 1), s('Reloj', true, 3)], H)!.fuente).toBe('Reloj'); expect(elegirSerie([s('Reloj', true, 200), s('Oura', false, 5), s('WHOOP', false, 0)], H)!.fuente).toBe('WHOOP'); expect(elegirSerie([s('Reloj', true, 200)], H)!.fuente).toBe('Reloj'); });
+  it('sin valores no hay medida', () => { expect(elegirSerie([], H)).toBeNull(); expect(elegirSerie([{ fuente: 'x', dias: [[H, 0]] }], H)).toBeNull(); });
 });

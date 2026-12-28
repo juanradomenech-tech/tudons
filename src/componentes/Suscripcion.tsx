@@ -12,7 +12,7 @@ function Planes() {
   const { n, uid } = useSesion(), [p, setP] = useState<Record<Plan, string> | null | undefined>(undefined), [plan, setPlan] = useState<Plan>('anual'), [ocupa, setOcupa] = useState(false), [e, setE] = useState('');
   useEffect(() => { precios().then(setP); }, []);
   if (!ES_APP) return <p>{T.enWeb}</p>; if (!n || !uid) return null;
-  const haz = async (coger: () => Promise<string | null>, nada: string) => { setOcupa(true); setE(''); try { const jws = await coger(); if (jws) await n.llamar('suscripcion', { jws }); else setE(nada); } catch (x) { const m = String((x as Error)?.message); setE(m.includes('otra-cuenta') ? T.e.otraCuenta : T.e.otro); } setOcupa(false); };
+  const haz = async (coger: () => Promise<string | null>, nada: string) => { setOcupa(true); setE(''); try { const jws = await coger(); if (!jws) setE(nada); else { const { error } = await n.llamar<{ error?: string }>('suscripcion', { jws }); if (error) setE(error === 'otra-cuenta' ? T.e.otraCuenta : T.e.otro); } } catch { setE(T.e.otro); } setOcupa(false); };
   return <div className="planes">{p === undefined ? <p role="status">{T.cargando}</p> : p === null ? <p role="alert">{T.e.precios}</p> : <>
     <fieldset><legend>{T.elige}</legend><div className="opciones">{(['anual', 'mensual'] as const).map((k) => <label key={k}><input type="radio" name="plan" checked={plan === k} onChange={() => setPlan(k)} /><span><b>{T.plan[k]}</b> {T.precio[k](p[k])}{k === 'anual' && <small>{T.ahorro}</small>}</span></label>)}</div></fieldset>
     <button className="b" disabled={ocupa} onClick={() => haz(() => comprar(plan, uid), '')}>{ocupa ? T.esperando : T.suscribirme}</button></>}
@@ -29,5 +29,5 @@ export function Suscripcion() {
 /** Enseña el contenido si la persona puede usarlo; si no, explica qué hacer. */
 export function ConPlan({ que, children }: { que: keyof typeof T.muro; children: ReactNode }) {
   const { plan: s } = useSesion(); if (s.puede) return <>{children}</>;
-  return <main className="hoja estrecha"><h1>{T.muro[que]}</h1>{s.tipo === 'sinCuenta' ? <><p className="entradilla">{T.entra}</p><p className="acciones izq"><Link className="b" to="/entrar">{t.nube.registroB}</Link><Link className="b sec" to="/">{t.comun.volver}</Link></p></> : <><p className="entradilla">{T.fin}</p><Planes /><p className="acciones izq"><Link className="b sec" to="/">{t.comun.volver}</Link></p></>}</main>;
+  return <main className="hoja estrecha"><h1>{T.muro[que]}</h1>{s.tipo === 'sinCuenta' ? <><p className="entradilla">{T.entra}</p><p className="acciones izq"><Link className="b" to="/entrar">{t.nube.registroB}</Link><Link className="b sec" to="/eventos">{t.comun.volver}</Link></p></> : <><p className="entradilla">{T.fin}</p><Planes /><p className="acciones izq"><Link className="b sec" to="/eventos">{t.comun.volver}</Link></p></>}</main>;
 }

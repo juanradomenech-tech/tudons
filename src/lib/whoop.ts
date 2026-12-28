@@ -50,7 +50,7 @@ export const hayVuelta = () => !!vuelta;
 export const cogerVuelta = () => { const v = vuelta; vuelta = null; return v; };
 export async function empezar(n: Nube) {
   const abc = 'abcdefghijklmnopqrstuvwxyz012345', azar = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => abc[x & 31]).join(''), estado = ES_APP ? `i${azar.slice(1)}` : azar.replace(/^i/, '6');
-  const { url } = await n.llamar<{ url: string }>('whoop', { accion: 'empezar', estado }); sessionStorage.setItem(ESTADO, estado); await abrir(url);
+  const { url, error } = await n.llamar<{ url?: string; error?: string }>('whoop', { accion: 'empezar', estado }); if (!url) throw new Error(error ?? 'otro'); sessionStorage.setItem(ESTADO, estado); await abrir(url);
 }
 export const terminar = (n: Nube, codigo: string) => n.llamar<{ error: string | null }>('whoop', { accion: 'terminar', codigo });
 export const desconectar = (n: Nube) => n.llamar('whoop', { accion: 'desconectar' });

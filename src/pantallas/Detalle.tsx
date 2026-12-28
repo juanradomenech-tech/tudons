@@ -23,7 +23,7 @@ export function Detalle() {
   const { id } = useParams(), [ev, setEv] = useState<Evento | null | undefined>();
   useEffect(() => { let vivo = true; const lee = () => leerEvento(id!).then((v) => { if (!vivo) return; setEv((x) => (x && v && x.mod === v.mod ? x : v ?? null)); if (v) document.title = `${v.nombre} · ${t.app}`; }, () => vivo && setEv(null)); setEv(undefined); lee(); const baja = alLlegar(lee); return () => { vivo = false; baja(); }; }, [id]);
   if (ev === undefined) return null;
-  if (ev === null) return <main className="hoja"><p>{t.evento.noExiste}</p><Link className="b" to="/">{t.comun.volver}</Link></main>;
+  if (ev === null) return <main className="hoja"><p>{t.evento.noExiste}</p><Link className="b" to="/eventos">{t.comun.volver}</Link></main>;
   return <Vista key={ev.id} ev={ev} setEv={setEv} />;
 }
 
@@ -124,7 +124,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
       </div>
       {lug && <Lugares r={r} puntos={ev.puntos} onCerrar={() => setLug(false)} onAnadir={(l) => { setLug(false); ponPuntos([...ev.puntos, ...l]); }} />}
       {punto && <FormPunto punto={punto === 'nuevo' ? null : punto} kmInicial={km} maxKm={r.distanciaKm} onCerrar={() => setPunto(null)} onQuitar={(x) => ponPuntos(ev.puntos.filter((p) => p.id !== x))} onGuardar={(p) => ponPuntos([...ev.puntos.filter((x) => x.id !== p.id), p])} />}
-      {borrar && <Dialogo titulo={t.evento.confirmarBorrar(ev.nombre)} onCerrar={() => setBorrar(false)}><p>{t.evento.confirmarBorrarTexto}</p><div className="acciones"><button className="b sec" onClick={() => setBorrar(false)}>{t.comun.cancelar}</button><button className="b rojo" onClick={async () => { await borrarEvento(ev.id); ir('/', { replace: true }); }}>{t.comun.borrar}</button></div></Dialogo>}
+      {borrar && <Dialogo titulo={t.evento.confirmarBorrar(ev.nombre)} onCerrar={() => setBorrar(false)}><p>{t.evento.confirmarBorrarTexto}</p><div className="acciones"><button className="b sec" onClick={() => setBorrar(false)}>{t.comun.cancelar}</button><button className="b rojo" onClick={async () => { await borrarEvento(ev.id); ir('/eventos', { replace: true }); }}>{t.comun.borrar}</button></div></Dialogo>}
     </main>
   );
 }

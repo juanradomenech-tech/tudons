@@ -47,7 +47,7 @@ export function Formulario() {
     try { await guardarEvento(v); ir(`/evento/${v.id}`, { replace: true }); } catch { setE({ guardar: t.form.e.guardar }); }
   };
   if (!listo) return null;
-  if (id && !orig) return <main className="hoja"><p>{t.evento.noExiste}</p><Link className="b" to="/">{t.comun.volver}</Link></main>;
+  if (id && !orig) return <main className="hoja"><p>{t.evento.noExiste}</p><Link className="b" to="/eventos">{t.comun.volver}</Link></main>;
   const er = (k: keyof Err) => e[k] && <span className="error" id={`e-${k}`} role="alert">{e[k]}</span>;
   return (
     <main className="hoja estrecha">
@@ -70,7 +70,7 @@ export function Formulario() {
         <fieldset><legend>{t.form.desde}</legend><div className="opciones">{(['salgo', 'oficial'] as const).map((k) => <label key={k}><input type="radio" name="desde" checked={f.desde === k} onChange={() => setF((s) => ({ ...s, desde: k }))} /><span>{t.form.desdeOp[k]}</span></label>)}</div><span className="ayuda">{t.form.desdeAyuda[f.desde]}</span></fieldset>
         <label className="campo">{t.form.zona}<select value={f.zona} onChange={pon('zona')}>{(zonas.includes(f.zona) ? zonas : [f.zona, ...zonas]).map((z) => <option key={z} value={z}>{z.replace(/_/g, ' ')}</option>)}</select></label>
         {er('guardar')}
-        <div className="acciones"><Link className="b sec" to={id ? `/evento/${id}` : '/'}>{t.comun.cancelar}</Link><button className="b" disabled={leyendo}>{id ? t.form.guardar : t.form.crearBoton}</button></div>
+        <div className="acciones"><Link className="b sec" to={id ? `/evento/${id}` : '/eventos'}>{t.comun.cancelar}</Link><button className="b" disabled={leyendo}>{id ? t.form.guardar : t.form.crearBoton}</button></div>
       </form>
     </main>
   );

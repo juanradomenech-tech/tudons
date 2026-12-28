@@ -5,9 +5,9 @@ import { horaLocal } from '../lib/formato';
 const T = t.cuerpo, h = (min: number) => T.durF(Math.round(min));
 
 /** Lo que duró cada fase, con el color y el orden del gráfico. */
-export function Fases({ min, barras }: { min: Partial<Record<Fase, number>>; barras?: boolean }) {
-  const tope = Math.max(1, ...FASES.map((f) => min[f] ?? 0));
-  return <ul className={`fases${barras ? ' con-barra' : ''}`}>{FASES.map((f) => min[f] === undefined ? null : <li key={f} data-f={f}><span>{T.fase[f]}</span><b>{h(min[f]!)}</b>{barras && <i style={{ ['--v' as string]: `${(min[f]! / tope) * 100}%` }} />}</li>)}</ul>;
+export function Fases({ min, barras, dor }: { min: Partial<Record<Fase, number>>; barras?: boolean; dor?: number }) {
+  const tope = Math.max(1, dor ?? 0, ...FASES.map((f) => min[f] ?? 0));
+  return <ul className={`fases${barras ? ' con-barra' : ''}`}>{dor !== undefined && <li data-f="lig"><span>{T.dormido}</span><b>{h(dor)}</b><i style={{ ['--v' as string]: `${(dor / tope) * 100}%` }} /></li>}{FASES.map((f) => min[f] === undefined ? null : <li key={f} data-f={f}><span>{T.fase[f]}</span><b>{h(min[f]!)}</b>{barras && <i style={{ ['--v' as string]: `${(min[f]! / tope) * 100}%` }} />}</li>)}</ul>;
 }
 
 /** La noche en el tiempo: una fila por fase, de despierto a profundo. Se toca para ver cada tramo. */

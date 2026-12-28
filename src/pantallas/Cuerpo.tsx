@@ -7,7 +7,11 @@ import { Reloj } from '../componentes/Reloj';
 import { Sueno } from '../componentes/Sueno';
 import { Tendencia, type Punto } from '../componentes/Tendencia';
 import { t } from '../i18n/es';
-import { diaLocal, ent, fechaCorta, horaLocal, horasMin, km1 } from '../lib/formato';
+import { diaLocal, diasHasta, ent, fechaCorta, horaLocal, horasMin, hoyIso, km1 } from '../lib/formato';
+import { alLlegar } from '../lib/cambios';
+import { leerEventos, repartir, type Evento } from '../lib/eventos';
+import { hechosHoy } from '../lib/realizado';
+import { Seguidos } from '../componentes/Seguidos';
 import { useSesion } from '../lib/sesion';
 import { diasOrdenados, mediaDe, useWhoop, type DatosWhoop, type DiaWhoop } from '../lib/whoop';
 const T = t.cuerpo, W = t.whoop, DIA = 864e5, kcal = (kj: number) => kj / 4.184, h = (min: number) => horasMin(min * 60);
@@ -22,16 +26,23 @@ const med = (k: string) => M.find((m) => m.k === k)!;
 
 export function Cuerpo() {
   const { n, uid, cargando } = useSesion(), w = useWhoop();
-  useEffect(() => { document.title = `${T.titulo} · ${t.app}`; }, []);
-  return <main className="hoja cuerpo-p"><h1>{T.titulo}</h1><p className="entradilla">{T.intro}</p>
-    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Forma w={w} /><Datos w={w} /></> : <><Sueno /><Reloj /><Healthspan /></>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
+  useEffect(() => { document.title = t.app; }, []);
+  return <main className="hoja cuerpo-p"><h1>{T.titulo}</h1><p className="entradilla">{T.intro}</p><Proximo /><Seguidos />
+    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Forma w={w} /><Datos w={w} /></> : <><Sueno /><Reloj />{w?.estado && <Healthspan />}</>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
     {n === null && !cargando && <p className="error">{t.nube.sinConexion}</p>}</main>;
+}
+/** El evento que viene, a un toque. Sin ninguno, invita a crearlo. */
+function Proximo() {
+  const [e, setE] = useState<Evento | null | undefined>();
+  useEffect(() => { const f = () => { leerEventos().then(async (l) => setE(repartir(l, hoyIso(), await hechosHoy(l)).proximos[0] ?? null), () => setE(null)); }; f(); return alLlegar(f); }, []);
+  if (e === undefined) return null; const d = e && diasHasta(e.fecha);
+  return <Link className="proximo" to={e ? `/evento/${e.id}` : '/nuevo'}><span>{e ? T.proximo : T.sinProximo}</span><b>{e ? e.nombre : t.inicio.crear}</b>{e && <small>{d === 0 ? t.inicio.hoy : d === 1 ? t.inicio.manana : t.inicio.faltan(d!)}. {km1(e.recorrido.distanciaKm)} km</small>}</Link>;
 }
 function Datos({ w }: { w: DatosWhoop }) {
   const l = useMemo(() => diasOrdenados(w), [w]), [per, setPer] = useState(90), [cur, setCur] = useState<number | null>(null), [ver, setVer] = useState(8);
   const series = useMemo(() => M.map((m) => ({ m, p: l.flatMap((d): Punto[] => { const v = m.f(d); return typeof v === 'number' ? [{ t: d.s?.fin ?? d.c!.ini! + DIA / 3, v }] : []; }) })).filter((x) => x.p.length > 1), [l]);
   const entr = useMemo(() => Object.entries(w.entrenos ?? {}).filter(([, e]) => e.ini && e.fin).sort(([, a], [, b]) => b.ini! - a.ini!), [w]);
-  const i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return <><Sueno /><Reloj /><Healthspan /></>;
+  const i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return <><Sueno /><Reloj sinWhoop /><Healthspan /></>;
   const d = l[i], ant = l.slice(i + 1, i + 31), dia = diaLocal((d.s?.fin ?? d.c!.ini!) / 1000), hoy = dia === diaLocal(Date.now() / 1000), s = d.s;
   const m30 = (k: string) => { const m = med(k), v = mediaDe(ant, m.f); return v === null ? '' : `. ${W.media(`${m.tx(v)}${m.u ? `\u00a0${m.u}` : ''}`)}`; };
   const caja = (k: string, v: number | undefined, nombre?: string) => v === undefined ? null : <Dato key={k} n={(nombre ?? med(k).n) + m30(k)} v={med(k).tx(v)} u={med(k).u || undefined} />;
@@ -42,7 +53,7 @@ function Datos({ w }: { w: DatosWhoop }) {
     <section className="bloque"><h2>{hoy ? W.hoy : W.dia(fechaCorta(dia))}</h2><dl className="datos">{caja('rec', d.r?.p)}{caja('vfc', d.r?.vfc)}{caja('rep', d.r?.rep)}{caja('sue', s?.dur, W.sueno)}</dl>
       <dl className="datos segunda">{caja('esf', d.c?.esf, d.c?.fin ? T.esf : T.esfHoy)}{caja('pas', d.c?.pas)}{caja('kcal', d.c?.kj === undefined ? undefined : kcal(d.c.kj))}{caja('resp', s?.resp)}{caja('o2', d.r?.o2)}{caja('piel', d.r?.piel)}</dl><p className="ayuda">{W.segun}</p></section>
     <Sueno s={s} tabla={noche} />
-    <Reloj />
+    <Reloj sinWhoop />
     <Healthspan />
     <section className="bloque"><h2>{T.evolucion}</h2><div className="elige" role="group" aria-label={T.periodo}>{[30, 90, 365, 0].map((x) => <button key={x} aria-pressed={per === x} onClick={() => { setPer(x); setCur(null); }}>{T.p[x]}</button>)}</div>{ahora - desde > 120 * DIA && <p className="ayuda">{T.semanal}</p>}
       <div className="graficas tendencias">{series.map(({ m, p }) => <Tendencia key={m.k} titulo={m.n} unidad={m.u} p={p} desde={desde} hasta={ahora} texto={m.tx} desdeCero={m.cero} cur={cur} onCur={setCur} conFechas />)}</div></section>

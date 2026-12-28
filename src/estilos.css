@@ -110,6 +110,7 @@ html, #root { overflow-x: clip; } html { overscroll-behavior-x: none; }
   .menu { position: fixed; inset: auto 0 0; z-index: 20; gap: 0; background: #000; border-top: 1px solid var(--b10); padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left)); }
   .barra .menu a { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; min-height: 58px; font-size: .84rem; letter-spacing: .3px; border-block: 0; border-top: 3px solid transparent; } .barra .menu a.active { border-top-color: var(--naranja); } .menu svg { display: block; }
   @media (max-width: 350px) { .barra .menu a { font-size: .76rem; letter-spacing: 0; } }
-  .barra .logo span { display: inline; }
+  .barra .logo span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .hoja, .evento { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 }
+.proximo { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 16px; padding: 18px 22px; margin: 26px 0; background: var(--tarjeta); border-left: 4px solid var(--naranja); text-decoration: none; } .proximo span { grid-column: 1 / -1; color: var(--b70); } .proximo b { font: 700 1.4rem/1.15 var(--cond); letter-spacing: 1px; text-transform: uppercase; overflow-wrap: anywhere; } .proximo small { color: var(--b70); font-size: .95rem; }

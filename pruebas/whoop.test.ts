@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-ignore: función de servidor en JavaScript
-import { desconectar, direccion, terminar, traerWhoop } from '../functions/whoop.js';
+import { desconectar, direccion, terminar, sinPlaza, traerWhoop } from '../functions/whoop.js';
 import { diaDe, entrenoDe } from '../src/lib/whoop';
 const T0 = Date.UTC(2026, 11, 27, 18), iso = (d: number) => new Date(T0 - d * 864e5).toISOString();
 const ciclo = (i: number) => ({ id: 1000 - i, start: iso(i + 1), end: i ? iso(i) : null, score: { strain: 9.5, kilojoule: 9000 }, step_count: 8000 });
@@ -36,3 +36,5 @@ describe('WHOOP', () => {
     expect(entrenoDe(w, s)?.med).toBe(140); expect(diaDe(w, s)?.r?.p).toBe(70); expect(entrenoDe({ entrenos: { b: w.entrenos.b } }, s)).toBeNull(); expect(entrenoDe(null, s)).toBeNull();
   });
 });
+describe('plazas de WHOOP', () => { const o = (n: number, uid = 'nueva') => ({ uid, leer: async () => Object.fromEntries(Array.from({ length: n }, (_, i) => [`u${i}`, {}])) });
+  it('la persona 11 no entra; quien ya estaba puede volver', async () => { expect(await sinPlaza(o(9))).toBe(false); expect(await sinPlaza(o(10))).toBe(true); expect(await sinPlaza(o(10, 'u3'))).toBe(false); expect(await sinPlaza({ uid: 'x', leer: async () => null })).toBe(false); }); });

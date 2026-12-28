@@ -6,7 +6,7 @@ expect.set_options(timeout=25000); CLAVE = "prueba-tudons-1"
 with sync_playwright() as pw:
     b = pw.chromium.launch(); fallos = []; pags = []; avisos = []
     def disp(ancho=390):
-        p = b.new_context(locale="es-ES", timezone_id="Europe/Madrid", viewport={"width": ancho, "height": 800}).new_page(); p.route(re.compile("openfreemap"), lambda r: r.abort()); p.on("pageerror", lambda e: fallos.append(str(e))); p.on('console', lambda m: avisos.append(m.text) if m.type == 'error' else None); pags.append(p); p.goto(URL); return p
+        p = b.new_context(locale="es-ES", timezone_id="Europe/Madrid", viewport={"width": ancho, "height": 800}).new_page(); p.route(re.compile("openfreemap"), lambda r: r.abort()); p.on("pageerror", lambda e: fallos.append(str(e))); p.on('console', lambda m: avisos.append(m.text) if m.type == 'error' else None); pags.append(p); p.goto(URL + "eventos"); return p
     def pasar(a, c):  # con el servidor de mentira, lleva «la nube» de un navegador a otro
         if EMU: return
         d = a.evaluate("() => Object.fromEntries(['tudons-nube','tudons-correos','tudons-accesos'].map(k => [k, localStorage.getItem(k)]))"); c.evaluate("d => { for (const k in d) if (d[k]) localStorage.setItem(k, d[k]); }", d)
@@ -31,15 +31,15 @@ with sync_playwright() as pw:
         correo(a, "ana@example.com", CLAVE, True); foto(a, "2-nombre"); nombre(a, "Ana"); guardado(a); foto(a, "3-perfil")
         # Dispositivo B: entra y lo ve todo
         c = disp(); pasar(a, c); correo(c, "ana@example.com", "otra-clave-mala"); expect(c.get_by_text("El correo o la contraseña no son correctos.")).to_be_visible(); correo(c, "ana@example.com", CLAVE); expect(c.get_by_text("Has entrado como Ana")).to_be_visible()
-        expect(c.get_by_label("Peso")).to_have_value("70,5"); ir(c, ""); expect(c.locator(".tarjeta")).to_contain_text("Mi marcha"); ir(c, "salidas"); expect(c.locator(".tarjeta")).to_have_count(1); c.locator(".tarjeta").click(); expect(c.locator(".cab")).to_contain_text("Vatios medios")
+        expect(c.get_by_label("Peso")).to_have_value("70,5"); ir(c, "eventos"); expect(c.locator(".tarjeta")).to_contain_text("Mi marcha"); ir(c, "salidas"); expect(c.locator(".tarjeta")).to_have_count(1); c.locator(".tarjeta").click(); expect(c.locator(".cab")).to_contain_text("Vatios medios")
         # Con el evento abierto en B, un punto añadido en A aparece sin recargar
-        ir(c, ""); c.locator(".tarjeta a, a.tarjeta").first.click(); expect(c.locator("h1")).to_have_text("Mi marcha"); ir(a, ""); a.locator(".tarjeta a, a.tarjeta").first.click(); a.get_by_role("button", name="Añadir punto").click(); d0 = a.get_by_role("dialog"); d0.get_by_label("Nombre").fill("Fuente nueva"); d0.get_by_label("Kilómetro").fill("1"); d0.get_by_role("button", name="Guardar").click(); expect(a.locator(".ruta")).to_contain_text("Fuente nueva"); a.wait_for_timeout(2500); pasar(a, c)
+        ir(c, "eventos"); c.locator(".tarjeta a, a.tarjeta").first.click(); expect(c.locator("h1")).to_have_text("Mi marcha"); ir(a, "eventos"); a.locator(".tarjeta a, a.tarjeta").first.click(); a.get_by_role("button", name="Añadir punto").click(); d0 = a.get_by_role("dialog"); d0.get_by_label("Nombre").fill("Fuente nueva"); d0.get_by_label("Kilómetro").fill("1"); d0.get_by_role("button", name="Guardar").click(); expect(a.locator(".ruta")).to_contain_text("Fuente nueva"); a.wait_for_timeout(2500); pasar(a, c)
         if not EMU: c.evaluate("dispatchEvent(new StorageEvent('storage', { key: 'tudons-nube' }))")
         expect(c.locator(".ruta")).to_contain_text("Fuente nueva"); ir(c, "salidas"); c.locator(".tarjeta").click(); expect(c.locator(".cab")).to_contain_text("Vatios medios")
         # Cambios en B: renombra, borra el evento y añade el reloj. A los recibe.
         c.get_by_role("button", name="Cambiar nombre").click(); c.get_by_role("textbox", name="Nombre").fill("Con Marta"); c.get_by_role("dialog").get_by_role("button", name="Guardar").click(); expect(c.locator("h1")).to_have_text("Con Marta")
-        ir(c, ""); c.locator(".tarjeta").click(); c.get_by_role("button", name="Borrar", exact=True).click(); c.get_by_role("dialog").get_by_role("button", name="Borrar").click(); expect(c.get_by_text("Todavía no tienes eventos")).to_be_visible(); importar(c, "reloj.fit"); guardado(c)
-        pasar(c, a); a.reload(); guardado(a); ir(a, ""); expect(a.locator(".tarjeta")).to_have_count(0); ir(a, "salidas"); expect(a.locator(".tarjeta")).to_have_count(1); expect(a.locator(".tarjeta")).to_contain_text("Con Marta"); a.locator(".tarjeta").click(); expect(a.locator(".fuentes li")).to_have_count(2)
+        ir(c, "eventos"); c.locator(".tarjeta").click(); c.get_by_role("button", name="Borrar", exact=True).click(); c.get_by_role("dialog").get_by_role("button", name="Borrar").click(); expect(c.get_by_text("Todavía no tienes eventos")).to_be_visible(); importar(c, "reloj.fit"); guardado(c)
+        pasar(c, a); a.reload(); guardado(a); ir(a, "eventos"); expect(a.locator(".tarjeta")).to_have_count(0); ir(a, "salidas"); expect(a.locator(".tarjeta")).to_have_count(1); expect(a.locator(".tarjeta")).to_contain_text("Con Marta"); a.locator(".tarjeta").click(); expect(a.locator(".fuentes li")).to_have_count(2)
         # Dispositivo C: ya tenía la misma salida y otra más. Se unen sin duplicar.
         d = disp(); importar(d, "reloj.fit", "rodillo.fit"); pasar(a, d); correo(d, "ana@example.com", CLAVE); expect(d.get_by_text("Has entrado como Ana")).to_be_visible(); guardado(d); ir(d, "salidas"); expect(d.locator(".tarjeta")).to_have_count(2); pasar(d, a); a.reload(); guardado(a); ir(a, "salidas"); expect(a.locator(".tarjeta")).to_have_count(2)
         # Otra forma de entrar en la misma cuenta

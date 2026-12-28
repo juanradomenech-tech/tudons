@@ -5,7 +5,7 @@ import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { traer } from './garmin.js';
 import { activar, avisoApple, ErrorCompra, raizApple } from './suscripcion.js';
-import { desconectar, direccion, terminar, traerWhoop } from './whoop.js';
+import { desconectar, direccion, sinPlaza, terminar, traerWhoop } from './whoop.js';
 
 initializeApp();
 /** Clave personal de Garmin Connect. Solo sirve para la cuenta de su dueño; dura como máximo un año. */
@@ -32,7 +32,7 @@ export const whoop = onCall(
   async (p) => {
     const uid = p.auth?.uid, d = p.data ?? {}; if (!uid) throw new HttpsError('unauthenticated', 'sesion');
     const o = conWhoop(uid);
-    if (d.accion === 'empezar') { if (!/^[a-z0-9]{8}$/.test(d.estado)) throw new HttpsError('invalid-argument', 'estado'); return { url: direccion(o.id, d.estado) }; }
+    if (d.accion === 'empezar') { if (!/^[a-z0-9]{8}$/.test(d.estado)) throw new HttpsError('invalid-argument', 'estado'); if (await sinPlaza(o)) { console.log('whoop: sin plazas'); return { error: 'lleno' }; } return { url: direccion(o.id, d.estado) }; }
     if (d.accion === 'terminar') {
       if (typeof d.codigo !== 'string' || !d.codigo || d.codigo.length > 2000) throw new HttpsError('invalid-argument', 'codigo');
       if (!(await o.leer(`usuarios/${uid}`))) throw new HttpsError('failed-precondition', 'cuenta');
@@ -63,7 +63,7 @@ export const suscripcion = onCall(
   async (p) => {
     const uid = p.auth?.uid; if (!uid) throw new HttpsError('unauthenticated', 'sesion');
     const o = conCompras(); if (!(await o.leer(`usuarios/${uid}/nombre`))) throw new HttpsError('failed-precondition', 'cuenta');
-    try { return await activar(o, uid, p.data?.jws); } catch (e) { console.warn('compra', e instanceof ErrorCompra ? e.codigo : 'otro'); throw new HttpsError('failed-precondition', e instanceof ErrorCompra ? e.codigo : 'otro'); }
+    try { return await activar(o, uid, p.data?.jws); } catch (e) { console.warn('compra', e instanceof ErrorCompra ? e.codigo : 'otro'); return { error: e instanceof ErrorCompra ? e.codigo : 'otro' }; } // el motivo va en la respuesta: el móvil lo explica
   },
 );
 /** Dirección que se pone en App Store Connect para los avisos de Apple (versión 2). Todo llega firmado. */

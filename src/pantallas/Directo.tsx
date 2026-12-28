@@ -20,7 +20,7 @@ import { Puerta } from '../componentes/Puerta';
 import { ConPlan } from '../componentes/Suscripcion';
 const Mapa = lazy(() => import('../componentes/Mapa')), T = t.directo;
 
-const Aviso = ({ x }: { x: string }) => <main className="hoja estrecha"><p role="status">{x}</p><p className="acciones izq"><Link className="b sec" to="/">{t.comun.volver}</Link></p></main>;
+const Aviso = ({ x }: { x: string }) => <main className="hoja estrecha"><p role="status">{x}</p><p className="acciones izq"><Link className="b sec" to="/eventos">{t.comun.volver}</Link></p></main>;
 /** Hace algo una sola vez y lleva al directo. */
 function Paso({ hacer }: { hacer: () => Promise<string> }) {
   const ir = useNavigate(), [e, setE] = useState(''), hecho = useRef(false);
@@ -57,7 +57,7 @@ function Vista({ n, uid, yo, id, ev }: Base & { ev: EventoVivo }) {
   const meta = pos && viva ? preverPaso(r, obj, pos, r.distanciaKm) : null;
   const sube = useMemo(() => { if (!pos || !r.ele.length) return null; let s = 0; const m = r.km.length; for (let i = Math.max(1, Math.ceil((pos.km / r.distanciaKm) * (m - 1))); i < m; i++) s += Math.max(0, r.ele[i] - r.ele[i - 1]); return s; }, [pos?.km, r]);
   const marcha = useMemo(() => (pos ? { km: pos.km, viejo: est === 'sinSenal' || est === 'fin', lat: pos.lat, lon: pos.lon } : null), [pos, est]);
-  const cierra = async (f: () => Promise<unknown>) => { try { await f(); ir('/', { replace: true }); } catch (x) { setE(textoError(x)); setSale(false); } };
+  const cierra = async (f: () => Promise<unknown>) => { try { await f(); ir('/eventos', { replace: true }); } catch (x) { setE(textoError(x)); setSale(false); } };
   const ultimo = soy && em.modo ? em.pasos[em.pasos.length - 1] : undefined, pasoDe = (k: string) => (soy ? em.pasos.find((x) => x.ids.includes(k)) : undefined);
   const fila = (p: PuntoRecorrido) => { const real = pasoDe(p.id); const x = pos && viva ? preverPaso(r, obj, pos, p.km) : null, ya = pos && pos.km >= p.km; return <li key={p.id}><button onClick={() => setKm(p.km)}><span className="r-km">{km1(p.km)}</span><span className="r-ico"><IconoTipo tipo={p.tipo} /></span><span className="r-txt"><b>{p.nombre}</b><small>{[p.tipo === 'corte' || p.tipo === 'otro' ? '' : t.punto.tipos[p.tipo], p.corte && t.evento.corteA(p.corte)].filter(Boolean).join('. ')}</small>{real ? <small className={(real.dif ?? 0) > 60 ? 'justo' : 'bien'}>{textoPaso(real, ev.zona).fila}</small> : ya ? <small className="bien">{T.yaPaso}</small> : x && <small>{T.paso(h(x.min), h(x.max))}</small>}</span></button></li>; };
 

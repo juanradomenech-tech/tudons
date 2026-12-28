@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     srv(on); ir("nuevo"); expect(p.get_by_text("30 días gratis con todo")).to_be_visible(); foto("sin-cuenta"); ir("salidas"); expect(p.get_by_role("link", name="Entrar para importar").first).to_be_visible()
     ir("entrar"); p.get_by_role("button", name="Google").click(); p.get_by_label("Nombre").fill("Ana"); p.get_by_role("checkbox").nth(0).check(); p.get_by_role("button", name="Continuar").click()
     ir("perfil"); expect(p.get_by_text("Te quedan 30 días gratis")).to_be_visible(); expect(p.get_by_text("se gestiona en la app de Tudons para iPhone")).to_be_visible(); foto("gratis"); ir("nuevo"); expect(p.locator("#f-nombre")).to_be_visible()
-    srv(on, {"alta": ya - 40 * D}); ir("nuevo"); expect(p.get_by_text("han terminado")).to_be_visible(); foto("fin"); ir("salidas"); expect(p.get_by_role("link", name="Ver suscripción").first).to_be_visible(); ir("evento/x"); ir(""); expect(p.locator("h1").first).to_be_visible()
+    srv(on, {"alta": ya - 40 * D}); ir("nuevo"); expect(p.get_by_text("han terminado")).to_be_visible(); foto("fin"); ir("salidas"); expect(p.get_by_role("link", name="Ver suscripción").first).to_be_visible(); ir("evento/x"); ir("eventos"); expect(p.locator("h1").first).to_be_visible()
     srv(on, {"alta": 1, "hasta": ya + 200 * D, "producto": "tudons.anual", "renueva": True}); ir("perfil"); expect(p.get_by_text("Plan anual. Se renueva el")).to_be_visible(); foto("pagada")
     srv(on, {"alta": 1, "siempre": True}); ir("perfil"); expect(p.get_by_text("Tienes Tudons completo")).to_be_visible(); ir("nuevo"); expect(p.locator("#f-nombre")).to_be_visible()
     srv({"activa": False}, {"alta": 1}); ir("perfil"); expect(p.locator("#suscripcion")).to_have_count(0)

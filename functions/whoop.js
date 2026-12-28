@@ -16,6 +16,10 @@ async function pideClaves(ctx, campos) {
   const c = { a: j.access_token, r: j.refresh_token, exp: ctx.ahora() + (j.expires_in ?? 3600) * 1000 };
   await ctx.poner({ [`servidor/whoop/${ctx.uid}`]: c }); return c;
 }
+/** Personas que WHOOP deja conectar mientras no apruebe más. Al subir de nivel, se cambia aquí. */
+export const PLAZAS = 10;
+/** Quien ya está conectado siempre puede volver a hacerlo. */
+export async function sinPlaza(o) { const l = Object.keys((await o.leer('servidor/whoop')) ?? {}); return l.length >= PLAZAS && !l.includes(o.uid); }
 const base = (o) => ({ ahora: Date.now, espera: (ms) => new Promise((r) => setTimeout(r, ms)), ...o });
 
 export async function terminar(o, codigo) { const ctx = base(o); await pideClaves(ctx, { grant_type: 'authorization_code', code: codigo, redirect_uri: VUELTA }); await ctx.poner({ [`whoop/${ctx.uid}`]: null }); return traerWhoop(o, 30); }
