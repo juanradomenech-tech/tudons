@@ -1,0 +1,52 @@
+import { aUtc, enKm, repartirTiempo, type Recorrido } from '@tudons/core';
+import type { Evento } from './eventos';
+/**
+ * Previsión del instituto meteorológico noruego (MET Norway, CC BY 4.0: hay que citarlo). Permite uso comercial.
+ * Sus normas: coordenadas con 4 decimales como mucho, sin cabeceras propias desde el navegador y no repetir antes de la hora de `Expires`.
+ * Con muchos usuarios piden pasar por un servidor propio.
+ */
+const API = 'https://api.met.no/weatherapi/locationforecast/2.0/compact', DIA = 864e5, RITMO = 22;
+export type Cielo = 'sol' | 'claros' | 'nubes' | 'niebla' | 'lluvia' | 'tormenta' | 'nieve';
+export interface Hora { t: number; temp: number; viento: number; /** De dónde viene, en grados. */ de: number; cielo: Cielo; /** Milímetros por hora. */ mm: number }
+export type Sitio = 'salida' | 'alto' | 'meta';
+export interface Paso { sitio: Sitio; km: number; t: number; lat: number; lon: number; ele: number | null }
+export const cieloDe = (s: string): Cielo => (/thunder/.test(s) ? 'tormenta' : /snow|sleet/.test(s) ? 'nieve' : /rain/.test(s) ? 'lluvia' : /fog/.test(s) ? 'niebla' : /clearsky|fair/.test(s) ? 'sol' : /partly/.test(s) ? 'claros' : 'nubes');
+
+/** Salida, punto más alto (si está lejos de los extremos) y meta, con la hora a la que se pasa. */
+export function pasosMeteo(ev: Pick<Evento, 'fecha' | 'salida' | 'zona' | 'objetivoMin' | 'recorrido'>): Paso[] {
+  const r = ev.recorrido, t0 = aUtc(ev.fecha, ev.salida, ev.zona), f = repartirTiempo(r, ev.objetivoMin ? ev.objetivoMin * 60 : (r.distanciaKm / RITMO) * 3600), en = (sitio: Sitio, km: number): Paso => ({ sitio, km, t: t0 + f(km) * 1000, ...enKm(r, km) }), l = [en('salida', 0)];
+  if (r.ele.length) { let k = 0; r.ele.forEach((e, i) => { if (e > r.ele[k]) k = i; }); const km = r.km[k], e = r.ele[k]; if (km > 1 && km < r.distanciaKm - 1 && e - Math.max(r.ele[0], r.ele[r.ele.length - 1]) > 50) l.push(en('alto', km)); }
+  return [...l, en('meta', r.distanciaKm)];
+}
+interface Bruto { properties?: { timeseries?: { time: string; data: { instant: { details: { air_temperature?: number; wind_speed?: number; wind_from_direction?: number } } } & Partial<Record<'next_1_hours' | 'next_6_hours', { summary?: { symbol_code?: string }; details?: { precipitation_amount?: number } }>> }[] } }
+export function leerPrevision(j: Bruto): Hora[] {
+  return (j.properties?.timeseries ?? []).flatMap((x) => { const d = x.data.instant.details, u = x.data.next_1_hours, s = x.data.next_6_hours, q = u ?? s; return d.air_temperature === undefined || !q ? [] : [{ t: Date.parse(x.time), temp: d.air_temperature, viento: (d.wind_speed ?? 0) * 3.6, de: d.wind_from_direction ?? 0, cielo: cieloDe(q.summary?.symbol_code ?? ''), mm: (q.details?.precipitation_amount ?? 0) / (u ? 1 : 6) }]; });
+}
+/** La hora más cercana. Más allá del final de la previsión, nada. */
+export const enHora = (l: Hora[], t: number): Hora | null => { const h = l.reduce<Hora | null>((m, x) => (!m || Math.abs(x.t - t) < Math.abs(m.t - t) ? x : m), null); return h && Math.abs(h.t - t) <= 3.1 * 36e5 ? h : null; };
+
+export type Lado = 'cara' | 'favor' | 'lado';
+/** Cómo pega el viento entre dos kilómetros: media de lo que frena o empuja en cada tramo. */
+export function lado(r: Recorrido, a: number, b: number, de: number): Lado {
+  const n = Math.max(1, Math.round((b - a) / 0.5)); let s = 0, tot = 0;
+  for (let i = 0; i < n; i++) { const p = enKm(r, a + ((b - a) * i) / n), q = enKm(r, a + ((b - a) * (i + 1)) / n), y = q.lat - p.lat, x = (q.lon - p.lon) * Math.cos((p.lat * Math.PI) / 180), d = Math.hypot(x, y); s += d * Math.cos(Math.atan2(x, y) - (de * Math.PI) / 180); tot += d; }
+  const m = tot ? s / tot : 0; return m > 0.35 ? 'cara' : m < -0.35 ? 'favor' : 'lado';
+}
+/** Sensación térmica con viento (fórmula habitual, solo vale con 10 °C o menos). */
+export const sensacion = (temp: number, kmh: number) => (temp > 10 || kmh < 5 ? temp : 13.12 + 0.6215 * temp - 11.37 * kmh ** 0.16 + 0.3965 * temp * kmh ** 0.16);
+/** Puesta de sol, con un margen de un par de minutos. null si ese día no se pone. */
+export function ocaso(t: number, lat: number, lon: number): number | null {
+  const rad = Math.PI / 180, n = Math.round(t / DIA - 10957.5 + lon / 360), J = n - lon / 360, M = (357.5291 + 0.98560028 * J) % 360, C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad), L = (M + C + 282.9372) % 360, tr = J + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * L * rad), dec = Math.asin(Math.sin(L * rad) * Math.sin(23.4397 * rad)), c = (Math.sin(-0.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec));
+  return Math.abs(c) > 1 ? null : (tr + Math.acos(c) / (2 * Math.PI) + 10957.5) * DIA;
+}
+const memo = new Map<string, Promise<Hora[]>>();
+async function trae(lat: number, lon: number, ele: number | null): Promise<Hora[]> {
+  const q = new URLSearchParams({ lat: lat.toFixed(3), lon: lon.toFixed(3), ...(ele === null ? {} : { altitude: String(Math.max(0, Math.round(ele / 10) * 10)) }) }).toString(), k = `tudons-meteo-${q}`; let ya: { hasta: number; l: Hora[] } | null = null;
+  try { ya = JSON.parse(localStorage.getItem(k) ?? 'null'); } catch { /* ilegible */ } if (ya && ya.hasta > Date.now()) return ya.l;
+  try {
+    const r = await fetch(`${API}?${q}`); if (!r.ok) throw new Error(String(r.status)); const l = leerPrevision(await r.json()), ex = Date.parse(r.headers.get('expires') ?? ''), hasta = Math.max(Date.now() + 10 * 6e4, Number.isFinite(ex) ? ex : Date.now() + 36e5);
+    try { for (const x of Object.keys(localStorage)) if (x.startsWith('tudons-meteo-') && x !== k && !((JSON.parse(localStorage.getItem(x) ?? 'null')?.hasta ?? 0) > Date.now() - DIA)) localStorage.removeItem(x); localStorage.setItem(k, JSON.stringify({ hasta, l })); } catch { /* sin espacio */ } return l;
+  } catch (e) { if (ya && ya.hasta > Date.now() - DIA) return ya.l; throw e; } // sin conexión vale la de hace unas horas
+}
+/** Previsión en cada paso. null donde todavía no llega. */
+export const prevision = (l: Paso[]): Promise<(Hora | null)[]> => Promise.all(l.map(async (p) => { const k = `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`; let q = memo.get(k); if (!q) { q = trae(p.lat, p.lon, p.ele); memo.set(k, q); const f = () => { memo.delete(k); }; q.then(() => setTimeout(f, 6e5), f); } return enHora(await q, p.t); }));

@@ -13,6 +13,8 @@ import { FormPunto } from '../componentes/FormPunto';
 import { ComoFue } from '../componentes/ComoFue';
 import { pasosDelDirecto, useHecho } from '../lib/realizado';
 import { duracionHabla } from '../lib/pasos';
+import { Meteo } from '../componentes/Meteo';
+import { Previo } from '../componentes/Previo';
 import { Lugares } from '../componentes/Lugares';
 import { Dato } from '../componentes/Dato';
 import { Dialogo } from '../componentes/Dialogo';
@@ -68,6 +70,8 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
         </dl>
       </header>
       {hecho ? <ComoFue ev={ev} h={hecho} km={km} onKm={setKm} /> : hecho === null && ev.fecha <= hoyIso() && !ev.ejemplo && <section className="banda como-fue"><h2>{t.fue.titulo}</h2><p>{directo.length ? t.fue.esperaD : t.fue.espera}</p><Link className="b sec" to="/salidas">{t.fue.irSalidas}</Link></section>}
+      {!hecho && !ev.ejemplo && ev.fecha >= hoyIso() && !directo.length && <Previo ev={ev} />}
+      {!hecho && !ev.ejemplo && <Meteo ev={ev} />}
       {HAY_NUBE && <section className="banda compartir"><h2>{t.directo.titulo}</h2><p>{t.directo.ofrece}</p><Link className="b" to={ev.nube ? `/directo/${ev.nube}` : `/evento/${ev.id}/directo`}>{ev.nube ? t.directo.abrir : t.directo.compartir}</Link></section>}
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
 

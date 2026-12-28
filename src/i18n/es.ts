@@ -217,6 +217,23 @@ export const es = {
     aviso: 'Al cambiar el GPX, los puntos que queden más allá de la nueva meta se quitarán.',
     e: { gpx: 'Elige el archivo GPX del recorrido.', 'no-es-gpx': 'Este archivo no es un GPX válido. Descárgalo otra vez y comprueba que termina en .gpx.', 'sin-recorrido': 'El GPX no contiene un recorrido. Puede que solo tenga puntos sueltos.', nombre: 'Escribe el nombre del evento.', fecha: 'Elige la fecha.', salida: 'Indica la hora de salida.', objetivo: 'Escribe un tiempo entre 10 minutos y 72 horas.', guardar: 'No se ha podido guardar en este dispositivo. Libera espacio y vuelve a intentarlo.' },
   },
+  previo: {
+    titulo: 'Antes de salir', objetivo: 'Tu objetivo', referencia: 'Tu referencia', sinObjetivo: 'Ponle un tiempo a este evento, en Editar, y verás a qué hora pasas por cada punto.', pon: 'Úsalo para ponerte un tiempo, en Editar.',
+    parecidas: (n: number, m: string, b: string) => `En el último año has hecho ${n} salidas parecidas por aquí: ${m} de media y ${b} la mejor, llevadas a esta distancia.`,
+    reto: { comodo: (o: string) => `Tu objetivo, ${o}, es más tranquilo que tu media.`, media: (o: string) => `Tu objetivo, ${o}, es lo que sueles hacer.`, exigente: (o: string) => `Tu objetivo, ${o}, es exigente, pero ya lo has hecho.`, record: (o: string) => `Tu objetivo, ${o}, sería tu mejor marca del año.` },
+    subida: (a: string, b: string) => `Subida del km ${a} al ${b}`, sueles: (n: number, m: string, b: string) => `La has subido en ${n} salidas este último año: ${m} de media y ${b} la mejor.`, plan: (x: string) => `El plan te da ${x}.`,
+    desfase: (x: string, antes: boolean) => (antes ? `Si vas como siempre, llegarás arriba unos ${x} por delante y lo irás perdiendo después. No aflojes por eso.` : `Si vas como siempre, llegarás arriba unos ${x} por detrás y lo irás recuperando después. No te agobies.`),
+    frescura: (x: string) => `Frescura prevista: ${x}`, llegas: { fresco: 'Llegarás fresco.', normal: 'Llegarás equilibrado, ni fresco ni cargado.', cargado: 'Llegarás con fatiga acumulada.', muy: 'Llegarás con mucha fatiga acumulada.' }, descansa: 'Si quieres ir fuerte, baja la carga los días de antes.', calienta: 'Sal suave y decide el ritmo según te notes al calentar.',
+    vatios: 'Potenciómetro', directo: 'El directo', directoTx: 'Todavía no está activado, así que nadie puede seguirte. Actívalo la víspera y comprueba que a alguien le funciona el enlace.', nota: 'Sale de tus salidas y de tu carga. Es orientativo y no es un consejo médico.',
+  },
+  meteo: {
+    titulo: 'El tiempo en tu evento', trayendo: 'Consultando la previsión.', lejos: 'La previsión aparecerá aquí cuando falten unos 9 días.', mal: 'No se ha podido consultar la previsión. Comprueba tu conexión.',
+    sitio: { salida: 'Salida', alto: 'Lo más alto', meta: 'Meta' }, alto: (m: string) => `Lo más alto, ${m} m`, cielo: { sol: 'Despejado', claros: 'Nubes y claros', nubes: 'Nublado', niebla: 'Niebla', lluvia: 'Lluvia', tormenta: 'Tormenta', nieve: 'Nieve' },
+    rumbos: ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'], sopla: (v: string, d: string) => `Viento de ${v} km/h del ${d}`, flojo: 'Viento flojo: apenas lo notarás.',
+    viento: (v: string, a: 'cara' | 'favor' | 'lado', b: 'cara' | 'favor' | 'lado', alto: boolean) => { const n = { cara: 'de cara', favor: 'a favor', lado: 'cambiante' }, m = alto ? 'el punto más alto' : 'la mitad del recorrido'; return a === b ? `Viento de hasta ${v} km/h, ${n[a]} casi todo el recorrido.` : `Viento de hasta ${v} km/h: ${n[a]} hasta ${m} y ${n[b]} desde ahí a meta.`; },
+    llueve: 'Se espera lluvia: lleva chubasquero y cuidado en las bajadas.', frio: (g: string, s: string) => `Arriba habrá ${g}°. Bajando a 40 km/h los notarás como ${s}°: lleva cortavientos.`, capa: 'Lleva una capa fina para la bajada.', calor: 'Hará calor: sal con agua de sobra.', noche: (h: string) => `Se hace de noche a las ${h}: lleva luces.`,
+    nota: 'A la hora a la que pasarás por cada sitio, según tu objetivo. Previsión de', notaSin: 'Sin tiempo objetivo, las horas se calculan a 22 km/h. Previsión de', pronto: 'Aún puede cambiar: vuelve a mirarla la víspera.',
+  },
   evento: {
     noExiste: 'Este evento ya no existe en este dispositivo.', salida: (h: string) => `Salida a las ${h}`,
     km: 'Distancia', desnivel: 'Desnivel', puertos: 'Puertos', objetivo: 'Objetivo', sinObjetivo: 'Sin definir',
