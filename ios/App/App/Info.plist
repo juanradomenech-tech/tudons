@@ -53,6 +53,8 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Para que las personas que invites te sigan en directo durante la marcha. Solo mientras compartes tu posición, también con la pantalla apagada.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Para enseñarte las fases de tu sueño minuto a minuto. Tudons solo las lee y no salen de este iPhone.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Solo si eliges hacer una foto al importar un archivo.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

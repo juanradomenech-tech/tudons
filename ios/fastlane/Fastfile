@@ -30,12 +30,16 @@ platform :ios do
     upload_to_testflight(api_key: api_key, ipa: "build/export/App.ipa", skip_waiting_for_build_processing: true)
   end
 
-  # Crea el App ID si no existe y le activa «Entrar con Apple».
+  # Crea el App ID si no existe y le activa «Entrar con Apple» y Apple Salud (solo lectura del sueño).
   private_lane :registrar_identificador do
     bid = Spaceship::ConnectAPI::BundleId.find(APP_ID) || Spaceship::ConnectAPI::BundleId.create(name: "Tudons", platform: "IOS", identifier: APP_ID)
     unless (bid.get_capabilities rescue []).map(&:capability_type).include?("APPLE_ID_AUTH")
       bid.create_capability("APPLE_ID_AUTH", settings: [{ key: "APPLE_ID_AUTH_APP_CONSENT", options: [{ key: "PRIMARY_APP_CONSENT" }] }])
       ENV["MATCH_FORCE"] = "1" # el perfil tiene que incluir el permiso nuevo
+    end
+    unless (bid.get_capabilities rescue []).map(&:capability_type).include?("HEALTHKIT")
+      bid.create_capability("HEALTHKIT")
+      ENV["MATCH_FORCE"] = "1"
     end
   end
 end

@@ -72,6 +72,7 @@
 - Comprobado el 27-12-2026 con datos reales: 14 de 14 salidas coinciden al minuto con su entreno. App de WHOOP en «Sandbox»: 10 personas; con 5 conectadas se puede pedir la ampliación a 100.
 - Error 400 «Cookie Too Large» en api.prod.whoop.com: se arregla borrando las cookies de whoop.com del navegador.
 - Se trae todo el historial y todos los campos de la API (también pasos y medidas). Al añadir un campo, subir `VERSION` en `functions/whoop.js` y se vuelve a traer todo.
+- **La API de WHOOP no da la noche por tramos**, solo el total de cada fase (comprobado el 28-12-2026). El gráfico de la noche (`Hipnograma`) sale de Apple Salud (`TudonsSalud`, `lib/salud.ts`, `core/noche.ts`): solo lectura, solo en la app, sin guardar ni enviar nada. En la web se ven los totales. Nunca se dibuja una noche inventada. Si reloj y WHOOP escriben la misma noche, se usa la fuente con más tramos.
 - **Healthspan (edad WHOOP y ritmo de envejecimiento) no está en la API** (comprobado el 27-12-2026 en su OpenAPI y su lista de cambios): se apunta a mano en `healthspan/{uid}/{fecha}`.
 - Pruebas: `pruebas/whoop.test.ts` y `pruebas/web/whoop.py` (`VITE_NUBE=local`).
 
@@ -82,7 +83,7 @@
 - `iphone.yml` (rama `iphone`): compila para el simulador sin firmar y deja capturas en la rama `capturas-iphone`. `testflight.yml`: firma y sube; se lanza a mano y necesita los secretos. `GoogleService-Info.plist` nunca se guarda en el repo: lo coloca `scripts/ios_firebase.py`.
 - **TestFlight (decisión de Juanra, 27-12-2026):** se firma desde la rama `tudons` del repo privado `personal-health`, que tiene los secretos y `GoogleService-Info.plist`. Para subir una versión: poner en `version.txt` el commit de este repo y hacer push a esa rama. App Store Connect 6852866076, SKU `tudons-ios`; grupo interno «Juanra» con distribución automática. App de Firebase para iOS: `1:797921164859:ios:177e92dca9b219ce3de61e`.
 - La CLI de Capacitor pide Node 24. Compilado y abierto en simulador el 27-12-2026; sin probar en un iPhone real.
-- Pendiente: avisos push, enlaces universales, borrado del chat a los 30 días y Apple Salud.
+- Pendiente: avisos push, enlaces universales, borrado del chat a los 30 días, y pasar a la cuenta las noches de Apple Salud para verlas en la web (pide permiso aparte).
 
 ## Copia de datos
 - Perfil → «Guardar copia» crea un ZIP con eventos, salidas (con sus originales) y perfil; «Recuperar copia» añade lo que falte, sin cambiar lo que hay. Prueba: `pruebas/web/copia.py`.

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Dato } from '../componentes/Dato';
 import { Forma } from '../componentes/Forma';
 import { Healthspan } from '../componentes/Healthspan';
+import { Sueno } from '../componentes/Sueno';
 import { Tendencia, type Punto } from '../componentes/Tendencia';
 import { ConexionWhoop } from '../componentes/Whoop';
 import { t } from '../i18n/es';
@@ -23,26 +24,24 @@ export function Cuerpo() {
   const { n, uid, cargando } = useSesion(), w = useWhoop();
   useEffect(() => { document.title = `${T.titulo} · ${t.app}`; }, []);
   return <main className="hoja cuerpo-p"><h1>{T.titulo}</h1><p className="entradilla">{T.intro}</p>
-    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Forma w={w} /><Datos w={w} /></> : <Healthspan />}<ConexionWhoop /></>}
+    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Forma w={w} /><Datos w={w} /></> : <><Sueno /><Healthspan /></>}<ConexionWhoop /></>}
     {n === null && !cargando && <p className="error">{t.nube.sinConexion}</p>}</main>;
 }
 function Datos({ w }: { w: DatosWhoop }) {
   const l = useMemo(() => diasOrdenados(w), [w]), [per, setPer] = useState(90), [cur, setCur] = useState<number | null>(null), [ver, setVer] = useState(8);
   const series = useMemo(() => M.map((m) => ({ m, p: l.flatMap((d): Punto[] => { const v = m.f(d); return typeof v === 'number' ? [{ t: d.s?.fin ?? d.c!.ini! + DIA / 3, v }] : []; }) })).filter((x) => x.p.length > 1), [l]);
   const entr = useMemo(() => Object.entries(w.entrenos ?? {}).filter(([, e]) => e.ini && e.fin).sort(([, a], [, b]) => b.ini! - a.ini!), [w]);
-  const i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return <Healthspan />;
+  const i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return <><Sueno /><Healthspan /></>;
   const d = l[i], ant = l.slice(i + 1, i + 31), dia = diaLocal((d.s?.fin ?? d.c!.ini!) / 1000), hoy = dia === diaLocal(Date.now() / 1000), s = d.s;
   const m30 = (k: string) => { const m = med(k), v = mediaDe(ant, m.f); return v === null ? '' : `. ${W.media(`${m.tx(v)}${m.u ? `\u00a0${m.u}` : ''}`)}`; };
   const caja = (k: string, v: number | undefined, nombre?: string) => v === undefined ? null : <Dato key={k} n={(nombre ?? med(k).n) + m30(k)} v={med(k).tx(v)} u={med(k).u || undefined} />;
   const ahora = Date.now(), primero = Math.min(...l.filter((x) => x.r || x.s).map((x) => x.c!.ini!)), desde = per ? Math.max(primero, ahora - per * DIA) : primero;
-  const fases = [s?.lig, s?.prof, s?.rem, s?.des], tot = fases.reduce<number>((a, b) => a + (b ?? 0), 0), tope = Math.max(1, ...fases.map((x) => x ?? 0));
-  const noche = ([[T.rend, s?.rend !== undefined && `${ent(s.rend)} %`], [T.nec, s?.nec && `${h(s.nec)} h`], [T.deu, s?.deu !== undefined && `${h(s.deu)} h`], [T.ef, s?.ef !== undefined && `${ent(s.ef)} %`], [T.cons, s?.cons !== undefined && `${ent(s.cons)} %`], [T.int, s?.int !== undefined && ent(s.int)], [T.cic, s?.cic !== undefined && ent(s.cic)]] as [string, string | false | 0 | undefined][]).filter((x) => x[1]);
+  const noche = ([[T.rend, s?.rend !== undefined && `${ent(s.rend)} %`], [T.nec, s?.nec && `${h(s.nec)} h`], [T.deu, s?.deu !== undefined && `${h(s.deu)} h`], [T.ef, s?.ef !== undefined && `${ent(s.ef)} %`], [T.cons, s?.cons !== undefined && `${ent(s.cons)} %`], [T.int, s?.int !== undefined && ent(s.int)], [T.cic, s?.cic !== undefined && ent(s.cic)]] as [string, string | false | 0 | undefined][]).filter((x): x is [string, string] => !!x[1]);
   const lim = [ahora - 30 * DIA, ahora - 60 * DIA], en = (a: number, b: number) => l.filter((x) => x.c!.ini! >= a && x.c!.ini! < b), cols = [en(lim[0], ahora), en(lim[1], lim[0]), l], sie = Object.values(w.siestas ?? {}).filter((x) => (x.ini ?? 0) > lim[0] && x.dur), b = w.cuerpo;
   return <>
     <section className="bloque"><h2>{hoy ? W.hoy : W.dia(fechaCorta(dia))}</h2><dl className="datos">{caja('rec', d.r?.p)}{caja('vfc', d.r?.vfc)}{caja('rep', d.r?.rep)}{caja('sue', s?.dur, W.sueno)}</dl>
       <dl className="datos segunda">{caja('esf', d.c?.esf, d.c?.fin ? T.esf : T.esfHoy)}{caja('pas', d.c?.pas)}{caja('kcal', d.c?.kj === undefined ? undefined : kcal(d.c.kj))}{caja('resp', s?.resp)}{caja('o2', d.r?.o2)}{caja('piel', d.r?.piel)}</dl><p className="ayuda">{W.segun}</p></section>
-    {s && tot > 0 && <section className="bloque dos-col"><h2>{T.sueno}</h2><div>{s.ini && s.fin && <p>{T.horario(horaLocal(s.ini / 1000), horaLocal(s.fin / 1000))}. {T.dormido}: {h(s.dur ?? 0)} h.</p>}<ul className="zonas">{fases.map((x, j) => x === undefined ? null : <li key={j}><span>{T.fases[j]}</span><b>{h(x)}<small>{Math.round((x / tot) * 100)} %</small></b><i style={{ ['--v' as string]: `${(x / tope) * 100}%` }} /></li>)}</ul></div>
-      <table className="tabla sueltos"><tbody>{noche.map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody></table></section>}
+    <Sueno s={s} tabla={noche} />
     <Healthspan />
     <section className="bloque"><h2>{T.evolucion}</h2><div className="elige" role="group" aria-label={T.periodo}>{[30, 90, 365, 0].map((x) => <button key={x} aria-pressed={per === x} onClick={() => { setPer(x); setCur(null); }}>{T.p[x]}</button>)}</div>{ahora - desde > 120 * DIA && <p className="ayuda">{T.semanal}</p>}
       <div className="graficas tendencias">{series.map(({ m, p }) => <Tendencia key={m.k} titulo={m.n} unidad={m.u} p={p} desde={desde} hasta={ahora} texto={m.tx} desdeCero={m.cero} cur={cur} onCur={setCur} conFechas />)}</div></section>
