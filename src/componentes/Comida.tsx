@@ -13,12 +13,17 @@ import type { PorZonas } from './Meteo';
 const T = t.comida, L = (x: number) => String(Math.round(x * 10) / 10).replace('.', ','), dia = (f: string, n: number) => new Intl.DateTimeFormat(t.local, { weekday: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.parse(`${f}T12:00Z`) - n * 864e5)), reloj = (m: number) => { const x = (m + 1440) % 1440; return `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`; };
 /** Peso para las cantidades: el del perfil o, si no está, el de WHOOP. */
 export const usePeso = (yo: Ciclista | null) => { const w = useWhoop(); return yo?.peso ?? w?.cuerpo?.peso ?? null; };
-/** Qué comer y beber los días de antes, esa mañana, en marcha y al acabar. */
-export function Comida({ ev, mt, onKm, onBuscar }: { ev: Evento; mt: PorZonas | null; onKm: (km: number) => void; onBuscar: () => void }) {
+/** El plan de un evento, con el peso, la previsión y los ajustes de cada uno. null mientras se lee. */
+export function useComida(ev: Evento, mt: PorZonas | null) {
   const [yo, setYo] = useState<Ciclista | null>(null), lee = () => { leerCiclista().then(setYo, () => {}); }; useEffect(() => { lee(); return alLlegar(lee); }, []);
-  const kg = usePeso(yo), a = useMemo(() => ajustes(yo), [yo]), temp = mt ? Math.max(...mt.l.map((x) => x.temp)) : null, p = useMemo(() => planComida(ev, kg, temp ?? 20, a), [ev, kg, temp, a]); if (!yo) return null;
-  const c = carga(ev), hora = (s: number) => horaDePaso(ev.salida, s).hora, cambia = async (x: Partial<Ajustes>) => { setYo({ ...yo, come: { ...a, ...x } }); await guardarCome({ ...a, ...x }); }, hoy = hoyIso() === ev.fecha, corto = p.gh === 0;
-  const filas = [...p.tomas.map((x) => ({ k: `t${x.seg}`, km: x.km, seg: x.seg, b: T.toma(x.g), s: x.solido ? T.solido : T.gel, agua: false })), ...p.rellenos.map((x) => ({ k: `r${x.id}`, km: x.km, seg: x.seg, b: T.rellena(ent(x.ml)), s: x.nombre, agua: true }))].sort((x, y) => x.seg - y.seg);
+  const kg = usePeso(yo), a = useMemo(() => ajustes(yo), [yo]), temp = mt ? Math.max(...mt.l.map((x) => x.temp)) : null, p = useMemo(() => planComida(ev, kg, temp ?? 20, a), [ev, kg, temp, a]);
+  return yo ? { p, kg, a, temp, cambia: async (x: Partial<Ajustes>) => { setYo({ ...yo, come: { ...a, ...x } }); await guardarCome({ ...a, ...x }); } } : null;
+}
+/** Qué comer y beber los días de antes, esa mañana, en marcha y al acabar. */
+export function Comida({ ev, m, onKm, onBuscar }: { ev: Evento; m: NonNullable<ReturnType<typeof useComida>>; onKm: (km: number) => void; onBuscar: () => void }) {
+  const { p, kg, a, temp, cambia } = m;
+  const c = carga(ev), hora = (s: number) => horaDePaso(ev.salida, s).hora, hoy = hoyIso() === ev.fecha, corto = p.gh === 0;
+  const filas = [...p.tomas.map((x) => ({ k: `t${x.seg}`, km: x.km, seg: x.seg, b: T.toma(x.g), s: T.que[x.que], agua: false })), ...p.rellenos.map((x) => ({ k: `r${x.id}`, km: x.km, seg: x.seg, b: T.rellena(ent(x.ml)), s: x.nombre, agua: true }))].sort((x, y) => x.seg - y.seg);
   const antes = c.length ? (() => { const g = kg ? gramos(c[0].gkg, kg) : null; return { b: c.map((x) => dia(ev.fecha, x.faltan)).join(' y '), tx: `${g ? T.carga(ent(g[0]), ent(g[1]), ent(Math.round((g[0] + g[1]) / 100) * 10)) : T.cargaKg(c[0].gkg[0], c[0].gkg[1])} ${T.fibra}` }; })() : { b: dia(ev.fecha, 1), tx: T.sinCarga };
   const pasos = [...(hoy ? [] : [antes]), { b: T.alas(reloj(p.previa.min)), tx: `${p.previa.g ? T.previa(p.previa.horas, ent(p.previa.g)) : T.previaKg(p.previa.horas, L(p.previa.gkg))}${p.previa.ml ? ` ${T.previaAgua(ent(p.previa.ml))}` : ''}` }, ...(p.justo ? [{ b: T.justoT, tx: T.justo(TOMA) }] : []),
     { b: T.marcha, tx: corto ? T.corto(p.nal > 0) : [T.bebe(ent(p.mlh / 4)), p.tomas.length ? T.come(p.tomas.length) : T.soloBebida].join(' ') }, { b: T.luegoT, tx: p.luego ? (p.luego.g ? T.luego(ent(p.luego.g), ent(p.luego.prot!)) : T.luegoKg) : T.luegoCorto }];
