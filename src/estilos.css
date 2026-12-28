@@ -186,3 +186,4 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
 /* El gráfico del pico, por meses, quincenas o semanas, se desplaza de lado: rueda .pi-r y el dibujo va fijo dentro. */
 .pi-r { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; } .pi-r::-webkit-scrollbar { display: none; } .pico .pi-r svg { display: block; position: sticky; left: 0; touch-action: pan-x pan-y; cursor: grab; user-select: none; -webkit-user-select: none; } .pico .pi-r svg:active { cursor: grabbing; }
 .pi-b.va { cursor: pointer; } @media (hover: hover) { .pi-b.va:hover { stroke: #fff; stroke-width: 2; } }
+.prep { padding-bottom: 28px; } .prep .frases { margin: 10px 0 0; } .prep .zonas li > span small { display: block; margin: 0; } .wh-salida .tabla td small { display: block; color: var(--b70); }

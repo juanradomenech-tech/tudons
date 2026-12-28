@@ -4,6 +4,8 @@ import { t } from '../i18n/es';
 import { apuntarBorrado, haCambiado } from './cambios';
 import { nuevoId } from './eventos';
 import { omitirGarmin } from './omitidas';
+import { hoyIso } from './formato';
+import { cambiaPico } from './preparacion';
 
 export interface Salida {
   id: string; inicio: number; nombre: string; grabaciones: Grabacion[];
@@ -139,7 +141,7 @@ export const guardarCiclista = async (c: Ciclista, mod?: number) => { await set(
 export const guardarTest = async (x: { dia: string; w: number; id: string }) => { const { mod: _, ...yo } = await leerCiclista(), tests = [...(yo.tests ?? []).filter((q) => q.id !== x.id && q.dia !== x.dia), { ...x, w: Math.round(x.w) }].sort((a, b) => (a.dia < b.dia ? -1 : 1)), nuevo = tests[tests.length - 1].id === x.id && Date.now() - Date.parse(x.dia) < 42 * 864e5; await guardarCiclista({ ...yo, tests, ...(nuevo ? { ftp: Math.round(x.w * 0.95) } : {}) }); };
 export const quitarTest = async (id: string) => { const { mod: _, ...yo } = await leerCiclista(); await guardarCiclista({ ...yo, tests: (yo.tests ?? []).filter((q) => q.id !== id) }); };
 /** Cambia la fecha del pico sin tocar el resto del perfil. */
-export const guardarPico = async (pico: Ciclista['pico']) => { const { mod: _, ...yo } = await leerCiclista(); await guardarCiclista({ ...yo, pico: pico ?? null }); };
+export const guardarPico = async (pico: Ciclista['pico']) => { const { mod: _, ...yo } = await leerCiclista(); await guardarCiclista({ ...yo, pico: pico ? cambiaPico(yo.pico, pico, hoyIso()) : null }); };
 /** Lo que se deduce de las salidas cuando el perfil está vacío. Los ejemplos no cuentan. */
 export function deducir(ss: Salida[], ejemplo = false) {
   const v = ss.filter((s) => !s.ejemplo === !ejemplo), hace90 = Date.now() / 1000 - 90 * 86400, fc = v.map((s) => s.resumen.fcMax).filter((x) => !Number.isNaN(x));

@@ -179,6 +179,12 @@ export const es = {
     colT: ['Día', '20 minutos', 'FTP', ''], quitaT: 'Quitar', pasados: 'Añadir un esfuerzo a tope que ya hiciste', pasadosTx: 'Son tus mejores 20 minutos de cada época. Marca solo los que hiciste a tope: si no lo fueron, el plan aprendería mal.', sinDudas: 'No queda ninguna salida por revisar.', duda: (w: string) => `${w} W en 20 minutos. ¿Fue a tope?`, fueTest: (w: string) => `Sí, y usar ${w} W de FTP`, fueTope: 'Sí, fue a tope', noTest: 'No',
     apunta: 'Llegar a mi pico en este evento', mueve: (d: string) => `Mover mi pico a este evento (ahora, el ${d})`, yaApunta: 'Tu pico de forma está puesto en este evento.', verPlan: 'Ver el plan',
   },
+  prep: {
+    titulo: 'Esta salida en tu preparación', llegabas: { fresco: 'Llegabas fresco.', normal: 'Llegabas equilibrado, ni fresco ni cargado.', cargado: 'Llegabas con fatiga acumulada.', muy: 'Llegabas con mucha fatiga acumulada.' }, luego: (x: string) => `Al acabar el día: ${x}`,
+    carga: (x: string) => `${x} puntos de carga.`, frente: (x: string, d: number, m: string) => `${x} puntos de carga: ${Math.abs(d) < 5 ? 'como tus salidas' : `un ${Math.abs(d)} % ${d > 0 ? 'más' : 'menos'} que tus salidas`} de las seis semanas anteriores (${m} de media).`, estimada: 'Es una estimación por la duración, porque no tiene vatios.', cargaEst: 'Carga estimada por la duración',
+    plan: 'El plan y lo que hiciste', tocaba: 'Tocaba', hiciste: (n: number) => (n > 1 ? `Hiciste, en ${n} salidas` : 'Hiciste'), sueles: (p: number) => `Sueles: ${p} %`,
+    cumple: (tipo: string, r: number | null) => (tipo === 'evento' ? 'Era día de evento.' : r === null ? 'Era día de descanso. El plan ya cuenta con lo que hiciste.' : r > 1.2 ? `Un ${Math.round((r - 1) * 100)} % más de lo previsto. El plan ya lo tiene en cuenta.` : r < 0.8 ? `Un ${Math.round((1 - r) * 100)} % menos de lo previsto. No hace falta recuperarlo: el plan ya lo tiene en cuenta.` : 'Prácticamente lo previsto.'),
+  },
   indice: { titulo: 'Ir a', hoy: 'Hoy', pico: 'Pico', sueno: 'Sueño', carga: 'Carga', forma: 'Forma', anios: 'Años', potencia: 'Potencia' },
   avisos: { vale: 'Entendido', vatios: (n: number) => `Tus últimas ${n} salidas no tienen vatios. Revisa la pila del potenciómetro y que tu ciclocomputador lo encuentre.`, noche: (d: string) => `WHOOP no trae tu sueño desde el ${d}. Abre su app para que se sincronice.` },
   curva: {

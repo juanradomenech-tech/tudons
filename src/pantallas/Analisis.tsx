@@ -5,9 +5,11 @@ import { t } from '../i18n/es';
 import { crono, diaLocal, duracion, ent, fechaCorta, fechaLarga, horaLocal, horasMin, km1, pct } from '../lib/formato';
 import { borrarSalida, deducir, diferenciaPulso, guardarSalida, leerCiclista, leerSalidas, leerSeries, type Salida } from '../lib/salidas';
 import { alLlegar } from '../lib/cambios';
+import { cargas } from '../lib/forma';
 import { Dato } from '../componentes/Dato';
 import { Dialogo } from '../componentes/Dialogo';
 import { Grafica } from '../componentes/Grafica';
+import { Preparacion } from '../componentes/Preparacion';
 import { SalidaWhoop } from '../componentes/Whoop';
 import { diaDe, entrenoDe, useWhoop } from '../lib/whoop';
 import { Perfil } from '../componentes/Perfil';
@@ -48,6 +50,7 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
   const zW = useMemo(() => (ftp && hay(r.wMedia) ? tiempoEnZonas(porSegundo(d.t, d.w), ftp, LIMITES_W) : null), [d, ftp]);
   const cg = ftp && hay(r.wNorm) ? carga(r.wNorm, ftp, r.marcha) : null, puertos = r.puertos.map((p) => ({ p, c: comparar(p, otras) }));
 
+  const todas = useMemo(() => [s, ...otras], [s, otras]), cs = useMemo(() => cargas(todas, ftp), [todas, ftp]), est = cg ? null : cs.find((c) => c.t === s.inicio * 1000) ?? null;
   const wh = useWhoop(!s.ejemplo), we = entrenoDe(wh, s), wd = diaDe(wh, s);
   const frases: string[] = [];
   if (cg) frases.push(T.ritmoTxt(T.ritmo[cg.intensidad < 0.7 ? 0 : cg.intensidad < 0.83 ? 1 : cg.intensidad < 0.95 ? 2 : 3], `${ent(cg.intensidad * 100)} %`, ent(cg.carga), ftpDe === 'estimado'));
@@ -84,14 +87,15 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
         <dl className="datos">
           {r.distanciaKm >= 0.1 && <Dato n={T.distancia} v={km1(r.distanciaKm)} u="km" />}{rec && r.desnivel !== null && <Dato n={T.desnivel} v={ent(r.desnivel)} u="m" />}<Dato n={T.marcha} v={horasMin(r.marcha)} u="h" />{r.velMedia >= 1 && <Dato n={T.media} v={km1(r.velMedia)} u="km/h" />}
         </dl>
-        {(hay(r.fcMedia) || hay(r.wMedia) || we?.med) && <dl className="datos segunda">
+        {(hay(r.fcMedia) || hay(r.wMedia) || we?.med || est) && <dl className="datos segunda">
           {hay(r.fcMedia) && <Dato n={`${T.pulso}. ${T.pulsoMax(ent(r.fcMax))}`} v={ent(r.fcMedia)} u="lpm" />}
           {!hay(r.fcMedia) && we?.med && <Dato n={`${T.pulso} (WHOOP)${we.max ? `. ${T.pulsoMax(ent(we.max))}` : ''}`} v={ent(we.med)} u="lpm" />}
-          {hay(r.wMedia) && <Dato n={T.vatios} v={ent(r.wMedia)} u="W" />}{hay(r.wNorm) && <Dato q="norm" n={T.norm} v={ent(r.wNorm)} u="W" />}{cg && <Dato q="carga" n={T.carga} v={ent(cg.carga)} />}{hay(r.wMedia) && <Dato q="kj" n={T.kj} v={ent(r.kj)} u="kJ" />}
+          {hay(r.wMedia) && <Dato n={T.vatios} v={ent(r.wMedia)} u="W" />}{hay(r.wNorm) && <Dato q="norm" n={T.norm} v={ent(r.wNorm)} u="W" />}{cg && <Dato q="carga" n={T.carga} v={ent(cg.carga)} />}{est && <Dato q="carga" n={t.prep.cargaEst} v={ent(est.v)} />}{hay(r.wMedia) && <Dato q="kj" n={T.kj} v={ent(r.kj)} u="kJ" />}
         </dl>}
         {frases.length > 0 && <ul className="frases">{frases.map((f) => <li key={f}>{f}</li>)}</ul>}
       </header>
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
+      {!s.ejemplo && <Preparacion s={s} d={d} ss={todas} cs={cs} yo={yo} w={wh} ftp={ftp} fcMax={fcMax} />}
       {wh && <SalidaWhoop w={wh} e={we} d={wd} inicio={s.inicio} />}
       <section className="banda" aria-label={T.graficas}>
         {conPerfil ? <Perfil r={rec!.r} puntos={[]} km={cur} onKm={setCur} onPunto={() => {}} /> : <p className="lectura"><span>{T.ayuda}</span></p>}

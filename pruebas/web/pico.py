@@ -3,6 +3,7 @@ import datetime as D, json, pathlib, sys
 from playwright.sync_api import sync_playwright, expect
 R = pathlib.Path(__file__).parent.parent / "fit-web"; U = "http://localhost:4173/#/"; CAP = sys.argv[1] if len(sys.argv) > 1 else "/tmp"; expect.set_options(timeout=20000)
 METE = """async () => { for (const { name } of await indexedDB.databases()) { if (name !== 'tudons-salidas') continue; const d = await new Promise((r) => { const q = indexedDB.open(name); q.onsuccess = () => r(q.result); }), o = d.transaction('salidas', 'readwrite').objectStore('salidas'), l = await new Promise((r) => { const q = o.getAll(); q.onsuccess = () => r(q.result); }), x = l.find((y) => y?.resumen); for (let m = 1; m < 200; m++) { if (m % 7 === 3) continue; const z = structuredClone(x); z.id = 'u' + m; z.inicio = Date.now() / 1000 - m * 86400; z.resumen.wNorm = 170 + (m % 5) * 5; z.resumen.marcha = 3600 * (1 + (m % 3) * 0.4); z.resumen.mejores = { ...z.resumen.mejores, 1200: m === 2 ? 300 : 170 + (m % 5) * 3 }; o.put(z, z.id); } await new Promise((r) => (o.transaction.oncomplete = r)); } }"""
+HOY = METE.replace("for (let m = 1; m < 200; m++) { if (m % 7 === 3) continue;", "for (const m of [0, 4]) {").replace("z.id = 'u' + m;", "z.id = m ? 'usin' : 'u0';").replace("m * 86400;", "m * 86400 - (m ? 9000 : 600);").replace("o.put(z, z.id)", "if (m) z.resumen.wNorm = z.resumen.wMedia = NaN; o.put(z, z.id)")
 with sync_playwright() as pw:
     b = pw.chromium.launch(); fallos = []
     for w in (360, 1280):
@@ -30,5 +31,12 @@ with sync_playwright() as pw:
         expect(q).to_contain_text("300 W en 20 minutos. ¿Fue a tope?"); expect(q).to_contain_text("Todavía no tienes tests este año"); q.get_by_role("button", name="Sí, y usar 285 W de FTP").click(); expect(q).to_contain_text("Tienes 1 test este año"); expect(q).to_contain_text("285 W"); expect(q.locator("> .pi-q")).to_have_count(0); assert not p.evaluate("document.documentElement.scrollWidth > innerWidth"); q.screenshot(path=f"{CAP}/pico-{w}.png")
         # Guardar el perfil no borra el plan
         p.goto(U + "perfil"); expect(p.get_by_label("FTP (vatios)")).to_have_value("285"); p.get_by_label("Peso (kg)").fill("61"); p.get_by_role("button", name="Guardar", exact=True).first.click(); expect(p.get_by_text("Guardado.")).to_be_visible(); p.goto(U); p.reload(); expect(q).to_contain_text("Faltan 60 días"); expect(q).to_contain_text("Tienes 1 test este año")
+        # La salida, dentro de la preparación: la de hoy con lo que tocaba; la de ayer, sin plan; y la que no tiene vatios, con la carga estimada
+        p.evaluate(HOY); p.reload(); pr = p.locator(".prep")
+        for k_, si in (("u0", True), ("u1", False), ("usin", False)):
+            p.goto(U + f"salida/{k_}"); expect(pr).to_contain_text("Esta salida en tu preparación"); expect(pr).to_contain_text("Llegabas"); expect(pr.locator(".datos dd")).to_have_count(4); (expect(pr).to_contain_text("Tocaba") if si else expect(pr.get_by_text("Tocaba")).to_have_count(0)); expect(pr).to_contain_text("seis semanas anteriores")
+            if k_ == "usin": expect(pr).to_contain_text("Es una estimación por la duración"); expect(p.locator(".cab")).to_contain_text("Carga estimada por la duración")
+            assert "NaN" not in pr.inner_text(), pr.inner_text(); assert not p.evaluate("document.documentElement.scrollWidth > innerWidth"); p.wait_for_timeout(700); pr.screenshot(path=f"{CAP}/prep-{k_}-{w}.png")
+        p.goto(U); p.reload(); expect(q).to_contain_text("Faltan 60 días")
         q.get_by_role("button", name="Cambiar el plan").click(); expect(q.locator(".elige [aria-pressed=true]")).to_have_count(6); q.get_by_role("button", name="Cancelar").click(); q.get_by_role("button", name="Quitar el plan").click(); q.get_by_role("button", name="Sí, quitarlo").click(); expect(q.get_by_role("button", name="Calcular mi plan")).to_be_visible()
     assert not fallos, fallos; print("pico bien")

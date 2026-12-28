@@ -6,21 +6,18 @@ import { forma } from '../lib/forma';
 import { diaLocal, diasHasta, ent, horasMin, hoyIso } from '../lib/formato';
 import { hechosHoy } from '../lib/realizado';
 import { aprende, cargaDia, diasUsuales, dudosas, extremos, historia, hoyToca, MIN_TESTS, planear, suaviza, ventana, type Vista as Zoom, type Aprendido, type DiaPlan, type Pico, type Plan, type Modelo, type Tipo } from '../lib/pico';
+import { fijosDe, horasSem, ritmo } from '../lib/preparacion';
 import { deducir, guardarPico, guardarTest, quitarTest } from '../lib/salidas';
 import type { DatosWhoop } from '../lib/whoop';
 import { Que } from './Duda';
 import type { Cargas } from './Forma';
 import { useAncho } from './Perfil';
 const T = t.pico, DIA = 864e5, f = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(t.local, { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00Z`)), corta = (d: string) => f(d, { day: 'numeric', month: 'short' }), mas = (d: string, n: number) => new Date(Date.parse(`${d}T00:00Z`) + n * DIA).toISOString().slice(0, 10);
-/** Carga por hora habitual: los últimos 90 días o, si apenas hay, todo. */
-const ritmo = ({ ss, cs }: Cargas) => { const de = (d: number) => { const a = Date.now() - d * DIA, c = cs.filter((x) => x.t > a).reduce((q, x) => q + x.v, 0), h = (ss ?? []).filter((s) => s.inicio * 1000 > a).reduce((q, s) => q + s.resumen.marcha / 3600, 0); return h > 5 ? c / h : 0; }; return de(90) || de(36500); };
-const horasSem = ({ ss }: Cargas) => (ss ?? []).filter((s) => s.inicio * 1000 > Date.now() - 42 * DIA).reduce((q, s) => q + s.resumen.marcha / 3600, 0) / 6;
-
 /** El plan de carga hasta el día elegido, y lo que toca hoy. */
 export function PicoForma({ c, w }: { c: Cargas; w?: DatosWhoop | null }) {
-  const { ss, cs, yo } = c, hoy = hoyIso(), [evs, setEvs] = useState<Evento[] | null>(null), [edita, setEdita] = useState(false), pico = yo?.pico ?? null, porHora = useMemo(() => ritmo(c), [ss, cs]);
-  useEffect(() => { leerEventos().then(async (l) => setEvs(repartir(l.filter((e) => !e.ejemplo), hoyIso(), await hechosHoy(l)).proximos), () => setEvs([])); }, []);
-  const fijos = useMemo(() => (evs ?? []).filter((e) => e.fecha !== pico?.fecha).map((e) => ({ dia: e.fecha, carga: ((e.objetivoMin ? e.objetivoMin / 60 : e.recorrido.distanciaKm / 22) * porHora * 1.05) })), [evs, pico, porHora]);
+  const { ss, cs, yo } = c, hoy = hoyIso(), [evs, setEvs] = useState<Evento[] | null>(null), [todos, setTodos] = useState<Evento[]>([]), [edita, setEdita] = useState(false), pico = yo?.pico ?? null, porHora = useMemo(() => ritmo(c), [ss, cs]);
+  useEffect(() => { leerEventos().then(async (l) => { const r = (repartir(l.filter((e) => !e.ejemplo), hoyIso(), await hechosHoy(l)).proximos); setTodos(l); setEvs(r); }, () => setEvs([])); }, []);
+  const fijos = useMemo(() => fijosDe(todos, hoy, pico?.fecha, porHora), [todos, pico, porHora, hoy]);
   const sabe = useMemo(() => aprende(cs, yo?.tests ?? [], hoy), [cs, yo, hoy]);
   const plan = useMemo(() => (pico && evs && pico.fecha > hoy ? planear({ cs, porHora, usual: horasSem(c), hoy, pico, fijos, modelo: sabe.modelo, ultimoTest: yo?.tests?.at(-1)?.dia }) : null), [cs, ss, porHora, hoy, pico, fijos, evs, sabe, yo]);
   if (!ss || !evs) return null; const hay = historia(cs, hoy).length >= 14; if (!hay) return null;
