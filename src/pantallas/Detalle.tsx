@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { buscarPuertos, crearGpx, enKm, horaDePaso, repartirTiempo, segundosHastaCorte, type PuntoRecorrido } from '@tudons/core';
 import { HAY_NUBE } from '../lib/nube';
+import { alLlegar } from '../lib/cambios';
 import { t } from '../i18n/es';
 import { duracion, ent, fechaLarga, km1, pct } from '../lib/formato';
 import { borrarEvento, guardarEvento, leerEvento, nuevoId, type Evento } from '../lib/eventos';
@@ -16,7 +17,7 @@ const Mapa = lazy(() => import('../componentes/Mapa'));
 
 export function Detalle() {
   const { id } = useParams(), [ev, setEv] = useState<Evento | null | undefined>();
-  useEffect(() => { setEv(undefined); leerEvento(id!).then((v) => { setEv(v ?? null); if (v) document.title = `${v.nombre} · ${t.app}`; }, () => setEv(null)); }, [id]);
+  useEffect(() => { let vivo = true; const lee = () => leerEvento(id!).then((v) => { if (!vivo) return; setEv((x) => (x && v && x.mod === v.mod ? x : v ?? null)); if (v) document.title = `${v.nombre} · ${t.app}`; }, () => vivo && setEv(null)); setEv(undefined); lee(); const baja = alLlegar(lee); return () => { vivo = false; baja(); }; }, [id]);
   if (ev === undefined) return null;
   if (ev === null) return <main className="hoja"><p>{t.evento.noExiste}</p><Link className="b" to="/">{t.comun.volver}</Link></main>;
   return <Vista key={ev.id} ev={ev} setEv={setEv} />;
@@ -30,7 +31,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
   const sim = useSimulacion(ev, simula), d = sim.dir;
   const marcha = simula && d ? { km: d.km, viejo: d.estado === 'sinSenal' } : null;
 
-  const guardar = async (n: Evento) => { try { await guardarEvento(n); setEv(n); setFallo(false); } catch { setFallo(true); } };
+  const guardar = async (n: Evento) => { try { await guardarEvento(n); setEv((await leerEvento(n.id)) ?? n); setFallo(false); } catch { setFallo(true); } };
   const ponPuntos = (puntos: PuntoRecorrido[]) => { setPunto(null); guardar({ ...ev, puntos: puntos.sort((a, b) => a.km - b.km) }); };
   const duplicar = async () => { const c = { ...ev, nube: undefined, id: nuevoId(), nombre: t.evento.copia(ev.nombre) }; try { await guardarEvento(c); ir(`/evento/${c.id}/editar`); } catch { setFallo(true); } };
   const exportar = () => {

@@ -5,6 +5,7 @@ import { estadoVisto, preverPaso, type Posicion, type PuntoRecorrido } from '@tu
 import { t } from '../i18n/es';
 import { duracion, ent, fechaLarga, horaZona, km1 } from '../lib/formato';
 import { guardarEvento, leerEvento, leerEventos } from '../lib/eventos';
+import { sincronizar } from '../lib/cuenta';
 import { abrir, borrarDirecto, dejar, enlace, publicar, quitar, renovarEnlace, textoError, unirse, type EventoNube, type EventoVivo, type Miembro, type Yo } from '../lib/directo';
 import type { Nube } from '../lib/nube';
 import { useEmision } from '../lib/useEmision';
@@ -42,7 +43,7 @@ function Carga({ n, uid, yo, id }: Base) {
   const [ev, setEv] = useState<EventoVivo | null | undefined>();
   useEffect(() => n.oir<EventoNube>(`eventos/${id}`, (v) => { setEv(v ? abrir(v) : null); if (v) document.title = `${v.nombre} · ${t.app}`; }, () => setEv(null)), [n, id]);
   // Si el ciclista cambió el evento en su dispositivo, se actualiza al abrir el directo.
-  const mio = ev?.dueno === uid; useEffect(() => { if (mio) leerEventos().then((l) => { const e = l.find((x) => x.nube === id); if (e) publicar(n, e, uid, yo).catch(() => {}); }, () => {}); }, [mio]);
+  const mio = ev?.dueno === uid; useEffect(() => { if (mio) (yo.datos ? sincronizar(n, uid).catch(() => {}) : Promise.resolve()).then(leerEventos).then((l) => { const e = l.find((x) => x.nube === id); if (e) publicar(n, e, uid, yo).catch(() => {}); }, () => {}); }, [mio]);
   if (ev === undefined) return <Aviso x={t.nube.conectando} />;
   return ev ? <Vista {...{ n, uid, yo, id, ev }} /> : <Aviso x={T.noExiste} />;
 }

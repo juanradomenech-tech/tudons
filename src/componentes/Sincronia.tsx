@@ -12,8 +12,10 @@ export function Sincronia() {
     const corre = async () => { ponEstado({ paso: 'guardando' }); pend = false; try { await sincronizar(n!, uid!); if (vivo && !pend) ponEstado({ paso: 'listo', t: Date.now() }); } catch { if (vivo) ponEstado({ paso: 'mal' }); } };
     const pide = (ms: number) => { pend = true; clearTimeout(h); h = setTimeout(corre, ms); };
     pide(0); const a = alCambiar(() => pide(1200)), red = () => pide(300), ve = () => { if (document.visibilityState === 'visible') pide(500); };
+    // Lo que se cambia en otro dispositivo llega sin recargar. El primer aviso es lo que ya hay.
+    let primero = true; const oye = n!.oir(`cuenta/${uid}/eventos`, () => { if (primero) primero = false; else pide(600); }, () => {});
     addEventListener('online', red); document.addEventListener('visibilitychange', ve);
-    return () => { vivo = false; clearTimeout(h); a(); removeEventListener('online', red); document.removeEventListener('visibilitychange', ve); };
+    return () => { vivo = false; clearTimeout(h); a(); oye(); removeEventListener('online', red); document.removeEventListener('visibilitychange', ve); };
   }, [activa, n, uid]);
   return null;
 }
