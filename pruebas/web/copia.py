@@ -17,4 +17,4 @@ with sync_playwright() as pw:
     s.set_input_files(f); expect(o.get_by_text("Añadido: 1 evento y 2 salidas.")).to_be_visible(); expect(o.get_by_label("Peso")).to_have_value("70,5"); s.set_input_files(f); expect(o.get_by_text("ya estaba aquí")).to_be_visible(); o.screenshot(path="/tmp/cap/copia.png", full_page=True)
     assert not o.evaluate("document.documentElement.scrollWidth > innerWidth")
     for p in (a, o): p.goto(URL + "salidas"); p.locator(".tarjeta").first.click(); p.locator(".cab .datos").first.wait_for()
-    assert a.locator(".cab").inner_text() == o.locator(".cab").inner_text(); o.goto(URL); expect(o.locator(".tarjeta")).to_contain_text("Mi marcha"); assert not fallos, fallos; print("copia bien")
+    assert a.locator(".cab").inner_text() == o.locator(".cab").inner_text(); o.goto(URL + "eventos"); expect(o.locator(".tarjeta")).to_contain_text("Mi marcha"); assert not fallos, fallos; print("copia bien")

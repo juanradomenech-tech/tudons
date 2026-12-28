@@ -24,7 +24,7 @@ def probar(b, nombre, **ctx):
     p.get_by_label("Datos principales").select_option(index=1); expect(p.locator(".cab")).to_contain_text("Suunto"); expect(p.locator(".cab")).not_to_contain_text("Vatios medios"); p.get_by_label("Datos principales").select_option(index=0); expect(p.locator(".cab")).to_contain_text("Vatios medios")
     # Perfil: errores, sugerencia y efecto en el análisis
     p.get_by_role("link", name="Perfil").click(); p.get_by_label("Peso").fill("7"); p.get_by_role("button", name="Guardar", exact=True).click(); expect(p.get_by_text("Escribe un peso entre 30 y 200 kg.")).to_be_visible(); foto("3-perfil")
-    p.get_by_label("Peso").fill("70,5"); p.get_by_label("FTP").fill("250"); p.get_by_role("button", name="Usar este").first.click(); p.get_by_role("button", name="Guardar", exact=True).click(); expect(p.get_by_text("Guardado.")).to_be_visible()
+    p.get_by_label("Peso").fill("70,5"); p.get_by_label("FTP (vatios)").fill("250"); p.get_by_role("button", name="Usar este").first.click(); p.get_by_role("button", name="Guardar", exact=True).click(); expect(p.get_by_text("Guardado.")).to_be_visible()
     p.go_back(); expect(p.locator(".puertos")).to_contain_text("W/kg"); expect(p.get_by_text("Calculadas con un FTP de 250 W.")).to_be_visible()
     # Rodillo sin GPS
     p.get_by_role("link", name="Salidas", exact=True).click(); p.locator(".tarjeta", has_text="Sin recorrido GPS").click(); expect(p.locator(".g-cab").first).to_contain_text("Pulso"); expect(p.locator(".mapa")).to_have_count(0); p.get_by_role("slider").focus(); p.keyboard.press("ArrowRight"); foto("4-rodillo")
