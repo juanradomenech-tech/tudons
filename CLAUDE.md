@@ -175,3 +175,5 @@
 - Frescura cruzada con WHOOP (`cuerpoDias` y `cruce` en `forma42.ts`): el número de frescura NO se toca (es el modelo habitual y comparable); debajo va «Tu cuerpo» (VFC, pulso en reposo y sueño frente a sus 30 noches) y una frase que junta los dos. El plan ya los junta con `forma()`.
 - Orden de la portada (Juanra, 29-12-2026): primero el consejo («Ve con calma»…), luego «Cómo estás hoy» (antes «Tu día», `TuDia.tsx`): arcos, las cifras de WHOOP que no se repiten en ellos (`Cifras`) y los gráficos del pulso; después el sueño («Tu última noche») y Healthspan, y luego «Tu pico de forma».
 - La variabilidad del pulso va siempre en su propia casilla, la primera de las cifras de «Cómo estás hoy»: Juanra la quiere a la vista.
+- Todo «Cómo estás hoy» va en medios arcos (`Arcos.tsx`), porque Juanra lo pidió. Lo que se acumula se llena; lo que mide el cuerpo de noche no: franja habitual y punto (`franja`).
+- Norte del proyecto (Juanra, 29-12-2026): que Tudons sea la app de ciclismo más potente que exista.

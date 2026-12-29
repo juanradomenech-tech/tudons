@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Dato } from '../componentes/Dato';
+import { Arcos, franja, type Arco } from '../componentes/Arcos';
 import { Avisos } from '../componentes/Avisos';
 import { Indice } from '../componentes/Indice';
 import { Anios } from '../componentes/Anios';
@@ -50,15 +50,16 @@ function Proximo() {
 }
 /** Lo que sale solo de las salidas, sin reloj ni pulsera. */
 const Bici = ({ c }: { c: Cargas }) => <><Curva c={c} conHoy /><Latido c={c} /><Intensidad c={c} /><Anios c={c} /><Potencia c={c} /></>;
-/** Lo que mide WHOOP y no sale ya en los arcos de «Cómo estás hoy». Si la noche de hoy aún no ha llegado, no hay arcos del cuerpo y salen todas las de la última. */
+/** Lo que mide WHOOP y no sale en los arcos de arriba. Si la noche de hoy aún no ha llegado, salen los de la última, con su fecha, también el sueño y la recuperación. */
 function Cifras({ w }: { w: DatosWhoop }) {
   const l = useMemo(() => diasOrdenados(w), [w]), i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return null;
-  const d = l[i], s = d.s, ant = l.slice(i + 1, i + 31), dia = diaLocal((s?.fin ?? d.c!.ini!) / 1000), hoy = dia === hoyIso();
-  const m30 = (k: string) => { const m = med(k), v = mediaDe(ant, m.f); return v === null ? '' : `. ${W.media(`${m.tx(v)}${m.u ? `\u00a0${m.u}` : ''}`)}`; };
-  const caja = (k: string, v: number | undefined, nombre?: string) => v === undefined ? null : <Dato key={k} q={t.que[k] ? k : undefined} n={(nombre ?? med(k).n) + m30(k)} v={med(k).tx(v)} u={med(k).u || undefined} />;
-  const arriba = [...(hoy && d.r?.p !== undefined ? [] : [caja('rec', d.r?.p), caja('vfc', d.r?.vfc), caja('rep', d.r?.rep)]), hoy && (s?.nec || mediaDe(ant, (x) => x.s?.dur) !== null) ? null : caja('sue', s?.dur, W.sueno)].filter(Boolean);
-  return <div className="cifras-h">{!hoy && <h3>{W.dia(fechaCorta(dia))}</h3>}{arriba.length > 0 && <dl className="datos">{arriba}</dl>}
-    <dl className="datos segunda">{hoy && d.r?.p !== undefined && caja('vfc', d.r.vfc)}{caja('esf', d.c?.esf, d.c?.fin ? T.esf : T.esfHoy)}{caja('pas', d.c?.pas)}{caja('kcal', d.c?.kj === undefined ? undefined : kcal(d.c.kj))}{caja('resp', s?.resp)}{caja('o2', d.r?.o2)}{caja('piel', d.r?.piel)}</dl><p className="ayuda">{W.segun}</p></div>;
+  const d = l[i], s = d.s, ant = l.slice(i + 1, i + 31), dia = diaLocal((s?.fin ?? d.c!.ini!) / 1000), hoy = dia === hoyIso(), D = t.tuDia, uni = (k: string, x: string) => `${x}${med(k).u ? `\u00a0${med(k).u}` : ''}`;
+  const base = (k: string, v: number, mas: string) => { const m = mediaDe(ant, med(k).f); return { m, a: { k, q: t.que[k] ? k : undefined, n: D.corto[k as keyof typeof D.corto], v: med(k).tx(v), u: med(k).u || undefined, de: m === null ? '' : D.sueles(uni(k, med(k).tx(m))), mas: [mas] } }; };
+  // Se llena hasta un tope fijo o, si no lo hay, hasta vez y media lo habitual.
+  const llena = (k: string, v: number | undefined, tope?: number): Arco[] => { if (v === undefined) return []; const { m, a } = base(k, v, d.c?.fin || k === 'rec' || k === 'sue' ? D.completo : D.parcial), x = tope ?? (m ? m * 1.5 : v || 1); return [{ ...a, mas: k === 'rec' || k === 'sue' ? [] : a.mas, f: v / x, raya: m ? m / x : undefined }]; };
+  const cae = (k: string, v: number | undefined, suelo: number): Arco[] => { if (v === undefined) return []; const z = franja(v, ant.map(med(k).f).filter((x): x is number => typeof x === 'number'), suelo); return [{ ...base(k, v, z ? D.lugar[z.como] : D.pocas).a, punto: z?.punto, banda: z?.banda }]; };
+  const a = [...(hoy ? [] : [...llena('rec', d.r?.p, 100), ...llena('sue', s?.dur, s?.nec)]), ...cae('vfc', d.r?.vfc, 1.5), ...cae('rep', d.r?.rep, 1), ...cae('resp', s?.resp, 0.3), ...cae('o2', d.r?.o2, 0.5), ...cae('piel', d.r?.piel, 0.2), ...llena('esf', d.c?.esf, 21), ...llena('pas', d.c?.pas), ...llena('kcal', d.c?.kj === undefined ? undefined : kcal(d.c.kj))];
+  return <div className="cifras-h">{!hoy && <h3>{W.dia(fechaCorta(dia))}</h3>}<Arcos l={a} /></div>;
 }
 /** `pico` va detrás del sueño y de Healthspan. */
 function Datos({ w, c: cg, pico }: { w: DatosWhoop; c: Cargas; pico: ReactNode }) {
