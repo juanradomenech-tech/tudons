@@ -239,3 +239,4 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
 .itu-h { padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: var(--b40) transparent; } .itu-h small { white-space: nowrap; } .itu-h button:focus-visible { outline-offset: -2px; } @media (min-width: 1100px) { .itu-h { grid-auto-columns: minmax(0, 1fr); } }
 .itu-n > b { font-size: 1.25rem; }
 .bo-n { fill: #fff; stroke: #0b0b0b; stroke-width: 6; } .bo-carga { fill: var(--naranja); } .bo-sueno { fill: #6cc5ff; } .bo-cuerpo { fill: #f2f2f2; } .bola-i g path { stroke: #0b0b0b; stroke-width: 2.5; }
+.itu-h li:first-child span::after { left: 0; } .itu-h li:last-child span::after { right: 0; }
