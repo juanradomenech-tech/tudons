@@ -10,6 +10,8 @@ import { Tension } from './Tension';
 const T = t.indiceT;
 /** El círculo, girado un 10 % a la izquierda y otro 10 % hacia arriba: se desplaza y se estrecha como en una esfera. */
 const GIRO = 'translate(84 84) rotate(-135) scale(.9592 1) rotate(135) translate(-100 -100)';
+/** El número no se deforma con el círculo (quedaba raro): va entero, girado 5° a la derecha. */
+const NUMERO = 'translate(84 84) rotate(5) scale(.96) translate(-100 -100)';
 /** Hasta dónde llega el naranja dentro de la bola: de abajo arriba, con una ola suave. */
 export const ola = (v: number) => { const y = 180 - 1.6 * v; return `M10 ${y}C40 ${y - 9} 70 ${y - 9} 100 ${y}S160 ${y + 9} 190 ${y}V190H10Z`; };
 /**
@@ -24,7 +26,7 @@ export function Bola({ v, capas }: { v: number | null; capas?: { carga?: number;
     <radialGradient id={`${id}s`} cx=".34" cy=".24" r=".95"><stop offset="0" stopColor="#fff" stopOpacity=".28" /><stop offset=".4" stopColor="#fff" stopOpacity="0" /><stop offset=".6" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".5" /></radialGradient>
     <radialGradient id={`${id}d`} cx=".3" cy=".25" r=".95"><stop offset=".5" stopColor="#fff" /><stop offset="1" stopColor="#cfcfcf" /></radialGradient>
     <clipPath id={`${id}c`}><circle cx="100" cy="100" r="80" /></clipPath></defs>
-    <circle cx="100" cy="100" r="80" fill={`url(#${id}n)`} />{v !== null && <g clipPath={`url(#${id}c)`}>{alto.length ? alto.map((q) => <path key={q.k} className={`bo-${q.k}`} d={ola(q.h)} />) : <path d={ola(v)} fill={`url(#${id}o)`} />}<circle cx="100" cy="100" r="80" fill={`url(#${id}s)`} /></g>}<g transform={GIRO}><circle cx="100" cy="100" r="47" className="bo-n" fill={`url(#${id}d)`} /><text x="100" y={v === 100 ? 117.5 : 121.7} style={v === 100 ? { fontSize: 50 } : undefined}>{v ?? '–'}</text></g><ellipse cx="60" cy="41" rx="13" ry="5.5" fill="#fff" opacity=".5" transform="rotate(-42 60 41)" /></svg>;
+    <circle cx="100" cy="100" r="80" fill={`url(#${id}n)`} />{v !== null && <g clipPath={`url(#${id}c)`}>{alto.length ? alto.map((q) => <path key={q.k} className={`bo-${q.k}`} d={ola(q.h)} />) : <path d={ola(v)} fill={`url(#${id}o)`} />}<circle cx="100" cy="100" r="80" fill={`url(#${id}s)`} /></g>}<g transform={GIRO}><circle cx="100" cy="100" r="47" className="bo-n" fill={`url(#${id}d)`} /></g><g transform={NUMERO}><text x="100" y={v === 100 ? 117.5 : 121.7} style={v === 100 ? { fontSize: 50 } : undefined}>{v ?? '–'}</text></g><ellipse cx="60" cy="41" rx="13" ry="5.5" fill="#fff" opacity=".5" transform="rotate(-42 60 41)" /></svg>;
 }
 const h = (m: number) => `${horasMin(m * 60)} h`, tx = (m: Medido) => { const f = m.k === 'vfc' ? (x: number) => `${ent(x)} ms` : m.k === 'rep' ? (x: number) => `${ent(x)} lpm` : m.k === 'rend' || m.k === 'rec' || m.k === 'ef' ? (x: number) => `${ent(x)} %` : m.k === 'o2' ? (x: number) => `${km1(x)} %` : m.k === 'piel' ? (x: number) => `${km1(x)} °C` : m.k === 'resp' || m.k === 'esfuerzo' ? km1 : m.k === 'forma' || m.k === 'fatiga' || m.k === 'pasos' ? ent : m.k === 'frescura' ? conSigno : h; return T.dato(T.d[m.k], f(m.v), m.suele === null ? '' : f(m.suele)); };
 const corto = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(t.local, { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00Z`));
