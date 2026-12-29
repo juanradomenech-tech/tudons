@@ -9,10 +9,10 @@ import { diasOrdenados, type DatosWhoop, type DiaWhoop } from './whoop';
 export const HABITUAL = 70, PARTES = ['corazon', 'recuperacion', 'constantes', 'sueno', 'carga'] as const;
 export type Parte = (typeof PARTES)[number];
 /** Cuánto pesa cada parte y cuánto mueve la nota cada margen. No está en el código, que es público: se lee de `ajustes/indice`. */
-export interface Receta { p: Record<Parte, number>; sube: number; baja: number; resta: number; tope: number }
-export const recetaBuena = (x: unknown): x is Receta => { const r = x as Receta | null; return !!r?.p && PARTES.every((k) => r.p[k] >= 0) && [r.sube, r.baja, r.resta, r.tope].every((v) => typeof v === 'number' && v >= 0); };
+export interface Receta { p: Record<Parte, number>; /** Dentro de la carga. */ e: { forma: number; fatiga: number; frescura: number; pasos: number }; sube: number; baja: number; resta: number; tope: number }
+export const recetaBuena = (x: unknown): x is Receta => { const r = x as Receta | null; return !!r?.p && !!r.e && PARTES.every((k) => r.p[k] >= 0) && [r.e.forma, r.e.fatiga, r.e.frescura, r.e.pasos].every((v) => v >= 0) && [r.sube, r.baja, r.resta, r.tope].every((v) => typeof v === 'number' && v >= 0); };
 export type Aviso = Exclude<Clave, 'deuda' | 'fresc' | 'rec'>;
-export interface Medido { k: 'vfc' | 'rep' | 'rec' | 'resp' | 'piel' | 'o2' | 'dur' | 'repara' | 'rend' | 'ef' | 'frescura'; v: number; suele: number | null }
+export interface Medido { k: 'vfc' | 'rep' | 'rec' | 'resp' | 'piel' | 'o2' | 'dur' | 'repara' | 'rend' | 'ef' | 'forma' | 'fatiga' | 'frescura' | 'pasos'; v: number; suele: number | null }
 export interface IndiceDia { dia: string; v: number; partes: Partial<Record<Parte, { v: number; datos: Medido[] }>>; avisos: Aviso[]; /** Ya cuenta la salida de ese día. */ rodado: boolean }
 export type Banda = 'alto' | 'habitual' | 'bajo' | 'muyBajo';
 export const banda = (v: number): Banda => (v >= 80 ? 'alto' : v >= 60 ? 'habitual' : v >= 40 ? 'bajo' : 'muyBajo');
@@ -46,7 +46,18 @@ export function indices(cs: Carga[], w: DatosWhoop | null | undefined, hoy: stri
     }
     const f = fs.get(dia), rodado = !!f && f.carga > 0;
     // Antes de salir, la frescura con la que se amanece; después, la que deja la salida.
-    let fr: number | null = null; if (f && f.forma > 0) { fr = rodado ? f.forma - f.fatiga : f.frescura; partes.carga = { v: Math.round(lim(75 + (fr / f.forma) * 100, 10, 95)), datos: [{ k: 'frescura', v: fr, suele: null }] }; }
+    // Pasos: los de ese día. Hoy aún no ha acabado, así que mandan los de ayer hasta que se pase de lo habitual.
+    const mp = l.filter((x) => x.n < n && n - x.n <= 30 && x.d.c?.fin && x.d.c.pas).map((x) => x.d.c!.pas!), pd = (k: number) => l.find((x) => x.n === k)?.d.c?.pas, usual = mp.length >= 10 ? med(mp) : null, deHoy = pd(n), pasos = usual === null ? undefined : n < h || (deHoy ?? 0) > usual ? deHoy : pd(n - 1);
+    let fr: number | null = null; const ds: { k: Medido['k']; v: number; suele: number | null; n: number; p: number }[] = []; if (f && f.forma > 0) {
+      fr = rodado ? f.forma - f.fatiga : f.frescura;
+      // Forma y fatiga, frente a su mediana de los 90 días de antes: más forma suma; más fatiga y menos frescura restan.
+      const v90 = Array.from({ length: 90 }, (_, k) => fs.get(iso(n - 1 - k))).filter((x) => !!x), mf = v90.length >= 21 ? med(v90.map((x) => x.forma)) : null, mt = v90.length >= 21 ? med(v90.map((x) => x.fatiga)) : null;
+      ds.push({ k: 'frescura', v: fr, suele: null, n: lim(75 + (fr / f.forma) * 100, 10, 95), p: q.e.frescura });
+      if (mf && mt) ds.unshift({ k: 'forma', v: f.forma, suele: mf, n: lim(HABITUAL + (f.forma / mf - 1) * 100, 20, 100), p: q.e.forma }, { k: 'fatiga', v: f.fatiga, suele: mt, n: lim(HABITUAL - (f.fatiga / mt - 1) * 60, 10, 95), p: q.e.fatiga });
+    }
+    if (usual && pasos) ds.push({ k: 'pasos', v: pasos, suele: media(mp), n: lim(HABITUAL - (pasos / usual - 1) * 25, 30, 85), p: q.e.pasos });
+    if (ds.length) { partes.carga = { v: Math.round(ds.reduce((a, x) => a + x.n * x.p, 0) / (ds.reduce((a, x) => a + x.p, 0) || 1)), datos: ds.map(({ k, v, suele }) => ({ k, v, suele })) };
+    }
     const ps = Object.keys(partes) as Parte[]; if (!partes.corazon && !partes.sueno) continue; if (ps.length < 2) continue;
     // Las mismas señales que dan el consejo de la portada, para que los dos digan lo mismo. La carga y la frescura ya puntúan.
     const wd: DatosWhoop = { dias: Object.fromEntries(l.filter((x) => x.n <= n).map((x) => [String(x.n), x.d])) }, fo = forma(cs.filter((c) => c.t <= corte), wd, corte, fr);
