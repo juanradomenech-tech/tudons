@@ -247,6 +247,6 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
 /* De día la bola se apoya en el suelo; sobre negro la sombra no se vería. */
 .bola-i { overflow: visible; } .bo-apoyo { display: none; } [data-tema=dia] .bo-apoyo { display: inline; }
 /* Profundidad del modo día: solo sombra suave, sin relieve ni tarjetas (Juanra eligió esta). Una por columna, no por trozo. En líneas y perfiles, ninguna. */
-[data-tema=dia] :is(.arcos .td-v, .arcos .td-b) { filter: drop-shadow(0 2px 2px rgb(0 0 0 / .28)); } [data-tema=dia] .arcos .td-f { stroke: #e6e4df; filter: drop-shadow(0 .8px 1px rgb(0 0 0 / .15)); } [data-tema=dia] .arcos svg { overflow: visible; } [data-tema=dia] .arcos li .td-r { stroke-dasharray: 0 2.3 11.4 99; } [data-tema=dia] .td-p { filter: drop-shadow(0 1.5px 1.5px rgb(0 0 0 / .35)); }
-[data-tema=dia] :is(.mes-s svg g:has(> rect[data-f]), .paneles g:has(> rect[data-f]), .paneles g[data-p] > rect:not(.curso), .intens svg g:has(> rect):not(:has(> .m-sel)), .pico .pi-b, .rosco circle) { filter: drop-shadow(1px 1px 1.2px rgb(0 0 0 / .22)); }
+[data-tema=dia] :is(.arcos .td-v, .arcos .td-b) { filter: url(#sv); } [data-tema=dia] .arcos .td-f { stroke: #e6e4df; filter: url(#sf); } [data-tema=dia] .arcos svg { overflow: visible; } [data-tema=dia] .arcos li .td-r { stroke-dasharray: 0 2.3 11.4 99; } [data-tema=dia] .td-p { filter: url(#sp); }
+[data-tema=dia] :is(.mes-s svg g:has(> rect[data-f]), .paneles g:has(> rect[data-f]), .paneles g[data-p] > rect:not(.curso), .intens svg g:has(> rect):not(:has(> .m-sel)), .pico .pi-b, .rosco circle) { filter: url(#sb); }
 [data-tema=dia] :is(.itu-h i, .barras-g i) { box-shadow: 1px 1px 2px rgb(0 0 0 / .24); }
