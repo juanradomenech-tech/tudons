@@ -7,11 +7,11 @@ import { buscarLugares } from '../lib/lugares';
 import { Dialogo } from './Dialogo';
 const T = t.lugares, CLASES: ClaseLugar[] = ['pueblo', 'puerto', 'fuente', 'gasolinera', 'cafeteria', 'bar'], nombre = (l: Lugar) => (l.vuelta ? T.paso(l.nombre, l.vuelta) : l.nombre);
 /** Propone los pueblos, puertos y sitios donde parar que hay en el mapa. Solo se añade lo que se marca. */
-export function Lugares({ r, puntos, onAnadir, onCerrar }: { r: Recorrido; puntos: PuntoRecorrido[]; onAnadir: (l: PuntoRecorrido[]) => void; onCerrar: () => void }) {
-  const [l, setL] = useState<Lugar[] | null>(null), [mal, setMal] = useState(false), [si, setSi] = useState<Set<string>>(new Set()), [vez, setVez] = useState(0), [ve, setVe] = useState<ClaseLugar | null>(null), clases = l ? CLASES.filter((c) => l.some((x) => x.clase === c)) : [];
-  useEffect(() => { let vivo = true; setMal(false); setL(null); buscarLugares(r, puntos).then((x) => { if (!vivo) return; setL(x); setSi(new Set(x.filter((y) => y.clase === 'pueblo' || y.clase === 'puerto').map((y) => y.id))); }, () => vivo && setMal(true)); return () => { vivo = false; }; }, [vez]);
+export function Lugares({ r, puntos, onAnadir, onCorrige, onCerrar }: { /** Los mismos puntos, con el tipo arreglado. */ onCorrige: (l: PuntoRecorrido[]) => void; r: Recorrido; puntos: PuntoRecorrido[]; onAnadir: (l: PuntoRecorrido[]) => void; onCerrar: () => void }) {
+  const [l, setL] = useState<Lugar[] | null>(null), [mal, setMal] = useState(false), [si, setSi] = useState<Set<string>>(new Set()), [vez, setVez] = useState(0), [cambio, setCambio] = useState(0), [ve, setVe] = useState<ClaseLugar | null>(null), clases = l ? CLASES.filter((c) => l.some((x) => x.clase === c)) : [];
+  useEffect(() => { let vivo = true; setMal(false); setL(null); buscarLugares(r, puntos).then(({ l: x, puestos }) => { if (!vivo) return; if (puestos) { onCorrige(puestos); setCambio(puestos.filter((p, i) => p.tipo !== puntos[i].tipo).length); } setL(x); setSi(new Set(x.filter((y) => y.clase === 'pueblo' || y.clase === 'puerto').map((y) => y.id))); }, () => vivo && setMal(true)); return () => { vivo = false; }; }, [vez]);
   const pon = (id: string) => setSi((s) => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n; });
-  return <Dialogo titulo={T.titulo} onCerrar={onCerrar}>
+  return <Dialogo titulo={T.titulo} onCerrar={onCerrar}>{cambio > 0 && <p role="status">{T.corregidos(cambio)}</p>}
     {mal ? <><p className="error" role="alert">{T.mal}</p><div className="acciones"><button className="b sec" onClick={onCerrar}>{t.comun.cancelar}</button><button className="b" onClick={() => setVez(vez + 1)}>{T.otra}</button></div></>
       : !l ? <p role="status">{T.busca}</p> : !l.length ? <><p>{T.nada}</p><div className="acciones"><button className="b" onClick={onCerrar}>{t.comun.cerrar}</button></div></>
         : <form onSubmit={(e) => { e.preventDefault(); onAnadir(l.filter((x) => si.has(x.id)).map((x) => ({ id: nuevoId(), km: x.km, tipo: x.tipo, nombre: nombre(x) }))); }}><p className="ayuda">{T.elige}</p>

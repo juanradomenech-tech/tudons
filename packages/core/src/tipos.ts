@@ -21,7 +21,10 @@ export interface Puerto {
   altitud: number; categoria: Categoria;
 }
 
-export type TipoPunto = 'avituallamiento' | 'control' | 'corte' | 'animar' | 'otro';
+/** `avituallamiento` es solo el oficial del evento. Un bar, una gasolinera o una fuente del mapa llevan su propio tipo. */
+export type TipoPunto = 'avituallamiento' | 'bar' | 'gasolinera' | 'fuente' | 'control' | 'corte' | 'animar' | 'otro';
+/** Donde se puede rellenar el bidón. */
+export const conAgua = (p: { tipo: TipoPunto }) => p.tipo === 'avituallamiento' || p.tipo === 'bar' || p.tipo === 'gasolinera' || p.tipo === 'fuente';
 export interface PuntoRecorrido {
   id: string; km: number; tipo: TipoPunto; nombre: string;
   /** Hora límite «HH:MM» en la zona del evento. Vale para cualquier tipo. */

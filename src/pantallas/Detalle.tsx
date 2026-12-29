@@ -137,7 +137,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
           </section>
         </div>
       </div>
-      {lug && <Lugares r={r} puntos={ev.puntos} onCerrar={() => setLug(false)} onAnadir={(l) => { setLug(false); ponPuntos([...ev.puntos, ...l]); }} />}
+      {lug && <Lugares r={r} puntos={ev.puntos} onCorrige={(puntos) => guardar({ ...ev, puntos })} onCerrar={() => setLug(false)} onAnadir={(l) => { setLug(false); ponPuntos([...ev.puntos, ...l]); }} />}
       {punto && <FormPunto punto={punto === 'nuevo' ? null : punto} kmInicial={km} maxKm={r.distanciaKm} onCerrar={() => setPunto(null)} onQuitar={(x) => ponPuntos(ev.puntos.filter((p) => p.id !== x))} onGuardar={(p) => ponPuntos([...ev.puntos.filter((x) => x.id !== p.id), p])} />}
       {borrar && <Dialogo titulo={t.evento.confirmarBorrar(ev.nombre)} onCerrar={() => setBorrar(false)}><p>{t.evento.confirmarBorrarTexto}</p><div className="acciones"><button className="b sec" onClick={() => setBorrar(false)}>{t.comun.cancelar}</button><button className="b rojo" onClick={async () => { await borrarEvento(ev.id); ir('/eventos', { replace: true }); }}>{t.comun.borrar}</button></div></Dialogo>}
     </main>

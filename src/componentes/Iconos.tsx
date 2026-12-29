@@ -1,6 +1,9 @@
 import type { TipoPunto } from '@tudons/core';
 const trazos: Record<TipoPunto, string> = {
   avituallamiento: 'M9 3h6M10 3v3l-2 3v11a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V9l-2-3V3M8 13h8',
+  bar: 'M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V9zM17 10.5h1.500a2.500 2.500 0 0 1 0 5H17M9 3v2.500M13 3v2.500',
+  gasolinera: 'M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M3.500 21h12M5 10h9M14 12h2a1.500 1.500 0 0 1 1.500 1.500V17a1.500 1.500 0 0 0 3 0V9l-3-3',
+  fuente: 'M12 3.500s6 6.300 6 10.500a6 6 0 0 1-12 0c0-4.200 6-10.500 6-10.500z',
   control: 'M5 12l4.5 4.5L19 7',
   corte: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
   animar: 'M4 10v4h3l8 5V5L7 10H4zM18.5 9a4 4 0 0 1 0 6',

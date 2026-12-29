@@ -47,5 +47,5 @@ export function crearPasos(r: Recorrido, puntos: PuntoRecorrido[], objetivoSeg: 
 /** Los GPX no dicen qué es cada marca: se deduce del nombre, y se puede cambiar. */
 export function tipoDeNombre(n: string): TipoPunto {
   const x = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  return /avitu|aigua|agua|fuente|comida|feed/.test(x) ? 'avituallamiento' : /cierre|corte|limite horario/.test(x) ? 'corte' : /control|crono/.test(x) ? 'control' : 'otro';
+  return /avitu|aigua|agua|comida|feed/.test(x) ? 'avituallamiento' : /^(bar|cafe|cafeteria)\b/.test(x) ? 'bar' : /gasolinera/.test(x) ? 'gasolinera' : /fuente/.test(x) ? 'fuente' : /cierre|corte|limite horario/.test(x) ? 'corte' : /control|crono/.test(x) ? 'control' : 'otro';
 }

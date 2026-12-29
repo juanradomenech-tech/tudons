@@ -1,4 +1,4 @@
-import { enKm, repartirTiempo, type Ciclista } from '@tudons/core';
+import { conAgua, enKm, repartirTiempo, type Ciclista } from '@tudons/core';
 import type { Evento } from './eventos';
 /**
  * Qué comer y beber antes, durante y después de un evento.
@@ -40,7 +40,7 @@ export function planComida(ev: Ev, kg: number | null, temp: number, a: Ajustes):
   for (let i = 0; i < n; i++) { const s0 = n === 1 ? seg / 2 : ini + ((fin - ini) * i) / (n - 1), hueco = n === 1 ? 1e9 : (fin - ini) / (n - 1);     const s = coloca(s0, hueco), km = kmEn(s), solido = s < seg * 0.6 && pend(km) < 4; tomas.push({ seg: s, km, g: TOMA, que: !solido ? 'gel' : tomas.filter((x) => x.que !== 'gel').length % 2 ? 'barrita' : 'platano' }); }
   const sorbos: Sorbo[] = []; for (let s0 = 15 * 60; s0 <= seg - 8 * 60; s0 += 15 * 60) { const s = coloca(s0, 15 * 60); sorbos.push({ seg: s, km: kmEn(s), ml: Math.round(mlh / 20) * 5 }); }
   // Bidones: se rellena solo donde hace falta para llegar al siguiente sitio con agua.
-  const total = mlh * h, bidones = total <= a.bidon * 1.1 ? 1 : 2, cabe = bidones * a.bidon, sitios = [...ev.puntos].filter((p) => p.tipo === 'avituallamiento' && p.km > 0.5 && p.km < D - 0.5).sort((x, y) => x.km - y.km), gasta = (x: number, y: number) => ((f(y) - f(x)) / 3600) * mlh;
+  const total = mlh * h, bidones = total <= a.bidon * 1.1 ? 1 : 2, cabe = bidones * a.bidon, sitios = [...ev.puntos].filter((p) => conAgua(p) && p.km > 0.5 && p.km < D - 0.5).sort((x, y) => x.km - y.km), gasta = (x: number, y: number) => ((f(y) - f(x)) / 3600) * mlh;
   let vol = cabe, ya = 0, seco: Plan['seco'] = null; const rellenos: Relleno[] = [];
   const mira = (x: number, y: number) => { const g = gasta(x, y); if (g > vol + 100 && (!seco || g - vol > seco.ml)) seco = { a: x, b: y, ml: a50(g - vol) }; vol = Math.max(0, vol - g); };
   sitios.forEach((p, i) => { mira(ya, p.km); ya = p.km; const sig = sitios[i + 1]?.km ?? D; if (gh > 0 && gasta(p.km, sig) > vol - 100 && cabe - vol >= 100) { rellenos.push({ id: p.id, nombre: p.nombre, km: p.km, seg: f(p.km), ml: a50(cabe - vol) }); vol = cabe; } }); mira(ya, D);
