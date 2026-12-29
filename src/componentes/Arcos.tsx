@@ -7,7 +7,7 @@ export interface Arco {
 }
 const xy = (f: number, r: number): [string, string] => { const a = Math.PI * (1 - Math.max(0, Math.min(1, f))); return [(60 + r * Math.cos(a)).toFixed(1), (60 - r * Math.sin(a)).toFixed(1)]; };
 /** Medios arcos sueltos, distintos a propósito de los anillos de Apple, que solo pueden llevar sus datos. */
-export const Arcos = ({ l }: { l: Arco[] }) => <ul data-n={l.length}>{l.map((a) => { const p = a.punto === undefined ? null : xy(a.punto, R); return <li key={a.k} data-k={a.k}>
+export const Arcos = ({ l }: { l: Arco[] }) => <ul className="arcos" data-n={l.length}>{l.map((a) => { const p = a.punto === undefined ? null : xy(a.punto, R); return <li key={a.k} data-k={a.k}>
   <svg viewBox="0 0 120 66" aria-hidden="true"><path d={ARCO} className="td-f" />{a.banda && <path d={ARCO} className="td-b" strokeDasharray={`0 ${a.banda[0] * LARGO} ${(a.banda[1] - a.banda[0]) * LARGO} ${LARGO * 2}`} />}{a.f !== undefined && a.f > 0.01 && <path d={ARCO} className="td-v" strokeDasharray={`${Math.min(1, a.f) * LARGO} ${LARGO + 20}`} />}{a.raya !== undefined && <path d={`M${xy(a.raya, 42).join(' ')}L${xy(a.raya, 58).join(' ')}`} className="td-r" />}{p && <circle cx={p[0]} cy={p[1]} r={6.5} className="td-p" />}</svg>
   <b>{a.v}{a.u && <small>{a.u}</small>}</b><span>{a.n}{a.q && <Que k={a.q} />}</span><small>{a.de}</small>{a.mas.length > 0 && <div className="td-m">{a.mas.map((x) => (typeof x === 'string' ? <p key={x}>{x}</p> : <p key={x[1]}>{x[0]}<Que k={x[1]} /></p>))}</div>}</li>; })}</ul>;
 const mediana = (l: number[]) => { const s = [...l].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };

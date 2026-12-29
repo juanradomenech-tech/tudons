@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { horaDePaso } from '@tudons/core';
 import { t } from '../i18n/es';
 import type { Evento } from '../lib/eventos';
-import { ent, horasMin, km1, pct } from '../lib/formato';
-import { aprender, planRitmo, sostenido, type Ajuste } from '../lib/ritmo';
+import { diaLocal, ent, fechaCorta, horasMin, km1, pct } from '../lib/formato';
+import { aprender, edicion, ftpCorto, GRUPO, planRitmo, sostenido, type Ajuste } from '../lib/ritmo';
 import { deducir } from '../lib/salidas';
 import { usePeso } from './Comida';
 import { Dato } from './Dato';
@@ -17,18 +17,20 @@ export function Ritmo({ ev, onKm, onObjetivo }: { ev: Evento; onKm: (km: number)
   const { ss, yo } = useCargas(), kg = usePeso(yo), ref = useMemo(() => (ss ? deducir(ss) : null), [ss]), ftp = yo?.ftp || ref?.aparato.ftp || ref?.ftp || null, [aj, setAj] = useState<Ajuste | null>(null), clave = `tudons-ritmo-${ev.id}`;
   const [grupo, setGrupo] = useState(() => { try { const x = localStorage.getItem(clave); if (x) return x === 'g'; } catch { /* sin almacén */ } return ev.modalidad !== 'entrenamiento'; }), elige = (g: boolean) => { setGrupo(g); try { localStorage.setItem(clave, g ? 'g' : 's'); } catch { /* sin almacén */ } };
   useEffect(() => { if (!ss || !kg) return; let vivo = true; const k = `${ss.length}|${ss[0]?.id}|${kg}`; if (hecho?.k !== k) hecho = { k, a: aprender(ss, kg) }; hecho.a.then((x) => vivo && setAj(x), () => {}); return () => { vivo = false; }; }, [ss, kg]);
-  const p = useMemo(() => (aj && ftp && ss ? planRitmo({ r: ev.recorrido, ftp, bici: aj.bici, grupo, propio: sostenido(ss, ftp), objetivoSeg: ev.objetivoMin ? ev.objetivoMin * 60 : null }) : null), [aj, ftp, ss, ev, grupo]);
+  const ed = useMemo(() => (aj && ss ? edicion(ev, ss, aj.bici) : null), [aj, ss, ev]), corto = useMemo(() => (ss && ftp ? ftpCorto(ss, ftp) : null), [ss, ftp]), deEd = !!ed?.aire && !!aj && ed.aire < aj.bici.aire * 0.9;
+  const p = useMemo(() => (aj && ftp && ss ? planRitmo({ r: ev.recorrido, ftp, bici: { ...aj.bici, aire: grupo ? (deEd ? ed!.aire! : aj.bici.aire * GRUPO) : aj.bici.aire }, hechos: sostenido(ss), objetivoSeg: ev.objetivoMin ? ev.objetivoMin * 60 : null }) : null), [aj, ftp, ss, ev, grupo, ed, deEd]);
   if (!ss || !ev.recorrido.ele.length || ev.recorrido.distanciaKm < 5) return null;
   if (!ftp || !kg) return <section className="banda ritmo"><h2>{T.titulo}</h2><p>{T.falta(!ftp, !kg)} <Link to="/perfil">{T.irPerfil}</Link></p></section>;
   if (!p) return <section className="banda ritmo"><h2>{T.titulo}</h2><p role="status">{T.calcula}</p></section>;
-  const o = p.objetivo, dif = o ? o.pide - o.aguanta : 0, nivel = !o ? null : dif > 0.05 ? 'no' : dif > 0.01 ? 'duro' : dif > -0.05 ? 'justo' : 'sobra', x = o && nivel !== 'no' ? o : p.posible, prop = Math.ceil(p.posible.ruta.seg / 300) * 5, obj = ev.objetivoMin ? horasMin(ev.objetivoMin * 60) : '';
+  const o = p.objetivo, dif = o ? o.ruta.media / o.aguanta.w : 0, nivel = !o ? null : dif > 1.07 ? 'no' : dif > 1.015 ? 'duro' : dif > 0.93 ? 'justo' : 'sobra', dia = (s: number) => fechaCorta(diaLocal(s)), de = o?.aguanta.de, x = o && nivel !== 'no' ? o : p.posible, prop = Math.ceil(p.posible.ruta.seg / 300) * 5, obj = ev.objetivoMin ? horasMin(ev.objetivoMin * 60) : '';
   return <section className="banda ritmo"><h2>{T.titulo}</h2>
     <div className="elige" role="group" aria-label={T.como}>{[true, false].map((g) => <button type="button" key={String(g)} aria-pressed={grupo === g} onClick={() => elige(g)}>{g ? T.grupo : T.solo}</button>)}</div>
-    <p className="frase">{o ? T.nivel[nivel!](obj, ent(o.ruta.norm), Math.round(o.pide * 100), Math.round(o.aguanta * 100)) : p.imposible ? T.imposible(obj) : T.sinObjetivo}{x === p.posible && ` ${T.posible(horasMin(prop * 60))}`}</p>
+    {ed && <p>{T.edicion(dia(ed.t), horasMin(ed.seg), ent(ed.media), ent(ed.norm))}</p>}
+    <p className="frase">{o ? `${T.pide(obj, ent(o.ruta.media))} ${de ? T.propio(ent(de.w), horasMin(de.h * 3600), dia(de.t)) : T.tabla(ent(o.aguanta.w))} ${T.nivel[nivel!]}` : p.imposible ? T.imposible(obj) : T.sinObjetivo}{x === p.posible && ` ${T.posible(horasMin(prop * 60))}`}</p>
     {x === p.posible && prop !== ev.objetivoMin && <div className="acciones izq"><button type="button" className="b sec" onClick={() => onObjetivo(prop)}>{T.pon(horasMin(prop * 60))}</button></div>}
     <h3>{x === p.posible ? T.planPosible : T.planObjetivo(obj)}</h3>
-    <dl className="datos"><Dato n={T.llano} v={ent(a5(x.ruta.llano))} u="W" /><Dato q="norm" n={T.norm(Math.round(x.pide * 100))} v={ent(x.ruta.norm)} u="W" /><Dato n={T.tiempo} v={horasMin(x.ruta.seg)} u="h" /><Dato n={T.vel} v={km1(ev.recorrido.distanciaKm / (x.ruta.seg / 3600))} u="km/h" /></dl>
+    <dl className="datos"><Dato n={T.llano} v={ent(a5(x.ruta.llano))} u="W" /><Dato n={T.media} v={ent(x.ruta.media)} u="W" /><Dato n={T.tiempo} v={horasMin(x.ruta.seg)} u="h" /><Dato n={T.vel} v={km1(ev.recorrido.distanciaKm / (x.ruta.seg / 3600))} u="km/h" /></dl>
     {x.puertos.length > 0 && <ol className="ri-p">{x.puertos.map((q, i) => <li key={q.puerto.iniKm}><button type="button" onClick={() => onKm(q.puerto.iniKm)}><span className="r-txt"><b>{T.tramo(km1(q.puerto.iniKm), km1(q.puerto.finKm))}</b><small>{T.detalle(km1(q.puerto.longitudKm), pct(q.puerto.pendienteMedia), ent(q.seg / 60))}</small>{i === 0 && x.puertos.length > 1 && <small>{T.primero}</small>}</span><span className="ri-w"><b>{entre(q.w)}<small>W</small></b><small>{T.arriba(horaDePaso(ev.salida, q.fin).hora)}</small></span></button></li>)}</ol>}
-    <ul className="frases"><li>{T.regla(a5(Math.min(x.ruta.llano * 1.2, ftp * 1.05)))}</li><li>{T.baja}</li></ul>
-    <p className="ayuda">{aj!.error === null ? T.sinAjuste(aj!.n) : T.ajuste(aj!.n, Math.max(1, Math.round(aj!.error * 100)))} {T.nota(ftp)}{grupo && <Duda de={T.grupo}>{T.queGrupo}</Duda>}</p></section>;
+    <ul className="frases"><li>{T.regla(a5(Math.min(x.ruta.llano * 1.25, p.tope)))}</li><li>{T.baja}</li>{corto && <li>{T.corto(ftp, dia(corto.t), ent(corto.w), horasMin(corto.seg))}</li>}</ul>
+    <p className="ayuda">{aj!.error === null ? T.sinAjuste(aj!.n) : T.ajuste(aj!.n, Math.max(1, Math.round(aj!.error * 100)))} {T.nota(ftp)}{grupo && <Duda de={T.grupo}>{deEd ? T.queGrupoEd(dia(ed!.t)) : T.queGrupo}</Duda>}</p></section>;
 }

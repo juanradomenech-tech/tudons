@@ -69,10 +69,9 @@ function Datos({ w, c: cg, pico }: { w: DatosWhoop; c: Cargas; pico: ReactNode }
   const i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return <><Sueno /><Healthspan />{pico}<Reloj sinWhoop /><Carga w={w} c={cg} /><Bici c={cg} /></>;
   const d = l[i], s = d.s;
   const ahora = Date.now(), primero = Math.min(...l.filter((x) => x.r || x.s).map((x) => x.c!.ini!)), desde = per ? Math.max(primero, ahora - per * DIA) : primero;
-  const noche = ([[T.rend, s?.rend !== undefined && `${ent(s.rend)} %`], [T.nec, s?.nec && `${h(s.nec)} h`], [T.deu, s?.deu !== undefined && `${h(s.deu)} h`], [T.ef, s?.ef !== undefined && `${ent(s.ef)} %`], [T.cons, s?.cons !== undefined && `${ent(s.cons)} %`], [T.int, s?.int !== undefined && ent(s.int)], [T.cic, s?.cic !== undefined && ent(s.cic)]] as [string, string | false | 0 | undefined][]).filter((x): x is [string, string] => !!x[1]);
   const lim = [ahora - 30 * DIA, ahora - 60 * DIA], en = (a: number, b: number) => l.filter((x) => x.c!.ini! >= a && x.c!.ini! < b), cols = [en(lim[0], ahora), en(lim[1], lim[0]), l], sie = Object.values(w.siestas ?? {}).filter((x) => (x.ini ?? 0) > lim[0] && x.dur);
   return <>
-    <Sueno s={s} tabla={noche} dias={l} />
+    <Sueno s={s} dias={l} />
     <Healthspan />
     {pico}
     <Reloj sinWhoop />

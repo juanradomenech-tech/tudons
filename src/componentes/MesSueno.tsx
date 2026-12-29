@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { diasDelMes, dormidoDe, FASES, repartoCien, type Fase, type NocheDia } from '@tudons/core';
 import { t } from '../i18n/es';
 import { useAncho } from './Perfil';
@@ -13,11 +13,13 @@ export function Rosco({ min, dormido }: { min: Partial<Record<Fase, number>>; do
     <text className="r-n" x={150} y={156} textAnchor="middle">{h(dormido)}</text><text className="r-t" x={150} y={180} textAnchor="middle">{T.dormido}</text></svg>;
 }
 
+/** Lo que se enseña debajo del gráfico: cambia con la noche elegida. `mes`: las noches que hay ese mes. */
+type Pie = (dia: string, mes: string[]) => ReactNode;
 /** Las fases de cada noche del mes, apiladas por días. */
-export function MesSueno({ l, fuente }: { l: NocheDia[]; fuente?: string }) {
-  const meses = useMemo(() => [...new Set(l.filter((n) => dormidoDe(n) > 0).map((n) => n.dia.slice(0, 7)))].sort(), [l]); return meses.length ? <Mes l={l} meses={meses} fuente={fuente} /> : null;
+export function MesSueno({ l, fuente, pie }: { l: NocheDia[]; fuente?: string; pie?: Pie }) {
+  const meses = useMemo(() => [...new Set(l.filter((n) => dormidoDe(n) > 0).map((n) => n.dia.slice(0, 7)))].sort(), [l]); return meses.length ? <Mes l={l} meses={meses} fuente={fuente} pie={pie} /> : null;
 }
-function Mes({ l, meses, fuente }: { l: NocheDia[]; meses: string[]; fuente?: string }) {
+function Mes({ l, meses, fuente, pie }: { l: NocheDia[]; meses: string[]; fuente?: string; pie?: Pie }) {
   const [cual, setCual] = useState<string | null>(null), [sel, setSel] = useState<string | null>(null), [ref, w] = useAncho();
   const mes = cual && meses.includes(cual) ? cual : meses[meses.length - 1], ds = useMemo(() => diasDelMes(l, mes), [l, mes]);
   const con = ds.filter((d) => d.n), im = meses.indexOf(mes), act = con.find((d) => d.dia === sel) ?? con[con.length - 1], n = act.n!, ia = con.indexOf(act), tot = (x: NocheDia) => dormidoDe(x) + x.min.des, med = (f: Fase) => con.reduce((a, d) => a + d.n!.min[f], 0) / con.length;
@@ -34,5 +36,5 @@ function Mes({ l, meses, fuente }: { l: NocheDia[]; meses: string[]; fuente?: st
       <rect x={IZ + ds.indexOf(act) * paso} y={0} width={paso} height={H} className="m-sel" />
       {ds.map((d, i) => { if (!d.n) return null; let ac = 0; const x = IZ + i * paso + (paso - an) / 2; return <g key={d.dia} className={d === act ? '' : 'otra'}>{PILA.map((f) => { const v = d.n!.min[f]; if (!v) return null; const a = y(ac), b = y((ac += v)); return <rect key={f} data-f={f} x={x} y={b + 1} width={an} height={Math.max(1, a - b - 2)} rx={Math.min(3, an / 4)} />; })}</g>; })}
       {ds.map((d, i) => ((i + 1) % cada === 0 || i === 0) && <text key={d.dia} x={IZ + (i + 0.5) * paso} y={H + 20} textAnchor="middle" className={d === act ? 'eje m-act' : 'eje'}>{i + 1}</text>)}</svg>}</div>
-    <p className="ayuda">{T.mediaMes(con.length, h(con.reduce((a, d) => a + dormidoDe(d.n!), 0) / con.length), FASES.map((f) => `${T.fase[f]}: ${h(med(f))}`))}{fuente && ` ${fuente}`}</p></div>;
+    <p className="ayuda">{T.mediaMes(con.length, h(con.reduce((a, d) => a + dormidoDe(d.n!), 0) / con.length), FASES.map((f) => `${T.fase[f]}: ${h(med(f))}`))}{fuente && ` ${fuente}`}</p>{pie?.(act.dia, con.map((d) => d.dia))}</div>;
 }
