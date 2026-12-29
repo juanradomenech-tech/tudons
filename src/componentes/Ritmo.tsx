@@ -22,7 +22,7 @@ export function Ritmo({ ev, onKm, onObjetivo }: { ev: Evento; onKm: (km: number)
   if (!ss || !ev.recorrido.ele.length || ev.recorrido.distanciaKm < 5) return null;
   if (!ftp || !kg) return <section className="banda ritmo"><h2>{T.titulo}</h2><p>{T.falta(!ftp, !kg)} <Link to="/perfil">{T.irPerfil}</Link></p></section>;
   if (!p) return <section className="banda ritmo"><h2>{T.titulo}</h2><p role="status">{T.calcula}</p></section>;
-  const o = p.objetivo, dif = o ? o.ruta.media / o.aguanta.w : 0, nivel = !o ? null : dif > 1.07 ? 'no' : dif > 1.03 ? 'duro' : dif > 1.008 && de ? 'poco' : dif > 0.93 ? 'justo' : 'sobra', dia = (s: number) => fechaCorta(diaLocal(s)), de = o?.aguanta.de, x = o && nivel !== 'no' ? o : p.posible, prop = Math.ceil(p.posible.ruta.seg / 300) * 5, obj = ev.objetivoMin ? horasMin(ev.objetivoMin * 60) : '';
+  const o = p.objetivo, de = o?.aguanta.de, dif = o ? o.ruta.media / o.aguanta.w : 0, nivel = !o ? null : dif > 1.07 ? 'no' : dif > 1.03 ? 'duro' : dif > 1.008 && de ? 'poco' : dif > 0.93 ? 'justo' : 'sobra', dia = (s: number) => fechaCorta(diaLocal(s)), x = o && nivel !== 'no' ? o : p.posible, prop = Math.ceil(p.posible.ruta.seg / 300) * 5, obj = ev.objetivoMin ? horasMin(ev.objetivoMin * 60) : '';
   return <section className="banda ritmo"><h2>{T.titulo}</h2>
     <div className="elige" role="group" aria-label={T.como}>{[true, false].map((g) => <button type="button" key={String(g)} aria-pressed={grupo === g} onClick={() => elige(g)}>{g ? T.grupo : T.solo}</button>)}</div>
     {ed && <p>{T.edicion(dia(ed.t), horasMin(ed.seg), ent(ed.media), ent(ed.norm))}</p>}
