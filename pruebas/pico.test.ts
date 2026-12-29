@@ -34,6 +34,6 @@ describe('plan para llegar a un pico', () => {
   });
   it('un evento largo en semana de recuperación no deja la semana entera parada', () => {
     const H = '2026-12-29', z0 = Date.parse(`${H}T09:00Z`), cs = Array.from({ length: 330 }, (_, i) => i + 1).filter((i) => i <= 7 || i % 6).map((i) => ({ t: z0 - i * 864e5, v: i <= 7 ? 123 : 90, estimada: false }));
-    for (const fecha of ['2027-03-14', '2027-03-16', '2027-03-10', '2027-03-20']) { const p = planear({ cs, porHora: 76, usual: 7.7, hoy: H, pico: { fecha, libres: [], horas: null }, fijos: [{ dia: H, carga: 76 }, { dia: '2027-01-02', carga: 239 }] })!, l = p.dias.slice(1, 9); expect(l.filter((d) => d.carga === 0).length).toBeLessThanOrEqual(4); expect(l.filter((d) => d.tipo === 'suave' || d.tipo === 'fondo').length).toBeGreaterThanOrEqual(2); expect(l.every((d) => d.carga === 0 || d.min >= 30)).toBe(true); }
+    for (const horas of [null, 9, 10]) for (const fecha of ['2027-03-14', '2027-03-16', '2027-03-10', '2027-03-20']) { const p = planear({ cs, porHora: 76, usual: 7.7, hoy: H, pico: { fecha, libres: [], horas }, fijos: [{ dia: H, carga: 76 }, { dia: '2027-01-02', carga: 239 }] })!, l = p.dias.slice(1, 9); expect(l.filter((d) => d.carga === 0).length).toBeLessThanOrEqual(4); expect(l.filter((d) => d.tipo === 'suave' || d.tipo === 'fondo').length).toBeGreaterThanOrEqual(2); expect(l.every((d) => d.carga === 0 || d.min >= 30)).toBe(true); }
   });
 });
