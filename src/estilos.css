@@ -199,3 +199,5 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
 .nota .elige { margin-top: 0; }
 .exige { margin: 26px 0 6px; } .exige .zonas { margin: 12px 0; max-width: 760px; }
 .pulso-n { margin: 18px 0 34px; } .pulso-n .datos { margin: 12px 0 18px; } .pulso-n .hip-caja { height: 170px; border-top: 1px dashed var(--b10); } .pulso-n svg { inset: 0; width: 100%; height: 100%; overflow: visible; } .pulso-n svg * { vector-effect: non-scaling-stroke; fill: none; } .pulso-n polyline { stroke: var(--f-rem); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; } .pulso-n line { stroke: var(--b40); stroke-dasharray: 3 5; } .pn-y { left: 0; color: var(--b70); font-size: .85rem; background: #000; padding-right: 6px; } .hip-caja .pn-p { min-width: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; border: 2px solid #000; }
+.me-i .me-sol { stroke: #ffd23f; } .latido .tendencias { grid-template-columns: minmax(0, 1fr); }
+.lugares + .acciones { margin-top: 18px; }
