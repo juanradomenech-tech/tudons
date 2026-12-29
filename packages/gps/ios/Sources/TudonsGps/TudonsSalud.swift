@@ -13,10 +13,12 @@ public class TudonsSaludPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "pedir", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sueno", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "medidas", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "anillos", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "anillos", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pulso", returnType: CAPPluginReturnPromise)
     ]
     private let almacen = HKHealthStore()
     private let tipo = HKCategoryType(.sleepAnalysis)
+    private let latido = HKQuantityType(.heartRate)
 
     private struct Medida {
         let clave: String
@@ -39,7 +41,7 @@ public class TudonsSaludPlugin: CAPPlugin, CAPBridgedPlugin {
     /// iOS no dice si la persona ha negado la lectura: en ese caso, simplemente no hay datos.
     @objc func pedir(_ call: CAPPluginCall) {
         guard HKHealthStore.isHealthDataAvailable() else { call.reject("Sin Apple Salud", "NO_HAY"); return }
-        almacen.requestAuthorization(toShare: [], read: Set<HKObjectType>([tipo, HKObjectType.activitySummaryType()] + lista.map { $0.tipo })) { bien, error in
+        almacen.requestAuthorization(toShare: [], read: Set<HKObjectType>([tipo, latido, HKObjectType.activitySummaryType()] + lista.map { $0.tipo })) { bien, error in
             if bien { call.resolve() } else { call.reject(error?.localizedDescription ?? "Sin permiso", "FALLO") }
         }
     }
@@ -76,6 +78,33 @@ public class TudonsSaludPlugin: CAPPlugin, CAPBridgedPlugin {
                 ])
             }
             call.resolve(["tramos": res])
+        }
+        almacen.execute(consulta)
+    }
+
+    /// Las pulsaciones entre dos horas, por aparato: [hora en ms, latidos por minuto].
+    @objc func pulso(_ call: CAPPluginCall) {
+        guard HKHealthStore.isHealthDataAvailable() else { call.reject("Sin Apple Salud", "NO_HAY"); return }
+        guard let ini = call.getDouble("ini"), let fin = call.getDouble("fin"), fin > ini else { call.reject("Faltan las horas", "FALLO"); return }
+        let consulta = HKSampleQuery(
+            sampleType: latido,
+            predicate: HKQuery.predicateForSamples(withStart: Date(timeIntervalSince1970: ini / 1000), end: Date(timeIntervalSince1970: fin / 1000), options: []),
+            limit: HKObjectQueryNoLimit,
+            sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
+        ) { _, muestras, error in
+            guard let muestras = muestras as? [HKQuantitySample] else {
+                call.reject(error?.localizedDescription ?? "Sin datos", "FALLO")
+                return
+            }
+            let unidad = HKUnit(from: "count/min")
+            var porFuente: [String: (nombre: String, apple: Bool, puntos: [[Double]])] = [:]
+            for m in muestras {
+                let f = m.sourceRevision.source
+                let punto = [m.startDate.timeIntervalSince1970 * 1000, m.quantity.doubleValue(for: unidad)]
+                porFuente[f.bundleIdentifier, default: (f.name, f.bundleIdentifier.lowercased().hasPrefix("com.apple.health"), [])].puntos.append(punto)
+            }
+            let series: [[String: Any]] = porFuente.values.map { ["fuente": $0.nombre, "apple": $0.apple, "puntos": $0.puntos] }
+            call.resolve(["series": series])
         }
         almacen.execute(consulta)
     }

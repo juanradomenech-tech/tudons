@@ -16,6 +16,8 @@ export const Contacto = registerPlugin<Contacto>('TudonsContacto');
 export interface Salud { pedir(): Promise<void>; sueno(o: { dias: number }): Promise<{ tramos: { ini: number; fin: number; fase: 'des' | 'rem' | 'lig' | 'prof' | 'dor'; fuente: string }[] }>;
   /** Por aparato y día: [medianoche en ms, valor]. */
   medidas(o: { dias: number }): Promise<{ medidas: Record<string, { fuente: string; apple: boolean; dias: [number, number][] }[]> }>;
+  /** Pulsaciones entre dos horas (ms), por aparato: [hora en ms, lpm]. */
+  pulso(o: { ini: number; fin: number }): Promise<{ series: { fuente: string; apple?: boolean; puntos: [number, number][] }[] }>;
   /** Anillos de actividad de hoy, con el dibujo oficial en PNG (base64) si se ha podido hacer. */
   anillos(o: { lado: number }): Promise<{ hoy?: { mov: number; movMeta: number; eje: number; ejeMeta: number; pie: number; pieMeta: number; dibujo?: string } }> }
 export const Salud = registerPlugin<Salud>('TudonsSalud');

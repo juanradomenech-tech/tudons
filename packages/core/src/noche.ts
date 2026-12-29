@@ -41,3 +41,19 @@ export function elegirSerie(l: SerieSalud[], ahora: number): SerieSalud | null {
   const v = l.map((s) => ({ ...s, dias: s.dias.filter(([, x]) => x > 0).sort((a, b) => a[0] - b[0]) })).filter((s) => s.dias.length), ult = (s: SerieSalud) => s.dias[s.dias.length - 1][0];
   return v.find((s) => s.apple && ahora - ult(s) < 15 * 864e5) ?? v.sort((a, b) => ult(b) - ult(a) || Number(!!b.apple) - Number(!!a.apple) || b.dias.length - a.dias.length)[0] ?? null;
 }
+
+/** Pulsaciones sueltas de un aparato: [hora en ms, lpm]. */
+export interface SeriePulso { fuente: string; apple?: boolean; puntos: [number, number][] }
+export interface CurvaPulso { /** Un punto cada diez minutos como mucho. Los trozos van aparte: donde el aparato no midió, no se dibuja nada. */ trozos: [number, number][][]; min: [number, number]; media: number }
+const TRAMO = 600_000;
+/** La mediana de cada diez minutos: un latido suelto mal medido no crea un pico. Sin media noche medida no hay curva. */
+export function curvaPulso(puntos: [number, number][], ini: number, fin: number): CurvaPulso | null {
+  const m = new Map<number, number[]>(); for (const [t, v] of puntos) if (t >= ini && t <= fin && v >= 25 && v <= 220) { const k = Math.floor((t - ini) / TRAMO); m.set(k, [...(m.get(k) ?? []), v]); }
+  const l = [...m].sort((a, b) => a[0] - b[0]).map(([k, v]): [number, number] => { v.sort((a, b) => a - b); const n = v.length >> 1; return [Math.min(fin, ini + (k + 0.5) * TRAMO), v.length % 2 ? v[n] : (v[n - 1] + v[n]) / 2]; });
+  if (l.length < 12 || l.length * TRAMO < (fin - ini) / 2) return null; const trozos: [number, number][][] = []; l.forEach((p, i) => { if (i && p[0] - l[i - 1][0] <= 3.5 * TRAMO) trozos[trozos.length - 1].push(p); else trozos.push([p]); });
+  return { trozos, min: l.reduce((a, b) => (b[1] < a[1] ? b : a)), media: l.reduce((q, p) => q + p[1], 0) / l.length };
+}
+/** Nunca se mezclan aparatos: el Apple Watch si midió la noche; si no, el que tenga más pulsaciones. */
+export function elegirPulso(series: SeriePulso[], ini: number, fin: number): { fuente: string; curva: CurvaPulso } | null {
+  const l = [...series].sort((a, b) => Number(!!b.apple) - Number(!!a.apple) || b.puntos.length - a.puntos.length); for (const s of l) { const curva = curvaPulso(s.puntos, ini, fin); if (curva) return { fuente: s.fuente, curva }; } return null;
+}

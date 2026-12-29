@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { agruparNoches, type Muestra, type Noche, type SerieSalud } from '@tudons/core';
+import { agruparNoches, elegirPulso, type CurvaPulso, type SeriePulso, type Muestra, type Noche, type SerieSalud } from '@tudons/core';
 import { ES_APP } from './nativo';
 /** Apple Salud solo se lee en la app, cada vez que se abre: Tudons no lo guarda ni lo envía. */
 const K = 'tudons-salud', PRUEBA = import.meta.env.VITE_NUBE === 'local' && !!localStorage.getItem('tudons-salud-prueba');
@@ -26,5 +26,12 @@ export function useNoches() {
 }
 /** Medidas diarias del reloj o la pulsera, por aparato. */
 export const useReloj = () => useLectura<Medidas>(mide, {}).l;
+export interface PulsoNoche extends CurvaPulso { ini: number; fin: number; fuente: string }
+const laten = async (w: [number, number] | null): Promise<PulsoNoche | null> => {
+  const noche = (await lee().catch(() => []))[0], hoy = new Date().setHours(0, 0, 0, 0), [ini, fin] = noche && noche.fin >= hoy ? [noche.ini, noche.fin] : (w ?? [0, 0]); if (!(fin > ini)) return null;
+  const series = PRUEBA ? (JSON.parse(localStorage.getItem('tudons-pulso-prueba') ?? '[]') as SeriePulso[]) : await (async () => { const { Salud } = await import('@tudons/gps'); await Salud.pedir(); return (await Salud.pulso({ ini, fin })).series; })().catch(() => []), s = elegirPulso(series, ini, fin); return s && { ...s.curva, ini, fin, fuente: s.fuente };
+};
+/** El pulso de la última noche, si acaba hoy. Las horas salen de Apple Salud o, si no tiene la noche, de WHOOP. Solo en la app. */
+export function usePulsoNoche(ini?: number, fin?: number) { const f = useCallback(() => laten(ini && fin ? [ini, fin] : null), [ini, fin]); return useLectura<PulsoNoche | null>(f, null).l; }
 /** Solo en la app y con Apple Watch. En una app sin actualizar no hay nada que leer y el bloque no sale. */
 export const useAnillos = () => useLectura<{ hoy?: Anillos }>(anilla, {}).l;
