@@ -51,6 +51,8 @@ export function planear({ cs, porHora, usual: uh, hoy, pico, fijos = [], modelo 
   // Ha habido un atracón o se llega fundido: la primera semana es un valle, antes de volver a subir.
   const valle = ini.forma - ini.fatiga < -20 || en(7, 0) > 1.3 * base, anio = [...m].filter(([d]) => num(d) > z - 365).map(([, v]) => v).filter((v) => v > 0).sort((a, b) => a - b), tope = Math.max(anio[Math.floor(anio.length * 0.95)] ?? 0, base / 4);
   const rep = Array(7).fill(0) as number[]; let rt = 0; for (let k = z - 84; k < z; k++) { const v = m.get(iso(k)) ?? 0; rep[sem(k)] += v; rt += v; } const reparto = rep.map((v) => 0.5 / 7 + (rt ? (0.5 * v) / rt : 0.5 / 7));
+  // Quien puede salir todos los días también descansa uno: el que menos suele rodar. Su carga se reparte entre los demás.
+  const libres = pico.libres.length ? pico.libres : [[1, 2, 3, 4, 5, 6, 0].reduce((x, y) => (rep[y] < rep[x] ? y : x))];
   const fx = new Map(fijos.filter((f) => num(f.dia) >= z && f.dia < pico.fecha).map((f) => [num(f.dia), f.carga])), hs = pico.horas ?? (uh ? uh * 1.15 : null);
   // La mejor media de cuatro semanas del último año: no se planea muy por encima de lo que este cuerpo ya ha hecho.
   let cuatro = 0; for (let k = z - 337; k <= z; k += 7) { let s = 0; for (let j = k - 28; j < k; j++) s += m.get(iso(j)) ?? 0; cuatro = Math.max(cuatro, s / 4); } const techo = Math.max(cuatro, base) * 1.25, sube: number[] = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08];
@@ -59,14 +61,14 @@ export function planear({ cs, porHora, usual: uh, hoy, pico, fijos = [], modelo 
     for (let w = sems - 1; w >= 0; w--) { if (!des(w)) L = Math.min(L * (1 + g), Math.max(techo, base)); nivel[w] = des(w) ? L * 0.65 : L; }
     const de = (k: number): { d0: number; fase: Fase; w: number } => { const d = fin - k; if (d <= T) return { d0: fin - Math.min(T, Math.ceil(d / 7) * 7), fase: 'afinar', w: -1 }; const w = Math.floor((d - T - 1) / 7); return { d0: fin - T - (w + 1) * 7, fase: des(w) ? 'descarga' : 'carga', w }; };
     // Un test cada cuatro semanas, al final del valle, que es cuando se está descansado. Si hace mucho del último, el primero no espera al valle.
-    const tests = new Set<number>(), vale = (k: number) => k >= z && fin - k > T && !pico.libres.includes(sem(k)) && ![k - 1, k, k + 1].some((x) => fx.has(x)), ult = ultimoTest ? num(ultimoTest) : -1e9, lista: number[] = [];
+    const tests = new Set<number>(), vale = (k: number) => k >= z && fin - k > T && !libres.includes(sem(k)) && ![k - 1, k, k + 1].some((x) => fx.has(x)), ult = ultimoTest ? num(ultimoTest) : -1e9, lista: number[] = [];
     for (let w = sems - 1; w >= 0; w--) { const d0 = fin - T - (w + 1) * 7, falta = z - ult > 35 && w >= sems - 2 && !lista.length, i = (des(w) ? [5, 4, 3] : falta ? [2, 3, 5, 4] : []).find((x) => vale(d0 + x)); if (i !== undefined) lista.push(d0 + i); }
     for (const k of lista) if (k - Math.max(ult, ...tests) >= 21) tests.add(k);
     let f = ini.forma, a = ini.fatiga, peor = 0, run = seguidos; const cache = new Map<number, { t: Tipo[]; c: number[] }>();
     for (let k = z; k < fin; k++) {
       const { d0, fase, w } = de(k), n = fase === 'afinar' ? Math.min(7, T - (fin - d0 - Math.min(T, fin - d0))) : 7; let b = cache.get(d0);
       if (!b) {
-        const ds = Array.from({ length: fase === 'afinar' ? (d0 + 7 > fin ? fin - d0 : Math.min(7, fin - d0 - Math.floor((fin - d0 - 1) / 7) * 7)) : n }, (_, i) => d0 + i), t = tipos(ds, fase, pico.libres, reparto, new Set(fx.keys()), tests);
+        const ds = Array.from({ length: fase === 'afinar' ? (d0 + 7 > fin ? fin - d0 : Math.min(7, fin - d0 - Math.floor((fin - d0 - 1) / 7) * 7)) : n }, (_, i) => d0 + i), t = tipos(ds, fase, libres, reparto, new Set(fx.keys()), tests);
         ds.forEach((d, i) => { if (t[i] === 'evento' || t[i] === 'test') return; if (fin - d === 1) t[i] = 'activa'; else if (fin - d === 2 && T >= 4) t[i] = 'descanso'; else if (valle && d - z < 3 && MULT[t[i]] > 0.65) t[i] = 'suave'; });
         const act = porHora * 0.35, prueba = porHora * RITMO.test * 1.1, pesos = ds.map((d, i) => (t[i] === 'activa' ? 0 : MULT[t[i]]) * (fase === 'afinar' ? s[T - (fin - d)] : 1)), sum = pesos.reduce((x, y) => x + y, 0), quiere = fase === 'afinar' ? L * (ds.reduce((q, d) => q + s[T - (fin - d)], 0) / 7) * (valle && B <= 0 ? 0.6 : 1) : nivel[w], fijo = ds.reduce((q, d, i) => q + (fx.get(d) ?? (t[i] === 'test' ? prueba : 0)), 0), uni = sum ? Math.max(0, quiere - fijo) / sum : 0;
         let c = ds.map((d, i) => (t[i] === 'evento' ? fx.get(d)! : t[i] === 'activa' ? act : t[i] === 'test' ? prueba : Math.min(tope, pesos[i] * uni))); const horas = c.reduce((q, v, i) => q + v / (porHora * RITMO[t[i]]), 0), lim = hs === null ? null : ((hs * ds.length) / 7) * (fase === 'afinar' && B > 0 ? ds.reduce((q, d) => q + s[T - (fin - d)], 0) / ds.length : fase === 'descarga' ? 0.72 : 1); if (lim !== null && horas > lim) c = c.map((v, i) => (t[i] === 'evento' || t[i] === 'test' ? v : (v * lim) / horas));
