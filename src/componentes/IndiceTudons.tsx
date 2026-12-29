@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type PointerEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../i18n/es';
 import { conSigno, ent, horasMin, hoyIso, km1 } from '../lib/formato';
 import { banda, HABITUAL, indices, PARTES, recetaBuena, type IndiceDia, type Medido, type Receta } from '../lib/indiceTudons';
@@ -28,15 +28,19 @@ const corto = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFor
 /** El Índice Tudons, lo primero de la portada. Se toca un día para ver cómo estaba. */
 export function IndiceTudons({ w, c }: { w: DatosWhoop; c: Cargas }) {
   const { ss, cs } = c, { n } = useSesion(), [q, setQ] = useState<Receta | null>(null); useEffect(() => n?.oir<Receta>('ajustes/indice', (x) => setQ(recetaBuena(x) ? x : null), () => setQ(null)), [n]);
-  const hoy = hoyIso(), l = useMemo(() => (ss && q ? indices(cs, w, hoy, Date.now(), q, 30) : []), [ss, cs, w, hoy, q]), [sel, setSel] = useState<string | null>(null), tira = useRef<HTMLOListElement>(null);
-  // En el móvil no caben los 30: se empieza por los últimos y se desliza hacia atrás.
-  useLayoutEffect(() => { const e = tira.current; if (e) e.scrollLeft = e.scrollWidth; }, [l.length]);
+  const hoy = hoyIso(), l = useMemo(() => (ss && q ? indices(cs, w, hoy, Date.now(), q, 30) : []), [ss, cs, w, hoy, q]), [sel, setSel] = useState<string | null>(null), [sobre, setSobre] = useState<string | null>(null), lista = useRef<HTMLUListElement>(null), alto = useRef(0);
+  // Al recorrer los días cambian los textos: la lista no encoge, para que las barras no se muevan debajo del ratón.
+  useLayoutEffect(() => { const e = lista.current; if (!e) return; alto.current = Math.max(alto.current, e.offsetHeight); e.style.minHeight = `${alto.current}px`; }, [sobre, sel]);
+  useEffect(() => { const f = () => { alto.current = 0; if (lista.current) lista.current.style.minHeight = ''; }; addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
+  const cual = (e: PointerEvent<HTMLElement>) => { const q = e.currentTarget.getBoundingClientRect(); return l[Math.max(0, Math.min(l.length - 1, Math.floor(((e.clientX - q.left) / q.width) * l.length)))].dia; };
+  // El ratón enseña el día por el que pasa y, al salir, vuelve al elegido. El dedo lo deja elegido.
+  const mueve = (e: PointerEvent<HTMLElement>) => { if (e.pointerType === 'mouse') setSobre(cual(e)); else if (e.buttons) setSel(cual(e)); };
   if (!ss || !q) return null; if (!l.length) return Object.keys(w.dias ?? {}).length ? <section className="itu"><h2>{T.titulo}</h2><div className="itu-c"><Bola v={null} /><p>{T.faltan}</p></div></section> : null;
-  const x: IndiceDia = l.find((d) => d.dia === sel) ?? l[l.length - 1], hoyEs = x.dia === hoy, i = l.indexOf(x), ant = l[i - 1], dif = ant ? x.v - ant.v : null, b = banda(x.v), cu = (['corazon', 'recuperacion', 'constantes'] as const).flatMap((p) => (x.partes[p] ? [x.partes[p]!.v] : []));
+  const x: IndiceDia = l.find((d) => d.dia === (sobre ?? sel)) ?? l[l.length - 1], hoyEs = x.dia === hoy, i = l.indexOf(x), ant = l[i - 1], dif = ant ? x.v - ant.v : null, b = banda(x.v), cu = (['corazon', 'recuperacion', 'constantes'] as const).flatMap((p) => (x.partes[p] ? [x.partes[p]!.v] : []));
   return <section className="itu" data-b={b}><h2>{T.titulo} <Duda de={T.titulo}>{T.que}</Duda></h2>
     <div className="itu-c"><Bola v={x.v} capas={{ carga: x.partes.carga?.v, sueno: x.partes.sueno?.v, ...(cu.length ? { cuerpo: cu.reduce((a, q) => a + q, 0) / cu.length } : {}) }} /><div className="itu-n"><span className="fecha">{hoyEs ? (x.rodado ? T.tras : T.hoy) : corto(x.dia, { weekday: 'long', day: 'numeric', month: 'long' })}</span><strong className="oculto">{x.v}<small>/100</small></strong><b>{T.b[b]}</b>{dif !== null && <p>{T.dif(dif)}</p>}</div>
-      <ul className="itu-p">{PARTES.map((p) => { const y = x.partes[p]; return <li key={p} data-p={p} className={y ? '' : 'falta'}><span>{T.p[p]}</span><b>{y ? y.v : '–'}</b><i style={{ ['--v' as string]: `${y?.v ?? 0}%` }}><u style={{ left: `${HABITUAL}%` }} /></i><small>{y ? y.datos.map(tx).join('. ') : T.sinDato}</small></li>; })}</ul></div>
+      <ul className="itu-p" ref={lista}>{PARTES.map((p) => { const y = x.partes[p]; return <li key={p} data-p={p} className={y ? '' : 'falta'}><span>{T.p[p]}</span><b>{y ? y.v : '–'}</b><i style={{ ['--v' as string]: `${y?.v ?? 0}%` }}><u style={{ left: `${HABITUAL}%` }} /></i><small>{y ? y.datos.map(tx).join('. ') : T.sinDato}</small></li>; })}</ul>
+      {l.length > 1 && <ol className="itu-h" onPointerDown={mueve} onPointerMove={mueve} onPointerLeave={() => setSobre(null)} aria-label={T.dias} style={{ ['--h' as string]: HABITUAL / 100 }}>{l.map((d, k) => <li key={d.dia} className={(l.length - 1 - k) % 5 ? undefined : 'quinto'}><button type="button" aria-pressed={d === x} aria-label={T.dia(corto(d.dia, { weekday: 'long', day: 'numeric', month: 'long' }), d.v)} onClick={() => setSel(d.dia)}><b>{d.v}</b><span><i style={{ height: `${d.v}%` }} /></span><small>{corto(d.dia, d.dia.endsWith('-01') ? { day: 'numeric', month: 'short' } : { day: 'numeric' })}</small></button></li>)}</ol>}</div>
     {x.avisos.length > 0 && <p className="itu-a"><b>{T.resta}</b> {x.avisos.map((k) => T.a[k]).join(', ')}.</p>}
-    {l.length > 1 && <ol className="itu-h" ref={tira} aria-label={T.dias} style={{ ['--h' as string]: HABITUAL / 100 }}>{l.map((d) => <li key={d.dia}><button type="button" aria-pressed={d === x} aria-label={T.dia(corto(d.dia, { weekday: 'long', day: 'numeric', month: 'long' }), d.v)} onClick={() => setSel(d.dia)}><b>{d.v}</b><span><i style={{ height: `${d.v}%` }} /></span><small>{corto(d.dia, d.dia.endsWith('-01') ? { day: 'numeric', month: 'short' } : { day: 'numeric' })}</small></button></li>)}</ol>}
     <Tension c={c} /><p className="ayuda">{T.nota}</p></section>;
 }
