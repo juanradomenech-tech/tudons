@@ -163,3 +163,4 @@
 - Comer y beber (`Comida.tsx`, `src/lib/comida.ts`): carga de los días de antes, comida previa, tomas y rellenos con su hora y km, sales y recuperación. Cifras y fuentes, en la cabecera de `comida.ts`; topes que no se tocan: 90 g de hidratos y 800 ml por hora. Ajustes en `Ciclista.come` (viajan con la cuenta y la copia). La portada lo recuerda en «Hoy toca» y en los próximos 7 días. Prueba: `pruebas/web/comida.py`.
 - Franja de comer y beber (`FranjaComida.tsx`): entre las horas del perfil y el tiempo, con la escala del perfil. Lo que se pisaría se junta con «×n».
 - Evento ya hecho: debajo de «Cómo fue» va lo mismo que en la salida (`PreparacionEvento`: preparación y WHOOP con medias).
+- Cifras: siempre encima de su texto (en `.datos`, primero `dt` y luego `dd`: el CSS los invierte).

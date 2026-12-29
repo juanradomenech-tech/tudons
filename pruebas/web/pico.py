@@ -32,6 +32,8 @@ with sync_playwright() as pw:
         # Guardar el perfil no borra el plan
         p.goto(U + "perfil"); expect(p.get_by_label("FTP (vatios)")).to_have_value("285"); p.get_by_label("Peso (kg)").fill("61"); p.get_by_role("button", name="Guardar", exact=True).first.click(); expect(p.get_by_text("Guardado.")).to_be_visible(); p.goto(U); p.reload(); expect(q).to_contain_text("Faltan 60 días"); expect(q).to_contain_text("Tienes 1 test este año")
         # La salida, dentro de la preparación: la de hoy con lo que tocaba; la de ayer, sin plan; y la que no tiene vatios, con la carga estimada
+        # En toda la app, la cifra va encima de su texto
+        mal = p.evaluate("[...document.querySelectorAll('.datos > div, .pi-hoy dl > div')].filter((d) => d.offsetParent && d.querySelector('dd').getBoundingClientRect().top > d.querySelector('dt').getBoundingClientRect().top).map((d) => d.innerText)"); assert not mal, mal; assert q.locator(".pi-d dd").count() == 4; q.screenshot(path=f"{CAP}/pico-cifras-{w}.png")
         p.evaluate(HOY); p.reload(); pr = p.locator(".prep")
         for k_, si in (("u0", True), ("u1", False), ("usin", False)):
             p.goto(U + f"salida/{k_}"); expect(pr).to_contain_text("Esta salida en tu preparación"); expect(pr).to_contain_text("Llegabas"); expect(pr.locator(".datos dd")).to_have_count(4); (expect(pr).to_contain_text("Tocaba") if si else expect(pr.get_by_text("Tocaba")).to_have_count(0)); expect(pr).to_contain_text("seis semanas anteriores")
