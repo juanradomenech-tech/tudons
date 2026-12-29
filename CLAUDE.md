@@ -164,3 +164,4 @@
 - Franja de comer y beber (`FranjaComida.tsx`): entre las horas del perfil y el tiempo, con la escala del perfil. Lo que se pisaría se junta con «×n».
 - Evento ya hecho: debajo de «Cómo fue» va lo mismo que en la salida (`PreparacionEvento`: preparación y WHOOP con medias).
 - Cifras: siempre encima de su texto (en `.datos`, primero `dt` y luego `dd`: el CSS los invierte).
+- Portada: «Tu día» (`TuDia.tsx`: medios arcos; los anillos de Apple no se pueden imitar para otros datos, según sus normas), `Anillos.tsx` (solo iPhone: `Salud.anillos` devuelve valores y el dibujo oficial en PNG), `Latido.tsx` (vatios por latido). Señales (`forma.ts`): lo normal se mide con la mediana; `racha` avisa con 6 días seguidos y el plan mete descanso; `deuda` (sueño que falta) informa sin recortar. Las salidas sin vatios usan el pulso si hay 5 con vatios y pulso de las que aprender. Prueba: `pruebas/web/dia.py`.

@@ -59,7 +59,7 @@ export function forma(cs: Carga[], w: DatosWhoop | null | undefined, ahora: numb
   if (frescura !== null) s.push({ k: 'fresc', mal: frescura < -20, ahora: frescura, normal: null });
   const seguidos = racha(cs, diaLocal(ahora / 1000)); if (seguidos >= SEGUIDOS) s.push({ k: 'racha', mal: true, ahora: seguidos, normal: null });
   // El sueño que falta es informativo: suele faltar siempre, así que no recorta el plan, pero tampoco se anima a apretar.
-  const nec = entre(7, 0, (d) => d.s?.nec), falta = a.length >= 4 && nec.length >= 4 && media(a) < 0.8 * media(nec); if (falta) s.push({ k: 'deuda', mal: true, ahora: media(a), normal: media(nec) });
+  const nec = entre(7, 0, (d) => d.s?.nec), falta = a.length >= 4 && nec.length >= 4 && media(a) < 0.8 * media(nec); if (falta) { const k = s.findIndex((x) => x.k === 'sueno' && !x.mal); if (k >= 0) s.splice(k, 1); s.push({ k: 'deuda', mal: true, ahora: media(a), normal: media(nec) }); }
   const mal = s.filter((x) => x.mal && x.k !== 'deuda'), cuerpo = mal.filter((x) => !DE_BICI.includes(x.k)).length, roja = mal.some((x) => x.k === 'rec');
   const nivel: Nivel = roja || cuerpo >= 2 || (cuerpo >= 1 && mal.some((x) => DE_BICI.includes(x.k))) ? 'afloja' : mal.length ? 'calma' : ult && s[0].k === 'rec' && s[0].ahora >= 67 && !falta && !(frescura !== null && frescura < -10) ? 'aprieta' : 'normal';
   return { nivel, senales: s };
