@@ -77,6 +77,10 @@ describe('borrar', () => {
   it('el ciclista borra todo el evento de una vez; un seguidor no', async () => { await crear(); await unir('eva'); await pon('eva', { [`chat/${E}/000000000001`]: msj('eva') }); await pon('ana', { [`directo/${E}`]: P }); const t = Object.fromEntries(['eventos', 'invitaciones', 'entradas', 'vetados', 'miembros', 'directo', 'chat', 'denuncias'].map((k) => [`${k}/${E}`, null])); await no(pon('eva', t)); await si(pon('ana', { ...t, [`misEventos/ana/${E}`]: null })); });
   it('cada uno solo toca su perfil', async () => { await si(pon('eva', { 'usuarios/eva': { nombre: 'Eva', condiciones: 1 } })); await no(pon('leo', { 'usuarios/eva': null })); await no(pon('eva', { 'usuarios/eva': { nombre: 'Eva', condiciones: 1, telefono: '600' } })); });
 });
+describe('índice y perfil', () => {
+  it('la receta del índice solo se lee con cuenta y nadie la escribe', async () => { await env.withSecurityRulesDisabled(async (c) => { await update(ref(c.database() as any), { 'ajustes/indice': { sube: 1 } }); }); await no(lee(undefined, 'ajustes/indice')); await si(lee('ana', 'ajustes/indice')); await no(pon('ana', { 'ajustes/indice/sube': 2 })); });
+  it('en el perfil caben los tests y la tensión', async () => { await si(pon('ana', { 'usuarios/ana': { nombre: 'Ana', condiciones: 1, datos: 1 } })); await si(pon('ana', { 'cuenta/ana/perfil': { t: 1, d: 'x'.repeat(50000) } })); await no(pon('ana', { 'cuenta/ana/perfil': { t: 1, d: 'x'.repeat(60001) } })); });
+});
 describe('suscripción', () => {
   const D = 864e5, u = { 'usuarios/ana': { nombre: 'Ana', condiciones: 1 } }, srv = (d: object) => env.withSecurityRulesDisabled(async (c) => { await update(ref(c.database() as any), d); }), S = 'suscripciones/ana', on = { 'ajustes/suscripcion': { activa: true, desde: Date.now() - 100 * D } };
   it('el alta se apunta una vez, con la hora del servidor, y nadie se regala días', async () => {

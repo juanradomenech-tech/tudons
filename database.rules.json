@@ -289,7 +289,7 @@
             ".validate": "newData.isNumber() && newData.val() <= now + 86400000"
           },
           "d": {
-            ".validate": "newData.isString() && newData.val().length <= 300"
+            ".validate": "newData.isString() && newData.val().length <= 60000"
           },
           "borrado": {
             ".validate": "newData.val() === true"
@@ -338,6 +338,9 @@
     "ajustes": {
       "suscripcion": {
         ".read": true
+      },
+      "indice": {
+        ".read": "auth != null"
       }
     },
     "suscripciones": {

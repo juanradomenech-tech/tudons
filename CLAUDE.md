@@ -187,3 +187,5 @@
 - Salidas y Eventos se ven en tarjetas o en lista (`Vista.tsx`); cada pantalla recuerda la suya en `localStorage`.
 - `ResumenEventos.tsx`: cifras encima de la lista de eventos. Lo hecho sale de la salida emparejada (`buscar`); un evento pasado sin salida no suma.
 - **Índice Tudons** (`src/lib/indiceTudons.ts`, `IndiceTudons.tsx`), lo primero de la portada. 0-100 frente a uno mismo, 70 = día habitual. **La receta es un secreto de la casa (lo pidió Juanra): ni pesos ni puntos en textos, documentación o este archivo; en pantalla se dice qué mira, no cuánto pesa.** Sin límites clínicos ni colores de alarma: no diagnostica. Logo: piedra Rosetta con tres escrituras (latidos, lunas, trazos) que se encienden con cada nota.
+- La receta del índice vive en `ajustes/indice` (base de datos), no en el repo, que es público. Sin ella el índice no sale. Las pruebas usan una inventada. **No escribir la de verdad en código, commits ni textos.**
+- Tensión arterial (`tension.ts`, `Tension.tsx`): se apunta a mano (WHOOP no la da por su API) y va en el perfil. Solo se enseña: ni se valora ni cuenta en el índice.

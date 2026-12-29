@@ -24,7 +24,7 @@ export function Perfil() {
     x.preventDefault(); const c = {} as Ciclista, err: typeof e = {};
     for (const k of Object.keys(LIM) as K[]) { const v = f[k].trim() ? aNumero(f[k]) : null; if (v !== null && !(v >= LIM[k][0] && v <= LIM[k][1])) err[k] = t.perfil.e[k]; c[k] = v; }
     setE(err); const p = Object.keys(err)[0]; if (p) { document.getElementById(`p-${p}`)?.focus(); return; }
-    try { const { pico, tests, come } = await leerCiclista(); await guardarCiclista({ ...c, ...(pico !== undefined ? { pico } : {}), ...(tests ? { tests } : {}), ...(come ? { come } : {}) }); sucio.current = false; setOk(true); } catch { setE({ guardar: t.perfil.e.guardar }); }
+    try { const { pico, tests, come, tension } = await leerCiclista(); await guardarCiclista({ ...c, ...(pico !== undefined ? { pico } : {}), ...(tests ? { tests } : {}), ...(come ? { come } : {}), ...(tension ? { tension } : {}) }); sucio.current = false; setOk(true); } catch { setE({ guardar: t.perfil.e.guardar }); }
   };
   const campo = (k: K, ayuda?: string) => { const sug: [string, number][] = []; const u = { peso: 'kg', fcMax: 'lpm', ftp: 'W' }[k], a = d.aparato[k], v = k === 'peso' ? null : d[k], tx = (x: number) => String(x).replace('.', ',');
     if (a !== null) sug.push([t.perfil.aparato(`${tx(a)} ${u}`), a]); if (v !== null && v !== a) sug.push([k === 'ftp' ? t.perfil.estimado(ent(v)) : t.perfil.visto(ent(v)), v]); return (
