@@ -240,6 +240,6 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
 @media (max-width: 859px) { .itu-p { order: 2; } .itu-h { order: 1; } .itu-n { min-height: 204px; } .itu-h b, .itu-h li:not(.quinto) small { visibility: hidden; } .itu-h [aria-pressed=true] b { visibility: visible; font-size: 1.15rem; } .itu-h span { height: 96px; } }
 @media (min-width: 860px) { .itu-p small { min-height: 2.9em; } .itu-c { row-gap: 22px; } }
 .itu-n > b { font-size: 1.25rem; }
-.bo-n { fill: #fff; stroke: #0b0b0b; stroke-width: 6; } .bo-carga { fill: var(--naranja); } .bo-sueno { fill: #6cc5ff; } .bo-cuerpo { fill: #f2f2f2; } .bola-i g path { stroke: #0b0b0b; stroke-width: 2.5; }
+.bo-n { stroke: #0b0b0b; stroke-width: 6; } .bo-carga { fill: var(--naranja); } .bo-sueno { fill: #6cc5ff; } .bo-cuerpo { fill: #f2f2f2; } .bola-i g path { stroke: #0b0b0b; stroke-width: 2.5; }
 .itu-h li:first-child span::after { left: 0; } .itu-h li:last-child span::after { right: 0; }
 @media (min-width: 860px) { .itu-h button { padding: 0 2px; } .itu-h button > span::after { left: -2px; right: -2px; } }
