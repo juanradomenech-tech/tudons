@@ -13,13 +13,14 @@ import { useCargas } from './Forma';
 const T = t.ritmo, a5 = (x: number) => Math.round(x / 5) * 5, entre = (w: number) => `${a5(w * 0.97)}–${Math.max(a5(w * 0.97) + 5, a5(w * 1.03))}`;
 type Modo = Esfuerzo | 'objetivo';
 const MODOS = [...(Object.keys(ESFUERZO) as Esfuerzo[]), 'objetivo'] as Modo[];
-const dos = (x: number) => String(x).padStart(2, '0');
+/** «245», «2:45» o «2.45» son 2 h 45 min. Solo con números, porque el teclado del iPhone no trae los dos puntos. */
+const leeHoras = (x: string) => { const m = /^\s*(\d{1,2})[:.,h ]?(\d{2})\s*$/.exec(x); return m && Number(m[2]) < 60 ? Number(m[1]) * 60 + Number(m[2]) : null; };
 /** Cambia el objetivo sin salir de aquí. Se guarda al parar de tocar, no en cada toque. */
 function CambiaObjetivo({ min, onMin }: { min: number; onMin: (m: number) => void }) {
-  const [v, setV] = useState(min), pide = useRef<{ t: number; m: number } | null>(null), guarda = useRef(onMin); guarda.current = onMin; useEffect(() => { if (!pide.current) setV(min); }, [min]);
+  const [v, setV] = useState(min), [tx, setTx] = useState<string | null>(null), pide = useRef<{ t: number; m: number } | null>(null), guarda = useRef(onMin); guarda.current = onMin; useEffect(() => { if (!pide.current) setV(min); }, [min]);
   useEffect(() => () => { if (pide.current) { clearTimeout(pide.current.t); guarda.current(pide.current.m); } }, []);
   const pon = (m: number) => { if (m < 5 || m > 1439) return; setV(m); if (pide.current) clearTimeout(pide.current.t); pide.current = { m, t: window.setTimeout(() => { pide.current = null; guarda.current(m); }, 700) }; };
-  return <div className="ri-o" role="group" aria-label={T.cambia}><button type="button" aria-label={T.menos5} onClick={() => pon(Math.ceil(v / 5) * 5 - 5)}>−5</button><input type="time" aria-label={T.horas} value={`${dos(Math.floor(v / 60))}:${dos(v % 60)}`} onChange={(e) => { const [h, m] = e.target.value.split(':').map(Number); if (e.target.value) pon(h * 60 + m); }} /><button type="button" aria-label={T.mas5} onClick={() => pon(Math.floor(v / 5) * 5 + 5)}>+5</button><span>{T.horasMin}</span></div>;
+  return <div className="ri-o" role="group" aria-label={T.cambia}><button type="button" aria-label={T.menos5} onClick={() => pon(Math.ceil(v / 5) * 5 - 5)}>−5 min</button><input type="text" inputMode="numeric" maxLength={5} aria-label={T.horas} value={tx ?? horasMin(v * 60)} onFocus={(e) => { setTx(horasMin(v * 60)); const x = e.target; requestAnimationFrame(() => x.select()); }} onChange={(e) => setTx(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} onBlur={() => { const m = leeHoras(tx ?? ''); setTx(null); if (m !== null && m !== v) pon(m); }} /><button type="button" aria-label={T.mas5} onClick={() => pon(Math.floor(v / 5) * 5 + 5)}>+5 min</button></div>;
 }
 let hecho: { k: string; a: Promise<Ajuste> } | null = null;
 /** A cuántos vatios ir en llano y en cada puerto, y si el tiempo objetivo es posible. */
