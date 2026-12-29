@@ -27,6 +27,8 @@ export function crearPasos(r: Recorrido, puntos: PuntoRecorrido[], objetivoSeg: 
     memoria: mem,
     /** Diferencia ahora mismo, en segundos. */
     ahora: (p: Posicion) => { const o = p.km > 0.3 ? objetivo(p.km, mem.parado!) : null; return o === null ? null : (p.t - o) / 1000; },
+    /** Segundos desde la salida ahora mismo; null si aún no ha salido. */
+    lleva: (p: Posicion) => (mem.salio === null ? null : llevas(p.t, mem.parado!)),
     /** `parado`: ms en pausa hasta esta lectura. */
     lee(p: Posicion, parado = 0): Paso[] {
       primera ??= p; const a = ant ?? p, pA = parAnt; ant = p; parAnt = mem.parado = Math.max(parado, mem.parado!);

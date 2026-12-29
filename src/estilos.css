@@ -214,3 +214,4 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
 .con-arco { margin-top: 30px; } .con-arco .arcos { grid-template-columns: minmax(0, 260px); justify-content: center; } .con-arco .frases { margin-top: 26px; } @media (min-width: 760px) { .con-arco { display: grid; grid-template-columns: 260px 1fr; gap: 48px; align-items: center; } .con-arco .frases { margin-top: 0; } }
 @media (min-width: 520px) { .solo-mv { display: none; } }
 @media (min-width: 760px) { .r-lle { margin-right: 14px; } }
+.av-ruta { border: 0; border-top: 1px solid var(--b10); margin: 22px 0 0; padding: 18px 0 0; display: grid; gap: 12px; justify-items: start; } .av-ruta legend { float: left; font: 700 1.3rem var(--cond); letter-spacing: .5px; padding: 0; } .av-ruta .ayuda { margin: 0; }

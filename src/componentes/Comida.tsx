@@ -4,6 +4,7 @@ import { horaDePaso, type Ciclista } from '@tudons/core';
 import { t } from '../i18n/es';
 import { alLlegar } from '../lib/cambios';
 import { ajustes, carga, gramos, planComida, TOMA, type Ajustes } from '../lib/comida';
+import { guardaVisto } from '../lib/comidaRuta';
 import type { Evento } from '../lib/eventos';
 import { ent, horasMin, hoyIso, km1 } from '../lib/formato';
 import { guardarCome, leerCiclista } from '../lib/salidas';
@@ -17,6 +18,7 @@ export const usePeso = (yo: Ciclista | null) => { const w = useWhoop(); return y
 export function useComida(ev: Evento, mt: PorZonas | null) {
   const [yo, setYo] = useState<Ciclista | null>(null), lee = () => { leerCiclista().then(setYo, () => {}); }; useEffect(() => { lee(); return alLlegar(lee); }, []);
   const kg = usePeso(yo), a = useMemo(() => ajustes(yo), [yo]), temp = mt ? Math.max(...mt.l.map((x) => x.temp)) : null, p = useMemo(() => planComida(ev, kg, temp ?? 20, a), [ev, kg, temp, a]);
+  useEffect(() => { if (temp !== null || kg) guardaVisto(ev.id, temp, kg); }, [ev.id, temp, kg]);
   return yo ? { p, kg, a, temp, cambia: async (x: Partial<Ajustes>) => { setYo({ ...yo, come: { ...a, ...x } }); await guardarCome({ ...a, ...x }); } } : null;
 }
 /** Qué comer y beber los días de antes, esa mañana, en marcha y al acabar. */

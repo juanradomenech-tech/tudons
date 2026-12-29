@@ -21,3 +21,6 @@ export interface Salud { pedir(): Promise<void>; sueno(o: { dias: number }): Pro
   /** Anillos de actividad de hoy, con el dibujo oficial en PNG (base64) si se ha podido hacer. */
   anillos(o: { lado: number }): Promise<{ hoy?: { mov: number; movMeta: number; eje: number; ejeMeta: number; pie: number; pieMeta: number; dibujo?: string } }> }
 export const Salud = registerPlugin<Salud>('TudonsSalud');
+/** Voz del iPhone, también con la pantalla apagada. `golpes`: vibraciones. `espera`: segundos antes de hablar, para no pisar el sonido del aviso. */
+export interface Voz { decir(o: { texto: string; golpes?: number; espera?: number }): Promise<void>; callar(): Promise<void> }
+export const Voz = registerPlugin<Voz>('TudonsVoz');

@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { estadoVisto, preverPaso, type Posicion, type PuntoRecorrido } from '@tudons/core';
 import { t } from '../i18n/es';
+import { AvisosRuta } from '../componentes/AvisosRuta';
 import { crono, duracion, ent, fechaLarga, horaZona, km1 } from '../lib/formato';
 import { guardarEvento, leerEvento, leerEventos } from '../lib/eventos';
 import { sincronizar } from '../lib/cuenta';
@@ -70,6 +71,7 @@ function Vista({ n, uid, yo, id, ev }: Base & { ev: EventoVivo }) {
         {ultimo && <div className={`paso-av${(ultimo.dif ?? 0) >= 15 ? ' tarde' : ''}`} role="status">{ultimo.dif !== null && Math.abs(ultimo.dif) >= 15 && <strong aria-hidden="true">{difCorta(ultimo.dif)}</strong>}<b>{textoPaso(ultimo, ev.zona).titulo}</b><span>{textoPaso(ultimo, ev.zona).texto}</span></div>}
         {pos?.fuera && viva && <p>{T.fuera}</p>}
         {soy && <div className="mando">{em.modo ? <><button className="b" onClick={em.terminar}>{T.terminar}</button><p>{em.modo === 'sim' ? T.simulando : `${T.compartiendo} ${(ES_APP ? T.pantallaApp : T.pantalla)}`}</p></> : <><button className="b" onClick={() => em.empezar('gps')}>{T.empezar}</button><p>{T.consentimiento} {(ES_APP ? T.pantallaApp : T.pantalla)}{ev.puntos.length > 0 && ` ${t.pasos.explica}`}</p><button className="b sec" onClick={() => em.empezar('sim')}>{T.probar}</button></>}{em.aviso && <p className="error" role="alert">{T.gps[em.aviso]}</p>}</div>}
+        {soy && <AvisosRuta />}
         {soy && <Gente {...{ n, id, uid }} nombre={ev.nombre} arriba />}
       </div>
       <Perfil r={r} puntos={ev.puntos} km={km} onKm={setKm} marcha={marcha} onPunto={(p) => setKm(p.km)} />

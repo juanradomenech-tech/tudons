@@ -5,12 +5,16 @@ import { alLlegar } from './cambios';
 import { cuentaDesde, leerEventos } from './eventos';
 import { emitir, escribir, type EventoVivo, type Yo } from './directo';
 import { avisar, ES_APP, pedirAvisos } from './nativo';
-import { textoPaso } from './pasos';
+import { pendienteEn } from '@tudons/core';
+import { planDeRuta } from './comidaRuta';
+import { textoPaso, textoToca, vozPaso } from './pasos';
+import { crearRecuerdos } from './recuerda';
+import { decir, leeAvisos } from './voz';
 import type { Nube } from './nube';
 
 export type Modo = 'gps' | 'sim';
 const CADA_MS = 10_000;
-interface Guardado { mem: Memoria; pasos: Paso[] }
+interface Guardado { mem: Memoria; pasos: Paso[]; /** Hasta dónde se ha avisado de comer y beber. */ com?: { seg: number; km: number } }
 const K = 'tudons-pasos-', leeG = (id: string): Guardado | null => { try { return JSON.parse(localStorage.getItem(K + id) ?? 'null'); } catch { return null; } }, ponG = (id: string, g: Guardado | null) => { try { if (g) localStorage.setItem(K + id, JSON.stringify(g)); else localStorage.removeItem(K + id); } catch { /* sin almacén */ } };
 /** Publica la posición del ciclista: la del GPS o, para probar, una inventada. */
 export function useEmision(n: Nube, id: string, ev: EventoVivo, uid: string, yo: Yo, previa: Posicion | null) {
@@ -23,15 +27,24 @@ export function useEmision(n: Nube, id: string, ev: EventoVivo, uid: string, yo:
     // Si la página se recargó a mitad, se sigue donde estaba.
     const cont = modo === 'gps' && previa && (previa.estado === 'marcha' || previa.estado === 'parado') && ahora() - previa.t < 6 * 3600_000 ? previa : null;
     const g = cont ? leeG(id) : null, hechos: Paso[] = g?.pasos ?? []; setPasos(hechos); setDif(null); setReloj(null); if (!cont) ponG(id, null);
-    const sigue = crearSeguidor(r, cont), vigia = crearPasos(r, ev.puntos, ev.objetivoMin ? ev.objetivoMin * 60 : null, ev.inicio, ev.salida, g?.mem ?? (cont ? { salio: cont.ini, hechos: ev.puntos.filter((p) => p.km <= cont.km).map((p) => p.id) } : null), desde.current), pausa = crearPausa(cont && cont.lat !== undefined ? { lat: cont.lat, lon: cont.lon, t: cont.t, parado: g?.mem.parado ?? 0 } : null); let env = 0, vivo = true;
+    const sigue = crearSeguidor(r, cont), vigia = crearPasos(r, ev.puntos, ev.objetivoMin ? ev.objetivoMin * 60 : null, ev.inicio, ev.salida, g?.mem ?? (cont ? { salio: cont.ini, hechos: ev.puntos.filter((p) => p.km <= cont.km).map((p) => p.id) } : null), desde.current), pausa = crearPausa(cont && cont.lat !== undefined ? { lat: cont.lat, lon: cont.lon, t: cont.t, parado: g?.mem.parado ?? 0 } : null); let env = 0, vivo = true, come: ReturnType<typeof crearRecuerdos> | null = null, com = g?.com;
+    // Si se retoma a mitad sin saber por dónde iba, no se repite lo de antes.
+    planDeRuta(id).then((x) => { if (vivo && x) come = crearRecuerdos(x, com ?? (cont ? { seg: (cont.t - cont.ini) / 1000, km: cont.km } : undefined)); }, () => {});
     const auto = (x: string) => escribir(n, id, uid, yo, x, 'auto').catch(() => {});
     const publica = (p: Posicion) => {
       const nuevo = ult.current?.estado !== p.estado; ult.current = p;
       // En la prueba, como si se hubiera salido a la hora oficial.
       const q = modo === 'sim' ? { ...p, t: ev.inicio + (p.t - p.ini), ini: ev.inicio } : p, cruza = vigia.lee(q, pausa.parado), { salio, antes } = vigia.memoria; setDif(vigia.ahora(q)); if (desde.current === 'salgo') setReloj(salio === null ? null : { marcha: Math.max(0, q.t - salio - (pausa.parado - (antes ?? 0))) / 1000, pausa: pausa.enPausa });
-      for (const x of cruza) { const tx = textoPaso(x, ev.zona); avisar(tx.aviso.titulo, tx.aviso.texto); if (!x.meta) auto(tx.chat); hechos.push(x); }
+      const quiere = leeAvisos(), dice: string[] = []; let golpes = 0, sonado = false;
+      for (const x of cruza) { const tx = textoPaso(x, ev.zona), v = vozPaso(x); avisar(tx.aviso.titulo, tx.aviso.texto); sonado = true; dice.push(v.texto); golpes = Math.max(golpes, v.golpes); if (!x.meta) auto(tx.chat); hechos.push(x); }
+      const seg = vigia.lleva(q); if (seg !== null) {
+        // La memoria avanza también con los avisos apagados: al encenderlos no salen los atrasados.
+        const x = p.estado === 'meta' || pausa.enPausa ? null : come?.lee(seg, p.km, pendienteEn(r, p.km) ?? 0); com = { seg, km: p.km };
+        if (x && quiere.comer) { const y = textoToca(x); avisar(y.titulo, y.texto); sonado = true; dice.push(y.voz); if (modo === 'gps') ponG(id, { mem: vigia.memoria, pasos: hechos, com }); }
+      }
+      if (quiere.voz && dice.length) decir(dice.join(' '), { golpes, espera: sonado ? 1.2 : 0, ya: modo === 'sim' });
       if (cruza.length) setPasos([...hechos]);
-      if (cruza.length || pausa.enPausa) { if (modo === 'gps') ponG(id, { mem: vigia.memoria, pasos: hechos }); }
+      if (cruza.length || pausa.enPausa) { if (modo === 'gps') ponG(id, { mem: vigia.memoria, pasos: hechos, com }); }
       if (!nuevo && Date.now() - env < (modo === 'sim' ? 0 : CADA_MS)) return; env = Date.now(); emitir(n, id, p).catch(() => {});
       if (p.estado === 'meta') { auto(t.directo.auto.meta); vivo = false; setModo(null); }
     };

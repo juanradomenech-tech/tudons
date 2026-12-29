@@ -13,7 +13,7 @@ def probar(b, nombre, base, **ctx):
     fallos = []; opc = dict(locale="es-ES", timezone_id="Europe/Madrid", permissions=["clipboard-read", "clipboard-write"], **ctx)
     c1 = b.new_context(**opc); c2 = b.new_context(**opc) if EMU else c1
     def pag(c):
-        p = c.new_page(); p.route(re.compile("openfreemap"), lambda r: r.abort()); p.add_init_script("delete Navigator.prototype.share")
+        p = c.new_page(); p.route(re.compile("openfreemap"), lambda r: r.abort()); p.add_init_script("delete Navigator.prototype.share; window.dicho = []; if (window.speechSynthesis) window.speechSynthesis.speak = (u) => { window.dicho.push(u.text); };")
         p.on("console", lambda m: fallos.append(m.text) if m.type == "error" and "ERR_FAILED" not in m.text and not (EMU and re.search(ESPERADOS, m.text)) else None); p.on("pageerror", lambda e: fallos.append(str(e))); return p
     def foto(p, n):
         p.wait_for_timeout(500); assert not p.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{n} se sale de lado"; p.screenshot(path=str(CAP / f"{nombre}-d{n}.png"), full_page=True)
@@ -37,11 +37,13 @@ def probar(b, nombre, base, **ctx):
     if EMU:
         c2.set_offline(True); s.get_by_label("Mensaje", exact=True).fill("Escrito sin cobertura"); s.get_by_role("button", name="Enviar").click(); expect(s.locator(".chat")).to_contain_text("Pendiente de enviar"); c2.set_offline(False); expect(a.locator(".chat li", has_text="Escrito sin cobertura")).to_have_count(1, timeout=60000)
     # En marcha
+    expect(a.get_by_label("Avisar de beber y comer")).to_be_checked(); expect(a.get_by_label("Decirlos en voz alta")).not_to_be_checked(); a.get_by_label("Decirlos en voz alta").check(); a.get_by_role("button", name="Probar la voz").click(); a.wait_for_function("window.dicho.length === 1"); expect(s.locator(".av-ruta")).to_have_count(0)
     a.get_by_role("button", name="Probar con un ciclista simulado").click(); expect(s.locator(".estado")).to_have_text("En marcha"); expect(s.locator(".vivo")).to_contain_text("Llega a meta"); expect(s.locator(".chat")).to_contain_text("Prueba con una posición inventada")
     expect(a.get_by_text("Mientras te mueves")).to_be_visible(); expect(a.get_by_label("Mensaje", exact=True)).to_have_count(0); a.get_by_role("button", name="Todo bien").click(); expect(s.locator(".chat")).to_contain_text("Todo bien")
     a.get_by_role("button", name="Necesito ayuda").click(); d = a.get_by_role("dialog"); expect(d).to_contain_text("No sustituye al 112"); d.get_by_role("button", name="Avisar").click(); expect(s.locator(".chat .ayuda")).to_contain_text("Ver dónde está"); foto(s, "4-seguidora"); foto(a, "5-en-marcha")
     expect(s.locator(".chat")).to_contain_text("Ha pasado por Collado del Enebro", timeout=60000); expect(s.locator(".chat")).to_contain_text("de su objetivo")
     av = a.locator(".paso-av"); expect(av).to_contain_text("objetivo era"); expect(a.locator(".vivo")).to_contain_text("tu objetivo"); expect(a.locator(".r-txt", has_text="Collado del Enebro").first).to_contain_text("Pasaste a las"); expect(s.locator(".paso-av")).to_have_count(0); av.scroll_into_view_if_needed(); foto(a, "aviso")
+    a.wait_for_function("dicho.some((x) => /Collado del Enebro.*(por (detrás|delante)|Clavado)/.test(x)) && dicho.some((x) => /^Bebe/.test(x))"); dicho = a.evaluate("dicho"); assert not any(re.search("NaN|undefined|null", x) for x in dicho), dicho; print(dicho[:6])
     a.get_by_role("button", name="Terminar").click(); expect(s.locator(".estado")).to_have_text("Ha terminado")
     # Moderación y salida
     s.locator(".chat li", has_text="En la plaza").get_by_role("button").click(); s.get_by_role("dialog").get_by_role("button", name="Denunciar").click(); expect(s.get_by_text("Lo revisaremos")).to_be_visible()
