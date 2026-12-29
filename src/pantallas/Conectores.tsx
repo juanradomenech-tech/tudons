@@ -25,10 +25,10 @@ export function Conectores() {
     <ul className="conectores">
       {uid && g && <Conector nombre="Garmin" bien={!g.error} estado={g.error ? t.salidas.garmin.e[g.error] : T.alDia(horaLocal(g.ultima / 1000))} txt={T.garmin}><Link className="b sec" to="/salidas">{T.verSalidas}</Link></Conector>}
       <ConexionWhoop />
-      <ConectorStrava />
       <Conector nombre="Apple Salud" bien={s.si} estado={s.si ? T.conectado : ''} txt={HAY_SALUD ? T.apple : T.appleWeb}>
         {HAY_SALUD && (s.si ? <><Link className="b sec" to="/">{T.verCuerpo}</Link><button className="b texto" onClick={s.quitar}>{t.whoop.desconectar}</button></> : <button className="b" onClick={s.conectar}>{T.conectarApple}</button>)}
         {s.mal && <p className="error" role="alert">{t.cuerpo.malS}</p>}</Conector>
+      <ConectorStrava />
       <Conector nombre={T.archivos} txt={T.archivosTxt}><Link className="b sec" to="/salidas">{t.salidas.importar}</Link></Conector>
       <Conector nombre={T.sensores} txt={T.sensoresTxt} />
     </ul>
