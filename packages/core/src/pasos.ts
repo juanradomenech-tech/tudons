@@ -3,7 +3,7 @@ import { repartirTiempo, segundosHastaCorte } from './tiempos';
 import type { PuntoRecorrido, Recorrido, TipoPunto } from './tipos';
 
 /** Paso real por un punto. `dif` en segundos frente al objetivo: positivo, por detrás. `corte`: segundos de margen. */
-export interface Paso { ids: string[]; nombre: string; km: number; t: number; objetivo: number | null; dif: number | null; corte: number | null; meta?: true }
+export interface Paso { ids: string[]; nombre: string; km: number; t: number; objetivo: number | null; dif: number | null; corte: number | null; /** Segundos desde la salida, contados como en el objetivo: sin las paradas si se cuenta desde que se echa a rodar. */ llevas?: number; meta?: true }
 /** Desde cuándo se cuenta el tiempo: al echar a rodar o a la hora oficial de salida. */
 export type Desde = 'salgo' | 'oficial';
 /** `parado` y `antes`: ms en pausa en total y los que ya había al salir. */
@@ -22,6 +22,7 @@ export function crearPasos(r: Recorrido, puntos: PuntoRecorrido[], objetivoSeg: 
   const oficial = () => desde === 'oficial' && mem.salio !== null && Math.abs(mem.salio - salidaMs) <= HORA, cero = () => (oficial() ? salidaMs : mem.salio!);
   /** Hora a la que tocaba pasar. En pausa, se retrasa con el ciclista. */
   const objetivo = (km: number, parado: number) => (plan && mem.salio !== null ? cero() + plan(km) * 1000 + (oficial() || desde === 'oficial' ? 0 : parado - mem.antes!) : null);
+  const llevas = (t: number, parado: number) => Math.max(0, (t - cero() - (oficial() || desde === 'oficial' ? 0 : parado - mem.antes!)) / 1000);
   return {
     memoria: mem,
     /** Diferencia ahora mismo, en segundos. */
@@ -36,9 +37,9 @@ export function crearPasos(r: Recorrido, puntos: PuntoRecorrido[], objetivoSeg: 
         // Los puntos del mismo sitio, como un control con avituallamiento, dan un solo aviso.
         const t = cruce(q.km), o = objetivo(q.km, par(q.km)), junto = lista.filter((x) => x.km >= q.km && x.km - q.km < CERCA_KM && !mem.hechos.includes(x.id));
         const cortes = junto.map((x) => segundosHastaCorte(salida, x)).filter((c) => c !== null); mem.hechos.push(...junto.map((x) => x.id));
-        res.push({ ids: junto.map((x) => x.id), nombre: junto.map((x) => x.nombre).join(' y '), km: q.km, t, objetivo: o, dif: o === null ? null : (t - o) / 1000, corte: cortes.length && oficial() ? Math.min(...cortes) - (t - salidaMs) / 1000 : null });
+        res.push({ ids: junto.map((x) => x.id), nombre: junto.map((x) => x.nombre).join(' y '), km: q.km, t, llevas: llevas(t, par(q.km)), objetivo: o, dif: o === null ? null : (t - o) / 1000, corte: cortes.length && oficial() ? Math.min(...cortes) - (t - salidaMs) / 1000 : null });
       }
-      if (p.estado === 'meta' && !mem.hechos.includes(META)) { mem.hechos.push(META); const o = objetivo(r.distanciaKm, parAnt); res.push({ ids: [META], nombre: '', km: r.distanciaKm, t: p.t, objetivo: o, dif: o === null ? null : (p.t - o) / 1000, corte: null, meta: true }); }
+      if (p.estado === 'meta' && !mem.hechos.includes(META)) { mem.hechos.push(META); const o = objetivo(r.distanciaKm, parAnt); res.push({ ids: [META], nombre: '', km: r.distanciaKm, t: p.t, llevas: llevas(p.t, parAnt), objetivo: o, dif: o === null ? null : (p.t - o) / 1000, corte: null, meta: true }); }
       return res;
     },
   };

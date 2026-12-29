@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { t } from '../i18n/es';
 import type { Plan, Que } from '../lib/comida';
-import { ent, km1 } from '../lib/formato';
+import { ent, horasMin, km1 } from '../lib/formato';
 import { useAncho } from './Perfil';
 const T = t.comida;
 type Cosa = Que | 'bidon' | 'fuente';
@@ -18,7 +18,7 @@ export function FranjaComida({ p, dist, hora, km, onKm, children }: { children?:
   const [ref, w] = useAncho(), [sel, setSel] = useState<string | null>(null), X = (k: number) => (k / dist) * w, liq = T.liquido[p.gl > 0 ? 'bebida' : p.nal > 0 ? 'sales' : 'agua'];
   const bebe: Pieza[] = [...p.sorbos.map((s) => ({ km: s.km, seg: s.seg, c: 'bidon' as const, tx: `${ent(s.ml)} ml`, lee: T.leeBebe(ent(s.ml), liq, Math.round((p.nal * s.ml) / 10000) * 10) })), ...p.rellenos.map((r) => ({ km: r.km, seg: r.seg, c: 'fuente' as const, tx: T.llena, lee: T.leeLlena(ent(r.ml), r.nombre) }))].sort((a, b) => a.seg - b.seg);
   const come: Pieza[] = p.tomas.map((x) => ({ km: x.km, seg: x.seg, c: x.que, tx: `${x.g} g`, lee: T.leeCome(T.que[x.que], x.g) }));
-  const fila = (id: string, nombre: string, l: Pieza[], nada?: ReactNode) => <div className="co-f" role="group" aria-label={nombre}><span className="co-n">{nombre}</span>{l.length ? <div className="co-r">{juntar(l, X, w).map((g) => { const k = `${id}${g.l[0].seg}`, f = g.l.find((q) => q.c === 'fuente'), c = f ?? g.l[0], dice = g.l.map((q) => T.lee(hora(q.seg), km1(q.km), q.lee)).join(' '); return <button key={k} className="co-i" style={{ left: g.x }} aria-pressed={sel === dice} aria-label={dice} onClick={() => { setSel(sel === dice ? null : dice); onKm(g.l[0].km); }}><b>{hora(c.seg)}</b><span><IconoComida c={c.c} />{g.l.length > 1 && !f && <i>×{g.l.length}</i>}</span><small>{c.tx}</small></button>; })}</div> : <p>{nada}</p>}</div>;
+  const fila = (id: string, nombre: string, l: Pieza[], nada?: ReactNode) => <div className="co-f" role="group" aria-label={nombre}><span className="co-n">{nombre}</span>{l.length ? <div className="co-r">{juntar(l, X, w).map((g) => { const k = `${id}${g.l[0].seg}`, f = g.l.find((q) => q.c === 'fuente'), c = f ?? g.l[0], dice = g.l.map((q) => T.lee(horasMin(q.seg), hora(q.seg), km1(q.km), q.lee)).join(' '); return <button key={k} className="co-i" style={{ left: g.x }} aria-pressed={sel === dice} aria-label={dice} onClick={() => { setSel(sel === dice ? null : dice); onKm(g.l[0].km); }}><b>{horasMin(c.seg)}</b><span><IconoComida c={c.c} />{g.l.length > 1 && !f && <i>×{g.l.length}</i>}</span><small>{c.tx}</small></button>; })}</div> : <p>{nada}</p>}</div>;
   const usa = [...new Set([...bebe, ...come].map((x) => x.c))];
   return <><div ref={ref} className="lienzo franja co">{w > 0 && <>{km !== null && <i className="co-c" style={{ left: X(km) }} />}{fila('b', T.beber, bebe, T.nadaBeber)}{fila('c', T.comer, come, p.gh ? T.soloBebida : T.nadaComer)}</>}</div>{children}
     <p className="fr-ley co-ley" role="status">{sel ? <span className="co-sel">{sel}</span> : <>{usa.map((c) => <span key={c}><IconoComida c={c} />{c === 'bidon' ? liq.charAt(0).toUpperCase() + liq.slice(1) : c === 'fuente' ? T.llena : T.que[c]}</span>)}{bebe.length > 0 && <span>{p.nal ? T.salSi(ent(p.nah)) : T.salNo}</span>}{bebe.length + come.length > 0 && <span>{T.toca}</span>}</>}</p></>;

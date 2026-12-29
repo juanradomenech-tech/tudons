@@ -5,7 +5,7 @@ import { buscarPuertos, crearGpx, enKm, horaDePaso, META, repartirTiempo, segund
 import { HAY_NUBE } from '../lib/nube';
 import { alLlegar } from '../lib/cambios';
 import { t } from '../i18n/es';
-import { crono, duracion, ent, fechaLarga, horaZona, hoyIso, km1, pct } from '../lib/formato';
+import { crono, duracion, ent, fechaLarga, horasMin, horaZona, hoyIso, km1, pct } from '../lib/formato';
 import { borrarEvento, cuentaDesde, guardarEvento, leerEvento, nuevoId, type Evento } from '../lib/eventos';
 import { useSimulacion } from '../lib/useSimulacion';
 import { Perfil } from '../componentes/Perfil';
@@ -88,8 +88,8 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
 
       <section className="banda" aria-label={t.evento.perfil}>
-        <Perfil r={r} puntos={ev.puntos} km={km} onKm={(k) => { setKm(k); setElige(true); }} marcha={marcha} onPunto={setPunto} pie={come ? <FranjaComida p={come.p} dist={r.distanciaKm} km={km} onKm={setKm} hora={(s) => horaDePaso(ev.salida, s).hora}>{franja}{mt && <PieFranja z={mt} />}</FranjaComida> : mt && <>{franja}<PieFranja z={mt} /></>} lee={mt ? (k) => enElKm(mt, k, ev.zona) : undefined} hora={hora} />
-        {hora && <details className="ver-t horas-km"><summary>{t.evento.horasKm}</summary><ol>{Array.from({ length: Math.floor(r.distanciaKm) + 1 }, (_, k) => k).map((k) => <li key={k}><span>km {k}</span><b>{hora(k)}</b></li>)}{r.distanciaKm % 1 > 0.05 && <li><span>{t.evento.metaPunto}</span><b>{hora(r.distanciaKm)}</b></li>}</ol></details>}
+        <Perfil r={r} puntos={ev.puntos} km={km} onKm={(k) => { setKm(k); setElige(true); }} marcha={marcha} onPunto={setPunto} pie={come ? <FranjaComida p={come.p} dist={r.distanciaKm} km={km} onKm={setKm} hora={(s) => horaDePaso(ev.salida, s).hora}>{franja}{mt && <PieFranja z={mt} />}</FranjaComida> : mt && <>{franja}<PieFranja z={mt} /></>} lee={mt ? (k) => enElKm(mt, k, ev.zona) : undefined} hora={hora} lleva={hora && ((k) => horasMin(tiempo!(k)))} />
+        {hora && <details className="ver-t horas-km"><summary>{t.evento.horasKm}</summary><ol>{Array.from({ length: Math.floor(r.distanciaKm) + 1 }, (_, k) => k).map((k) => <li key={k}><span>km {k}</span><b>{horasMin(tiempo!(k))}</b><span>{hora(k)}</span></li>)}{r.distanciaKm % 1 > 0.05 && <li><span>{t.evento.metaPunto}</span><b>{horasMin(tiempo!(r.distanciaKm))}</b><span>{hora(r.distanciaKm)}</span></li>}</ol></details>}
         {!simula && elige && km !== null && <div className="aqui"><button className="b sec" aria-label={t.evento.menos} onClick={() => mueve(-0.1)}>−100 m</button><button className="b" onClick={() => setPunto('nuevo')}>{t.evento.ponAqui(km1(km))}</button><button className="b sec" aria-label={t.evento.mas} onClick={() => mueve(0.1)}>+100 m</button></div>}
         {!simula ? <button className="b sec" onClick={() => { setKm(null); setSimula(true); }}>{t.sim.abrir}</button> : d && (
           <div className="sim" data-estado={d.estado}>
