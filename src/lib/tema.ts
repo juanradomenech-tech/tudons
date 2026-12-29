@@ -10,6 +10,8 @@ export const esDia = () => elegido === 'dia' || (elegido === 'auto' && claro().m
 function aplica() {
   const d = esDia(), h = document.documentElement; if (d) h.dataset.tema = 'dia'; else delete h.dataset.tema;
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', d ? '#ffffff' : '#000000');
+  // «only»: Safari 27.3 oscurece por su cuenta las páginas claras con el iPhone en oscuro (Adaptive Dark Mode) y le daba la vuelta a la bola.
+  document.querySelector('meta[name=color-scheme]')?.setAttribute('content', d ? 'light only' : 'dark only');
   // La hora y la batería del iPhone, en negro sobre blanco.
   if (ES_APP) import('@capacitor/status-bar').then(({ StatusBar, Style }) => StatusBar.setStyle({ style: d ? Style.Light : Style.Dark })).catch(() => {});
   oyen.forEach((f) => f());

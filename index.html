@@ -6,8 +6,9 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="Prepara tu marcha ciclista: recorrido, puertos, avituallamientos y horas de paso.">
 <meta name="theme-color" content="#000000">
-<script>try{var x=localStorage.getItem("tudons-tema");if(x==="dia"||(x==="auto"&&matchMedia("(prefers-color-scheme: light)").matches)){document.documentElement.dataset.tema="dia";document.querySelector("meta[name=theme-color]").content="#ffffff"}}catch(e){}</script>
-<style>html{background:#000}html[data-tema=dia]{background:#fff}</style>
+<meta name="color-scheme" content="dark only">
+<script>try{var x=localStorage.getItem("tudons-tema");if(x==="dia"||(x==="auto"&&matchMedia("(prefers-color-scheme: light)").matches)){document.documentElement.dataset.tema="dia";document.querySelector("meta[name=theme-color]").content="#ffffff";document.querySelector("meta[name=color-scheme]").content="light only"}}catch(e){}</script>
+<style>html{background:#000;color-scheme:dark only}html[data-tema=dia]{background:#fff;color-scheme:light only}</style>
 <link rel="icon" href="./icono.svg?v=5" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icono-180.png?v=5">
 <link rel="manifest" href="./manifest.webmanifest">
