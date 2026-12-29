@@ -204,3 +204,4 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
 .pulso-r { margin: 36px 0 0; } .pulso-r .tendencias { grid-template-columns: minmax(0, 1fr); } .pulso-r .frase { margin: 6px 0 0; } .pulso-r .ayuda { margin-top: 10px; } .g-media { stroke: var(--b70); stroke-width: 1.5; stroke-dasharray: 3 5; }
 .cu-b { fill: #b9b4a8; } .cu-b[data-r=bien] { fill: var(--verde); } .cu-b[data-r=mal] { fill: var(--rojo); } .cu-x { margin: 14px 0 0; display: grid; gap: 4px; } .cu-x b { font-size: 1.1rem; } .cu-x span { color: var(--b70); }
 .cifras-h { margin-top: 26px; } .cifras-h .datos { margin-top: 12px; } .cifras-h .datos + .datos.segunda { margin-top: 0; border-top: 0; } .cifras-h .ayuda { margin-top: 12px; } .tu-dia li .duda { text-align: left; font-weight: 400; }
+@media (min-width: 760px) and (max-width: 1239px) { .cifras-h .datos.segunda { display: flex; flex-wrap: wrap; } .cifras-h .datos.segunda > div { flex: 1 1 22%; } }

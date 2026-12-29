@@ -174,3 +174,4 @@
 - `PulsoReposo.tsx`: pulso en reposo de WHOOP noche a noche (30 días, con su media), debajo de los arcos, también en la web. En el iPhone convive con la curva del Apple Watch: Juanra duerme con los dos y quiere conservar las dos.
 - Frescura cruzada con WHOOP (`cuerpoDias` y `cruce` en `forma42.ts`): el número de frescura NO se toca (es el modelo habitual y comparable); debajo va «Tu cuerpo» (VFC, pulso en reposo y sueño frente a sus 30 noches) y una frase que junta los dos. El plan ya los junta con `forma()`.
 - Orden de la portada (Juanra, 29-12-2026): primero el consejo («Ve con calma»…), luego «Cómo estás hoy» (antes «Tu día», `TuDia.tsx`): arcos, las cifras de WHOOP que no se repiten en ellos (`Cifras`) y los gráficos del pulso; después el sueño («Tu última noche») y Healthspan, y luego «Tu pico de forma».
+- La variabilidad del pulso va siempre en su propia casilla, la primera de las cifras de «Cómo estás hoy»: Juanra la quiere a la vista.

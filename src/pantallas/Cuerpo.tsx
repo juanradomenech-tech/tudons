@@ -58,7 +58,7 @@ function Cifras({ w }: { w: DatosWhoop }) {
   const caja = (k: string, v: number | undefined, nombre?: string) => v === undefined ? null : <Dato key={k} q={t.que[k] ? k : undefined} n={(nombre ?? med(k).n) + m30(k)} v={med(k).tx(v)} u={med(k).u || undefined} />;
   const arriba = [...(hoy && d.r?.p !== undefined ? [] : [caja('rec', d.r?.p), caja('vfc', d.r?.vfc), caja('rep', d.r?.rep)]), hoy && (s?.nec || mediaDe(ant, (x) => x.s?.dur) !== null) ? null : caja('sue', s?.dur, W.sueno)].filter(Boolean);
   return <div className="cifras-h">{!hoy && <h3>{W.dia(fechaCorta(dia))}</h3>}{arriba.length > 0 && <dl className="datos">{arriba}</dl>}
-    <dl className="datos segunda">{caja('esf', d.c?.esf, d.c?.fin ? T.esf : T.esfHoy)}{caja('pas', d.c?.pas)}{caja('kcal', d.c?.kj === undefined ? undefined : kcal(d.c.kj))}{caja('resp', s?.resp)}{caja('o2', d.r?.o2)}{caja('piel', d.r?.piel)}</dl><p className="ayuda">{W.segun}</p></div>;
+    <dl className="datos segunda">{hoy && d.r?.p !== undefined && caja('vfc', d.r.vfc)}{caja('esf', d.c?.esf, d.c?.fin ? T.esf : T.esfHoy)}{caja('pas', d.c?.pas)}{caja('kcal', d.c?.kj === undefined ? undefined : kcal(d.c.kj))}{caja('resp', s?.resp)}{caja('o2', d.r?.o2)}{caja('piel', d.r?.piel)}</dl><p className="ayuda">{W.segun}</p></div>;
 }
 /** `pico` va detrás del sueño y de Healthspan. */
 function Datos({ w, c: cg, pico }: { w: DatosWhoop; c: Cargas; pico: ReactNode }) {
