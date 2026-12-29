@@ -20,7 +20,7 @@ export function IndiceTudons({ w, c: { ss, cs } }: { w: DatosWhoop; c: Cargas })
   return <section className="itu" data-b={b}><h2>{T.titulo} <Duda de={T.titulo}>{T.que}</Duda></h2>
     <div className="itu-c"><Piedra partes={x.partes} /><div className="itu-n"><span className="fecha">{hoyEs ? (x.rodado ? T.tras : T.hoy) : corto(x.dia, { weekday: 'long', day: 'numeric', month: 'long' })}</span><strong>{x.v}<small>/100</small></strong><b>{T.b[b]}</b>{dif !== null && <p>{T.dif(dif)}</p>}</div>
       <ul className="itu-p">{PS.map((p) => { const q = x.partes[p]; return <li key={p} data-p={p} className={q ? '' : 'falta'}><span>{T.p[p]}</span><b>{q ? q.v : '–'}</b><i style={{ ['--v' as string]: `${q?.v ?? 0}%` }}><u style={{ left: `${HABITUAL}%` }} /></i><small>{q ? q.datos.map(tx).join('. ') : T.sinDato}</small></li>; })}</ul></div>
-    {x.avisos.length > 0 && <p className="itu-a"><b>{T.resta}</b> {x.avisos.map((k) => T.a[k]).join('. ')}.</p>}
+    {x.avisos.length > 0 && <p className="itu-a"><b>{T.resta}</b> {x.avisos.map((k) => T.a[k]).join(', ')}.</p>}
     {l.length > 1 && <ol className="itu-h" aria-label={T.dias} style={{ ['--h' as string]: HABITUAL / 100 }}>{l.map((d) => <li key={d.dia}><button type="button" aria-pressed={d === x} aria-label={T.dia(corto(d.dia, { weekday: 'long', day: 'numeric', month: 'long' }), d.v)} onClick={() => setSel(d.dia)}><b>{d.v}</b><span><i style={{ height: `${d.v}%` }} /></span><small>{corto(d.dia, { day: 'numeric' })}</small></button></li>)}</ol>}
     <p className="ayuda">{T.nota}</p></section>;
 }
