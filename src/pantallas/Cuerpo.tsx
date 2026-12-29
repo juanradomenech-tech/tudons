@@ -68,7 +68,7 @@ function Datos({ w, c: cg }: { w: DatosWhoop; c: Cargas }) {
     <Reloj sinWhoop />
     <Healthspan />
     <Carga w={w} c={cg} />
-    <Curva c={cg} />
+    <Curva c={cg} w={w} />
     <Latido c={cg} w={w} />
     <Intensidad c={cg} />
     <section className="bloque"><h2>{T.evolucion}</h2><div className="elige" role="group" aria-label={T.periodo}>{[30, 90, 365, 0].map((x) => <button key={x} aria-pressed={per === x} onClick={() => { setPer(x); setCur(null); }}>{T.p[x]}</button>)}</div>{ahora - desde > 120 * DIA && <p className="ayuda">{T.semanal}</p>}
