@@ -32,4 +32,8 @@ describe('plan para llegar a un pico', () => {
     expect(p.dias[0]).toMatchObject({ tipo: 'descanso', carga: 0 }); expect(p.dias[0].racha).toBeGreaterThanOrEqual(6); let r = 0, peor = 0; for (const d of p.dias) { r = d.carga >= 20 ? r + 1 : 0; peor = Math.max(peor, r); } expect(peor).toBeLessThanOrEqual(7);
     const e = planear({ cs, porHora: 60, usual: 8, hoy: H, pico: { fecha: '2027-03-14', libres: [], horas: null }, fijos: [{ dia: H, carga: 80 }] })!; expect(e.dias[0].tipo).toBe('evento'); expect(e.dias[1].tipo).toBe('descanso');
   });
+  it('un evento largo en semana de recuperación no deja la semana entera parada', () => {
+    const H = '2026-12-29', z0 = Date.parse(`${H}T09:00Z`), cs = Array.from({ length: 330 }, (_, i) => i + 1).filter((i) => i <= 7 || i % 6).map((i) => ({ t: z0 - i * 864e5, v: i <= 7 ? 123 : 90, estimada: false }));
+    for (const fecha of ['2027-03-14', '2027-03-16', '2027-03-10', '2027-03-20']) { const p = planear({ cs, porHora: 76, usual: 7.7, hoy: H, pico: { fecha, libres: [], horas: null }, fijos: [{ dia: H, carga: 76 }, { dia: '2027-01-02', carga: 239 }] })!, l = p.dias.slice(1, 9); expect(l.filter((d) => d.carga === 0).length).toBeLessThanOrEqual(4); expect(l.filter((d) => d.tipo === 'suave' || d.tipo === 'fondo').length).toBeGreaterThanOrEqual(2); expect(l.every((d) => d.carga === 0 || d.min >= 30)).toBe(true); }
+  });
 });
