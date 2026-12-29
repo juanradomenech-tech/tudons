@@ -7,18 +7,20 @@ import { omitirGarmin } from './omitidas';
 import { hoyIso } from './formato';
 import { cambiaPico } from './preparacion';
 
+/** Cómo se sintió: esfuerzo de 1 a 10 y piernas. */
+export interface Nota { e?: number; p?: 'mal' | 'normal' | 'bien' }
 export interface Salida {
   id: string; inicio: number; nombre: string; grabaciones: Grabacion[];
   /** Grabación que manda y grabación de la que sale el pulso. */
   principal: string; pulso: string;
   /** Si el usuario eligió la fuente, no se cambia sola. */
   elegida?: boolean;
-  mod?: number;
+  mod?: number; nota?: Nota;
   resumen: Resumen; /** Identificadores en Garmin Connect, si vino de ahí. */
   garmin?: string[]; trazo: { km: number[]; lat: number[]; lon: number[]; esBucle: boolean } | null; ejemplo?: boolean;
 }
 /** Lo que se guarda en la cuenta: el resto se vuelve a calcular a partir del archivo original. */
-export interface FichaSalida extends Pick<Salida, 'id' | 'inicio' | 'nombre' | 'principal' | 'pulso' | 'elegida' | 'garmin'> { grabaciones: Pick<Grabacion, 'id' | 'archivo' | 'importado' | 'inicio' | 'duracion' | 'garmin'>[] }
+export interface FichaSalida extends Pick<Salida, 'id' | 'inicio' | 'nombre' | 'principal' | 'pulso' | 'elegida' | 'garmin' | 'nota'> { grabaciones: Pick<Grabacion, 'id' | 'archivo' | 'importado' | 'inicio' | 'duracion' | 'garmin'>[] }
 // El archivo original se guarda sin tocar.
 const salidas = createStore('tudons-salidas', 'salidas'), series = createStore('tudons-series', 'series'), originales = createStore('tudons-originales', 'originales'), perfil = createStore('tudons-perfil', 'perfil');
 
@@ -41,9 +43,12 @@ export async function diferenciaPulso(s: Salida): Promise<number | null> {
 export async function guardarSalida(s: Salida, mod?: number): Promise<Salida> {
   const d = await leerSeries(s), g = s.grabaciones.find((x) => x.id === s.principal)!, r = recorridoDe(d)?.r, c = r ? Math.max(1, Math.floor(r.km.length / 300)) : 1;
   const cada = (a: number[]) => a.filter((_, i) => i % c === 0 || i === a.length - 1);
-  const n: Salida = { ...s, mod: mod ?? Date.now(), inicio: g.inicio, resumen: resumir(g, d), trazo: r ? { km: cada(r.km), lat: cada(r.lat), lon: cada(r.lon), esBucle: r.esBucle } : null };
+  // La pantalla puede tener una copia de antes de poner la nota: no se pisa.
+  const nota = s.nota ?? (await get<Salida>(s.id, salidas))?.nota, n: Salida = { ...s, ...(nota ? { nota } : {}), mod: mod ?? Date.now(), inicio: g.inicio, resumen: resumir(g, d), trazo: r ? { km: cada(r.km), lat: cada(r.lat), lon: cada(r.lon), esBucle: r.esBucle } : null };
   await set(n.id, n, salidas); if (!mod && !n.ejemplo) haCambiado(); return n;
 }
+/** No toca los archivos: solo la ficha. */
+export async function guardarNota(id: string, nota: Nota) { const s = await get<Salida>(id, salidas); if (!s) throw new Error('sin-salida'); await set(id, { ...s, nota, mod: Date.now() }, salidas); if (!s.ejemplo) haCambiado(); }
 /** Tras mejorar un cálculo, vuelve a leer los archivos originales y rehace la salida. */
 async function rehacer(s: Salida): Promise<Salida> {
   const gs = await Promise.all(s.grabaciones.map(async (g) => {
@@ -90,7 +95,7 @@ export async function aplicarSalida(f: FichaSalida, mod: number, original: (g: F
     await set(g.id, a.series, series); await set(g.id, new Blob([x.bytes as BlobPart]), originales);
     nuevas.push({ ...a.grabacion, id: g.id, importado: g.importado, ...(g.garmin ? { garmin: g.garmin } : {}) });
   }
-  const suyo = { id: f.id, nombre: f.nombre, principal: f.principal, pulso: f.pulso, elegida: f.elegida, garmin: [...new Set([...(l?.garmin ?? []), ...(f.garmin ?? [])])] };
+  const suyo = { id: f.id, nombre: f.nombre, principal: f.principal, pulso: f.pulso, elegida: f.elegida, garmin: [...new Set([...(l?.garmin ?? []), ...(f.garmin ?? [])])], ...(f.nota ? { nota: f.nota } : {}) };
   if (!l) { await guardarSalida({ ...suyo, inicio: f.inicio, grabaciones: nuevas, resumen: null as unknown as Resumen, trazo: null }, mod); return null; }
   const gs = [...l.grabaciones, ...nuevas], manda = mod > (l.mod ?? 1);
   // Mismo criterio en todos los dispositivos: se queda el identificador menor.

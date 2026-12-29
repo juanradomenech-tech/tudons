@@ -9,6 +9,7 @@ import { cargas } from '../lib/forma';
 import { Dato } from '../componentes/Dato';
 import { Dialogo } from '../componentes/Dialogo';
 import { Grafica } from '../componentes/Grafica';
+import { NotaSalida } from '../componentes/Nota';
 import { Preparacion } from '../componentes/Preparacion';
 import { SalidaWhoop } from '../componentes/Whoop';
 import { diaDe, entrenoDe, useWhoop } from '../lib/whoop';
@@ -95,6 +96,7 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
         {frases.length > 0 && <ul className="frases">{frases.map((f) => <li key={f}>{f}</li>)}</ul>}
       </header>
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
+      {!s.ejemplo && <NotaSalida s={s} />}
       {!s.ejemplo && <Preparacion s={s} d={d} ss={todas} cs={cs} yo={yo} w={wh} ftp={ftp} fcMax={fcMax} />}
       {wh && <SalidaWhoop w={wh} e={we} d={wd} inicio={s.inicio} />}
       <section className="banda" aria-label={T.graficas}>

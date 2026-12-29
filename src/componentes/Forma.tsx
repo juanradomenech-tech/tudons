@@ -22,7 +22,7 @@ export function useCargas() {
   const w = useWhoop(), cs = useMemo(() => { if (!v) return []; const d = deducir(v.ss); return cargas(v.ss, v.yo.ftp || d.aparato.ftp || d.ftp, w); }, [v, w]); return { ss: v?.ss ?? null, yo: v?.yo ?? null, cs, cargar };
 }
 const Q: Partial<Record<Senal['k'], string>> = { rec: 'rec', vfc: 'vfc', rep: 'rep', carga: 'carga', fresc: 'frescura', deuda: 'deuda' };
-const texto = (s: Senal) => { const n = s.normal ?? 0; return s.k === 'rec' ? T.s.rec(ent(s.ahora)) : s.k === 'vfc' ? T.s.vfc(ent(s.ahora), ent(n)) : s.k === 'rep' ? T.s.rep(ent(s.ahora), ent(n)) : s.k === 'sueno' ? T.s.sueno(h(s.ahora), h(n)) : s.k === 'racha' ? T.s.racha(s.ahora) : s.k === 'deuda' ? T.s.deuda(h(s.ahora), h(n)) : s.k === 'fresc' ? T.s.fresc(conSigno(s.ahora), s.mal ? 'muy' : frescor(s.ahora)) : T.s.carga(ent(s.ahora), ent(n), Math.round((s.ahora / n - 1) * 100)); };
+const texto = (s: Senal) => { const n = s.normal ?? 0; return s.k === 'rec' ? T.s.rec(ent(s.ahora)) : s.k === 'vfc' ? T.s.vfc(ent(s.ahora), ent(n)) : s.k === 'rep' ? T.s.rep(ent(s.ahora), ent(n)) : s.k === 'sueno' ? T.s.sueno(h(s.ahora), h(n)) : s.k === 'racha' ? T.s.racha(s.ahora) : s.k === 'piernas' ? T.s.piernas(s.ahora) : s.k === 'deuda' ? T.s.deuda(h(s.ahora), h(n)) : s.k === 'fresc' ? T.s.fresc(conSigno(s.ahora), s.mal ? 'muy' : frescor(s.ahora)) : T.s.carga(ent(s.ahora), ent(n), Math.round((s.ahora / n - 1) * 100)); };
 
 export type Cargas = ReturnType<typeof useCargas>;
 /** Cómo salir hoy: el consejo de la portada. */

@@ -63,7 +63,7 @@ async function sinc(n: Nube, uid: string) {
     const m = s.mod ?? 1, r = rs[s.id]; if (r && r.t >= m) continue;
     const hay = new Set<string>(r?.d ? (JSON.parse(r.d) as FichaSalida).grabaciones.map((g) => g.id) : []);
     for (const g of s.grabaciones) if (!hay.has(g.id) && !g.garmin) { const o = await leerOriginal(g.id); if (o && !(await n.leer<string>(`cuentaArchivos/${uid}/${g.id}`))) await n.poner({ [`cuentaArchivos/${uid}/${g.id}`]: enBase64(o) }); }
-    const f: FichaSalida = { id: s.id, inicio: s.inicio, nombre: s.nombre, principal: s.principal, pulso: s.pulso, ...(s.elegida ? { elegida: true } : {}), ...(s.garmin ? { garmin: s.garmin } : {}), grabaciones: s.grabaciones.map((g) => ({ id: g.id, archivo: g.archivo, importado: g.importado, inicio: g.inicio, duracion: g.duracion, ...(g.garmin ? { garmin: g.garmin } : {}) })) };
+    const f: FichaSalida = { id: s.id, inicio: s.inicio, nombre: s.nombre, principal: s.principal, pulso: s.pulso, ...(s.elegida ? { elegida: true } : {}), ...(s.garmin ? { garmin: s.garmin } : {}), ...(s.nota ? { nota: s.nota } : {}), grabaciones: s.grabaciones.map((g) => ({ id: g.id, archivo: g.archivo, importado: g.importado, inicio: g.inicio, duracion: g.duracion, ...(g.garmin ? { garmin: g.garmin } : {}) })) };
     await n.poner({ [`${base}/salidas/${s.id}`]: { t: m, d: JSON.stringify(f) } });
   }
   // Los archivos de lo borrado ya no hacen falta.
