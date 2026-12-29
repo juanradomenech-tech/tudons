@@ -6,6 +6,7 @@ import { crono, diaLocal, duracion, ent, fechaCorta, fechaLarga, horaLocal, hora
 import { borrarSalida, deducir, diferenciaPulso, guardarSalida, leerCiclista, leerSalidas, leerSeries, type Salida } from '../lib/salidas';
 import { alLlegar } from '../lib/cambios';
 import { cargas } from '../lib/forma';
+import { Arcos, type Arco } from '../componentes/Arcos';
 import { Dato } from '../componentes/Dato';
 import { Dialogo } from '../componentes/Dialogo';
 import { Grafica } from '../componentes/Grafica';
@@ -54,8 +55,10 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
   const todas = useMemo(() => [s, ...otras], [s, otras]), wh0 = useWhoop(!s.ejemplo), cs = useMemo(() => cargas(todas, ftp, wh0), [todas, ftp, wh0]), est = cg ? null : cs.find((c) => c.t === s.inicio * 1000) ?? null;
   const wh = useWhoop(!s.ejemplo), we = entrenoDe(wh, s), wd = diaDe(wh, s);
   const frases: string[] = [];
-  if (cg) frases.push(T.ritmoTxt(T.ritmo[cg.intensidad < 0.7 ? 0 : cg.intensidad < 0.83 ? 1 : cg.intensidad < 0.95 ? 2 : 3], `${ent(cg.intensidad * 100)} %`, ent(cg.carga), ftpDe === 'estimado'));
-  else if (zFc && usaYo && yo.fcMax) { const tot = zFc.reduce((a, b) => a + b, 0); frases.push(T.fuerte(`${ent(((zFc[3] + zFc[4]) / tot) * 100)} %`)); }
+  // Tope del arco: el 120 % del FTP. El corte, lo que suele hacer: la mediana de los 90 días de antes, con cinco salidas o más.
+  const suele = useMemo(() => { if (!ftp) return null; const l = otras.filter((o) => o.resumen.wNorm > 0 && o.resumen.marcha >= 1800 && o.inicio < s.inicio && o.inicio > s.inicio - 90 * 86400).map((o) => o.resumen.wNorm / ftp).sort((a, b) => a - b); return l.length < 5 ? null : l[l.length >> 1]; }, [otras, s, ftp]);
+  const arco: Arco | null = cg && { k: 'ftp', q: 'ftp', n: ftpDe === 'estimado' ? T.deFtpEst : T.deFtp, v: ent(cg.intensidad * 100), u: '%', de: T.ritmo[cg.intensidad < 0.7 ? 0 : cg.intensidad < 0.83 ? 1 : cg.intensidad < 0.95 ? 2 : 3], mas: suele === null ? [] : [T.sueles(`${ent(suele * 100)} %`)], f: cg.intensidad / 1.2, raya: suele === null ? undefined : suele / 1.2 };
+  if (cg) { /* lo dice el arco */ } else if (zFc && usaYo && yo.fcMax) { const tot = zFc.reduce((a, b) => a + b, 0); frases.push(T.fuerte(`${ent(((zFc[3] + zFc[4]) / tot) * 100)} %`)); }
   if (derivaFiable(r)) frases.push(r.deriva >= 5 ? T.sube(pct(r.deriva)) : T.estable);
   if (hay(r.wNorm)) { const v = r.wNorm / r.wMedia; if (v > 1.2) frases.push(T.irregular); else if (v < 1.05) frases.push(T.parejo); }
   const falta = T.sensores.filter((_, i) => ![we?.med ?? r.fcMedia, r.wMedia, r.cadMedia].map(hay)[i]);
@@ -93,7 +96,7 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
           {!hay(r.fcMedia) && we?.med && <Dato n={`${T.pulso} (WHOOP)${we.max ? `. ${T.pulsoMax(ent(we.max))}` : ''}`} v={ent(we.med)} u="lpm" />}
           {hay(r.wMedia) && <Dato n={T.vatios} v={ent(r.wMedia)} u="W" />}{hay(r.wNorm) && <Dato q="norm" n={T.norm} v={ent(r.wNorm)} u="W" />}{cg && <Dato q="carga" n={T.carga} v={ent(cg.carga)} />}{est && <Dato q="carga" n={est.pulso ? t.prep.cargaPulso : t.prep.cargaEst} v={ent(est.v)} />}{hay(r.wMedia) && <Dato q="kj" n={T.kj} v={ent(r.kj)} u="kJ" />}
         </dl>}
-        {frases.length > 0 && <ul className="frases">{frases.map((f) => <li key={f}>{f}</li>)}</ul>}
+        {(arco || frases.length > 0) && <div className={arco ? 'con-arco' : undefined}>{arco && <Arcos l={[arco]} />}{frases.length > 0 && <ul className="frases">{frases.map((f) => <li key={f}>{f}</li>)}</ul>}</div>}
       </header>
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
       {!s.ejemplo && <NotaSalida s={s} />}

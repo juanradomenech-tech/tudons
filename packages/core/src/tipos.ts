@@ -27,6 +27,8 @@ export type TipoPunto = 'avituallamiento' | 'bar' | 'gasolinera' | 'fuente' | 'c
 export const conAgua = (p: { tipo: TipoPunto }) => p.tipo === 'avituallamiento' || p.tipo === 'bar' || p.tipo === 'gasolinera' || p.tipo === 'fuente';
 export interface PuntoRecorrido {
   id: string; km: number; tipo: TipoPunto; nombre: string;
+  /** Dónde está, si viene del mapa: «Sella» o, si queda apartado, con `aKm`. */
+  sitio?: string; /** Kilómetros en línea recta hasta esa localidad. Solo si está fuera de ella. */ aKm?: number;
   /** Hora límite «HH:MM» en la zona del evento. Vale para cualquier tipo. */
   corte?: string;
   /** Días después de la salida en que cae el corte (0 = mismo día). */

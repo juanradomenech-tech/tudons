@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { consultaLugares, crearRecorrido, cruces, lugaresDe, retipar, type NodoOsm } from '@tudons/core';
+import { consultaLugares, crearRecorrido, cruces, localidad, lugaresDe, retipar, type NodoOsm } from '@tudons/core';
 // 20 km hacia el norte y vuelta por la misma carretera
 const ida = Array.from({ length: 201 }, (_, i) => ({ lat: 40 + i * 0.0009, lon: 0, ele: 100 })), r = crearRecorrido([...ida, ...[...ida].reverse().slice(1)]);
 const n = (id: number, km: number, tags: Record<string, string>, m = 0): NodoOsm => ({ id, lat: 40 + km * 0.009, lon: m / 85200, tags });
@@ -14,6 +14,12 @@ describe('lugares del recorrido', () => {
   it('devuelve su tipo a los que se pusieron como avituallamiento, sin tocar los oficiales', () => {
     const p = (id: string, km: number, nombre: string, tipo = 'avituallamiento') => ({ id, km, nombre, tipo }) as never, nodos = [n(1, 5, { amenity: 'cafe', name: 'Café Sol' }, 20), n(2, 8, { amenity: 'drinking_water' })], l = [p('a', 5, 'Café Sol'), p('b', 8, 'Fuente'), p('c', 8.1, 'Avituallamiento 1'), p('d', 12, 'Café Sol'), p('e', 5, 'Café Sol', 'control')];
     expect(retipar(r, nodos, l)!.map((x) => x.tipo)).toEqual(['bar', 'fuente', 'avituallamiento', 'avituallamiento', 'control']); expect(retipar(r, nodos, [l[2]])).toBeNull();
+  });
+  it('dice en qué localidad está cada sitio, o a cuánto queda la más cercana', () => {
+    const v = (id: number, km: number, name: string, place = 'village', m = 0) => n(id, km, { place, name }, m), bar = (km: number, x = {}) => n(9, km, { amenity: 'bar', name: 'Cannibal', ...x }), l = [v(1, 5, 'Relleu'), v(2, 12, 'Sella'), v(3, 9, 'Mas', 'hamlet')];
+    expect(localidad(bar(5.2), l)).toEqual({ sitio: 'Relleu' }); expect(localidad(bar(8.2), l)).toEqual({ sitio: 'Relleu', aKm: 3.2 }); expect(localidad(bar(9.1), l)).toEqual({ sitio: 'Mas' }); expect(localidad(bar(8.2, { 'addr:city': 'Benifallim' }), l)).toEqual({ sitio: 'Benifallim' }); expect(localidad(bar(5), [])).toEqual({});
+    expect(lugaresDe(r, [...l, bar(5.2)], []).find((x) => x.clase === 'bar')).toMatchObject({ sitio: 'Relleu' });
+    const p = { id: 'a', km: 5.2, nombre: 'Cannibal', tipo: 'bar' } as never; expect(retipar(r, [...l, bar(5.2)], [p])![0]).toMatchObject({ tipo: 'bar', sitio: 'Relleu' }); expect(retipar(r, [...l, bar(5.2)], [{ ...(p as object), sitio: 'Relleu' } as never])).toBeNull();
   });
   it('la consulta no crece sin límite', () => { expect(consultaLugares(r).length).toBeLessThan(25000); });
 });

@@ -19,7 +19,9 @@ export function FormPunto({ punto, kmInicial, maxKm, onGuardar, onQuitar, onCerr
     const err = { km: !(n >= 0 && n <= maxKm) ? t.punto.e.km(km1(maxKm)) : undefined, corte: tipo === 'corte' && !corte ? t.punto.e.corte : undefined };
     setE(err);
     if (err.km || err.corte) { document.getElementById(err.km ? 'p-km' : 'p-corte')?.focus(); return; }
-    onGuardar({ id: punto?.id ?? nuevoId(), km: n, tipo, nombre: nombre.trim() || t.punto.tipos[tipo], ...(corte ? { corte } : {}) });
+    // La localidad vale mientras el punto no se mueva.
+    const lo = punto?.sitio && Math.abs(n - punto.km) < 0.05 ? { sitio: punto.sitio, ...(punto.aKm ? { aKm: punto.aKm } : {}) } : {};
+    onGuardar({ id: punto?.id ?? nuevoId(), ...lo, km: n, tipo, nombre: nombre.trim() || t.punto.tipos[tipo], ...(corte ? { corte } : {}) });
   };
   return (
     <Dialogo titulo={punto ? t.punto.editar : t.punto.nuevo} onCerrar={onCerrar}>
