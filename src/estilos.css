@@ -222,3 +222,6 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
 @media (hover: hover) { .fila a:hover { background: var(--tarjeta); } }
 @media (max-width: 859px) { .fi-n { grid-area: 1 / 2; } .fila .dato { grid-area: 1 / 3; align-self: start; } .fi-c { grid-row: 2; } .fi-t { grid-column: 1; } .elige-v + .grupo { margin-top: 26px; } }
 .fi-n .fecha { flex-wrap: wrap; gap: 0 12px; }
+.res-ev { margin-bottom: 0; } .res-dos { display: grid; gap: 36px; } .res-ev .ayuda { margin-top: 4px; } .res-ev td small { display: block; color: var(--b70); } .res-ev td a { color: #fff; font-size: 1.05rem; } .res-ev td:last-child { white-space: nowrap; } .res-ev .va-bien { color: var(--verde); } .res-ev .va-mal { color: var(--ambar); } .res-ev + .elige-v { margin-top: 40px; }
+@media (min-width: 960px) { .res-dos { grid-template-columns: 1fr 1fr; gap: 48px; } .res-dos > :only-child { grid-column: 1 / -1; } .res-dos > :not(:only-child) .datos { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 960px) { .res-dos .datos > :last-child:nth-child(odd) { grid-column: 1 / -1; } .res-dos > :only-child .datos > :last-child:nth-child(odd) { grid-column: auto; } }

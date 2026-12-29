@@ -8,6 +8,7 @@ import { crearEjemplos } from '../lib/ejemplos';
 import { HAY_NUBE } from '../lib/nube';
 import { alLlegar } from '../lib/cambios';
 import { Guardado } from '../componentes/Guardado';
+import { ResumenEventos } from '../componentes/ResumenEventos';
 import { Seguidos } from '../componentes/Seguidos';
 import { Trazo } from '../componentes/Trazo';
 import { ElegirVista, Fila, useVista } from '../componentes/Vista';
@@ -38,6 +39,7 @@ export function Inicio() {
       {evs.length === 0 && <section className="vacio"><h2>{t.inicio.vacioTitulo}</h2><p>{t.inicio.vacio}</p><div className="acciones izq"><Link className="b" to="/nuevo">{t.inicio.crear}</Link><button className="b sec" onClick={ejemplos}>{t.inicio.ejemplos}</button></div></section>}
       <Guardado />
       {HAY_NUBE && <Seguidos />}
+      {evs.length > 0 && <ResumenEventos proximos={proximos} realizados={realizados} />}
       {evs.length > 0 && <ElegirVista v={vista} onV={setVista} />}
       {evs.length > 0 && <section className="grupo"><h2>{t.inicio.proximos}</h2>{proximos.length > 0 ? grupo(proximos) : <p>{t.inicio.sinProximos}</p>}</section>}
       {realizados.length > 0 && <section className="grupo"><h2>{t.inicio.realizados}</h2>{grupo(realizados)}</section>}

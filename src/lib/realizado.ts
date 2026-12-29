@@ -14,7 +14,7 @@ export function pasosDelDirecto(ev: Evento): Paso[] {
 const diaEn = (ms: number, zona: string) => new Intl.DateTimeFormat('en-CA', { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 
 /** Busca entre las salidas del día del evento la que mejor sigue su recorrido. */
-async function buscar(ev: Evento): Promise<Hecho | null> {
+export async function buscar(ev: Evento): Promise<Hecho | null> {
   const todas = await leerSalidas(), objetivo = ev.objetivoMin ? ev.objetivoMin * 60 : null; let mejor: { x: Realizado; s: Salida } | null = null;
   for (const s of todas) {
     if (!s.ejemplo !== !ev.ejemplo || !s.trazo || diaEn(s.inicio * 1000, ev.zona) !== ev.fecha) continue;
