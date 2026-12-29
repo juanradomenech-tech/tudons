@@ -307,7 +307,7 @@ export const es = {
   },
   indiceT: {
     titulo: 'Índice Tudons', hoy: 'Ahora', tras: 'Ahora, tras tu salida', dias: 'Tus últimos días', dia: (d: string, v: number) => `${d}: ${v}`,
-    que: 'Resume en un número, de 0 a 100, cómo estás frente a ti mismo. 70 es tu día habitual. Junta el corazón (40 %), el sueño (30 %) y la carga de entrenamiento (30 %). Cada señal fuera de lo tuyo resta 5 puntos.',
+    que: 'Resume en un número, de 0 a 100, cómo estás frente a ti mismo. 70 es tu día habitual. Combina cómo ha descansado tu cuerpo, lo que has entrenado y lo que se sale de lo normal en ti. Aprende de ti cada noche.',
     b: { alto: 'Mejor que tu día habitual', habitual: 'Como un día habitual', bajo: 'Por debajo de lo habitual', muyBajo: 'Muy por debajo de lo habitual' },
     dif: (d: number) => (d === 0 ? 'Igual que el día anterior' : `${Math.abs(d)} ${Math.abs(d) === 1 ? 'punto' : 'puntos'} ${d > 0 ? 'más' : 'menos'} que el día anterior`),
     p: { corazon: 'Corazón', sueno: 'Sueño', carga: 'Carga' }, d: { vfc: 'Variabilidad', rep: 'Pulso en reposo', dur: 'Dormido', repara: 'Profundo y REM', rend: 'Nota del sueño', frescura: 'Frescura' }, dato: (n: string, v: string, s: string) => `${n}: ${v}${s && ` (sueles ${s})`}`,
