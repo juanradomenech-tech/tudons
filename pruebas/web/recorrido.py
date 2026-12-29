@@ -12,7 +12,7 @@ def probar(b, nombre, **ctx):
     foto = lambda n, todo=True: p.screenshot(path=str(CAP / f"{nombre}-{n}.png"), full_page=todo)
     sinDesborde = lambda: (_ for _ in ()).throw(AssertionError("se sale de lado")) if p.evaluate("document.documentElement.scrollWidth > innerWidth") else None
     p.goto(URL); foto("0-vacio"); p.get_by_role("button", name="Ver con recorridos de ejemplo").click()
-    expect(p.locator(".tarjeta")).to_have_count(2); p.wait_for_timeout(300); sinDesborde(); foto("1-inicio")
+    expect(p.locator(".tarjeta")).to_have_count(2); p.wait_for_timeout(300); sinDesborde(); foto("1-inicio"); p.get_by_role("button", name="Lista", exact=True).click(); expect(p.locator(".fila")).to_have_count(2); sinDesborde(); foto("1-filas"); p.get_by_role("button", name="Tarjetas").click()
     p.get_by_text("Marcha de las Torcaces").click(); expect(p.get_by_text("No se ha podido cargar el fondo")).to_be_visible(timeout=15000); expect(p.locator(".maplibregl-canvas")).to_be_visible(); assert p.locator(".maplibregl-canvas").bounding_box()["height"] > 250, "mapa sin alto"
     p.wait_for_timeout(1200); sinDesborde(); foto("2-evento")
     # Perfil con teclado y puntero

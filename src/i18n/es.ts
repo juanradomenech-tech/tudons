@@ -305,6 +305,7 @@ export const es = {
     peso: 'Peso (kg)', fcMax: 'Pulso máximo (lpm)', ftp: 'FTP (vatios)', ayudaFtp: 'Los vatios que puedes mantener durante una hora.', visto: (n: string) => `El más alto de tus salidas: ${n} lpm.`, estimado: (n: string) => `Estimado con tus salidas de los últimos 90 días: ${n} W.`, aparato: (n: string) => `En tu ciclocomputador: ${n}.`, usar: 'Usar este', guardado: 'Guardado.',
     e: { peso: 'Escribe un peso entre 30 y 200 kg.', fcMax: 'Escribe un pulso entre 120 y 230.', ftp: 'Escribe un FTP entre 50 y 600 W.', guardar: 'No se ha podido guardar en este dispositivo.' },
   },
+  vista: { titulo: 'Cómo verlo', tarjetas: 'Tarjetas', lista: 'Lista' },
   inicio: {
     titulo: 'Mis eventos', crear: 'Crear evento', ejemplo: 'Ejemplo inventado', proximos: 'Próximos eventos', realizados: 'Eventos realizados', sinProximos: 'No tienes ningún evento próximo.', hechoHoy: 'Hecho hoy',
     vacioTitulo: 'Todavía no tienes eventos', vacio: 'Sube el GPX de tu próxima marcha y verás el perfil, los puertos y las horas de paso.',

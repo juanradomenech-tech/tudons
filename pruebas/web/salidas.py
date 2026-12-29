@@ -14,7 +14,7 @@ def probar(b, nombre, **ctx):
     f.set_input_files([FIT / x for x in ["garmin.zip", "anterior.fit", "rodillo.fit", "roto.fit"]])
     expect(p.locator(".resultados li")).to_have_count(4, timeout=20000); expect(p.locator(".resultados .mal")).to_have_text("roto.fit: no es un archivo FIT ni GPX."); expect(p.locator(".tarjeta")).to_have_count(3)
     f.set_input_files(FIT / "garmin.zip"); expect(p.locator(".resultados")).to_contain_text("ya la tenías"); expect(p.locator(".tarjeta")).to_have_count(3)
-    f.set_input_files(FIT / "reloj.fit"); expect(p.locator(".resultados")).to_contain_text("misma salida"); expect(p.locator(".tarjeta")).to_have_count(3); foto("1-lista")
+    f.set_input_files(FIT / "reloj.fit"); expect(p.locator(".resultados")).to_contain_text("misma salida"); expect(p.locator(".tarjeta")).to_have_count(3); foto("1-lista"); p.get_by_role("button", name="Lista", exact=True).click(); expect(p.locator(".fila")).to_have_count(3); expect(p.locator(".tarjeta")).to_have_count(0); assert "NaN" not in p.locator(".filas").inner_text(); foto("1-filas"); p.get_by_role("button", name="Tarjetas").click(); expect(p.locator(".tarjeta")).to_have_count(3)
     # Vatios del Garmin y pulso del reloj, juntos
     p.locator(".resultados a").click(); expect(p.locator(".cab")).to_contain_text("Domingo, 20 de diciembre"); expect(p.locator(".cab")).to_contain_text("Empezaste a las 09:00"); expect(p.locator(".cab")).to_contain_text("Garmin Edge 840")
     for x in ["Pulso medio", "Vatios medios", "Carga"]: expect(p.locator(".cab")).to_contain_text(x)
@@ -31,7 +31,7 @@ def probar(b, nombre, **ctx):
     p.get_by_role("button", name="Cambiar nombre").click(); p.get_by_role("textbox", name="Nombre").fill("Rodillo en casa"); p.get_by_role("dialog").get_by_role("button", name="Guardar", exact=True).click(); expect(p.locator("h1")).to_have_text("Rodillo en casa")
     p.get_by_role("button", name="Borrar").click(); p.get_by_role("dialog").get_by_role("button", name="Borrar").click(); expect(p.locator(".tarjeta")).to_have_count(2)
     c2 = b.new_context(locale="es-ES", timezone_id="Europe/Madrid", **ctx); p, vieja = c2.new_page(), p; p.route(re.compile("openfreemap"), lambda r: r.abort()); p.on("pageerror", lambda e: fallos.append(str(e)))
-    p.goto(URL + "salidas"); p.get_by_role("button", name="Ver con salidas de ejemplo").click(); expect(p.locator(".tarjeta")).to_have_count(2, timeout=20000); foto("5-ejemplos"); p.locator(".tarjeta").first.click(); expect(p.locator(".cab")).to_contain_text("Ejemplo inventado"); foto("6-ejemplo")
+    p.goto(URL + "salidas"); p.get_by_role("button", name="Ver con salidas de ejemplo").click(); expect(p.locator(".tarjeta")).to_have_count(2, timeout=20000); foto("5-ejemplos"); p.get_by_role("button", name="Lista", exact=True).click(); p.reload(); expect(p.locator(".fila")).to_have_count(2); p.locator(".fila a").first.click(); expect(p).to_have_url(re.compile("salida/")); p.goto(URL + "salidas"); p.get_by_role("button", name="Tarjetas").click(); p.locator(".tarjeta").first.click(); expect(p.locator(".cab")).to_contain_text("Ejemplo inventado"); foto("6-ejemplo")
     assert not fallos, fallos; print(nombre, "bien"); c.close(); c2.close()
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=["--use-angle=swiftshader", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"])

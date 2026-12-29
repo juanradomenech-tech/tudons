@@ -13,11 +13,12 @@ import { Periodos } from '../componentes/Periodos';
 import { guardado, nombre, rango, recordar, valido, type Periodo } from '../lib/periodo';
 import { ResumenSalidas } from '../componentes/ResumenSalidas';
 import { Trazo } from '../componentes/Trazo';
+import { ElegirVista, Fila, useVista } from '../componentes/Vista';
 
 /** Tarjetas que se dibujan de una vez. */
 const PAG = 30;
 export function Salidas() {
-  const { plan } = useSesion(), [ss, setSs] = useState<Salida[] | null>(null), [res, setRes] = useState<Resultado[]>([]), [lee, setLee] = useState(false), [p, setP] = useState<Periodo>(guardado), [ver, setVer] = useState(PAG);
+  const { plan } = useSesion(), [ss, setSs] = useState<Salida[] | null>(null), [res, setRes] = useState<Resultado[]>([]), [lee, setLee] = useState(false), [p, setP] = useState<Periodo>(guardado), [ver, setVer] = useState(PAG), [vista, setVista] = useVista('salidas');
   const cargar = () => leerSalidas().then(setSs, () => setSs([]));
   useEffect(() => { document.title = `${t.salidas.titulo} · ${t.app}`; cargar(); return alLlegar(cargar); }, []);
   if (!ss) return null;
@@ -34,13 +35,16 @@ export function Salidas() {
       {ss.length === 0 && <section className="vacio"><h2>{t.salidas.vacioTitulo}</h2><p>{t.salidas.vacio}</p><p>{t.salidas.donde}</p><div className="acciones izq">{boton}<button className="b sec" disabled={lee} onClick={async () => { setLee(true); await ponerSalidasEjemplo(); await cargar(); setLee(false); }}>{t.salidas.ejemplo}</button></div></section>}
       {ss.length > 0 && <Periodos p={p} onP={cambia} ss={ss} primera={primera} />}
       {ss.length > 0 && r && (vistas.length ? <ResumenSalidas ss={vistas} titulo={p.tipo === 'todo' ? undefined : nombre(p, primera)} /> : <p className="sin-salidas">{t.periodo.vacio}</p>)}
-      <ul className="lista">{vistas.slice(0, ver).map((s) => { const r = s.resumen; return (
+      {vistas.length > 0 && <ElegirVista v={vista} onV={setVista} />}
+      {vista === 'lista' ? <ul className="filas">{vistas.slice(0, ver).map((s) => { const r = s.resumen, km = r.distanciaKm >= 0.1; return <Fila key={s.id} a={`/salida/${s.id}`} r={s.trazo} fecha={fechaCorta(diaLocal(s.inicio))} nota={s.ejemplo ? t.inicio.ejemplo : undefined} nombre={s.nombre} v={km ? km1(r.distanciaKm) : horasMin(r.marcha)} u={km ? 'km' : 'h'}
+        cifras={[km ? `${horasMin(r.marcha)} h` : '', s.trazo && r.desnivel !== null ? t.subida(ent(r.desnivel)) : '', Number.isNaN(r.wMedia) ? '' : `${ent(r.wMedia)} W`, Number.isNaN(r.fcMedia) ? '' : `${ent(r.fcMedia)} lpm`]} />; })}</ul>
+      : <ul className="lista">{vistas.slice(0, ver).map((s) => { const r = s.resumen; return (
         <li key={s.id} className="tarjeta"><Link to={`/salida/${s.id}`}>
           <span className="fecha">{fechaCorta(diaLocal(s.inicio))}{r.distanciaKm >= 0.1 && <i>{horasMin(r.marcha)} h</i>}</span>
           {s.trazo ? <Trazo r={s.trazo} /> : <span className="sin-gps">{t.salidas.sinGps}</span>}
           <b className="dato">{r.distanciaKm >= 0.1 ? <>{km1(r.distanciaKm)}<small>km</small></> : <>{horasMin(r.marcha)}<small>h</small></>}</b><h2>{s.nombre}</h2>
           <p>{[s.trazo && r.desnivel !== null && t.subida(ent(r.desnivel)), !Number.isNaN(r.wMedia) && `${ent(r.wMedia)} W`, !Number.isNaN(r.fcMedia) && `${ent(r.fcMedia)} lpm`, s.ejemplo && t.inicio.ejemplo].filter(Boolean).join('. ')}</p>
-        </Link></li>); })}</ul>
+        </Link></li>); })}</ul>}
       {vistas.length > ver && <div className="acciones izq ver-mas"><button className="b sec" onClick={() => setVer(ver + PAG)}>{t.salidas.verMas(vistas.length - ver)}</button></div>}
     </main>
   );
