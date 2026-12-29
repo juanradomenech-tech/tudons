@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(); fallos = []; c = b.new_context(locale="es-ES", timezone_id="Europe/Madrid", viewport={"width": 360, "height": 740}); p = c.new_page()
     p.on("pageerror", lambda e: fallos.append(str(e))); p.route(re.compile("openfreemap"), lambda r: r.abort())
     ancho = lambda: p.evaluate("document.documentElement.scrollWidth > innerWidth")
-    p.goto(URL); p.evaluate("([n]) => { localStorage.setItem('tudons-nube', n); sessionStorage.setItem('tudons-sesion', 'u1'); }", [json.dumps({"ajustes": {"indice": {"p": {"corazon": 1, "recuperacion": 1, "constantes": 1, "sueno": 1, "carga": 1}, "e": {"forma": 1, "fatiga": 1, "frescura": 1, "pasos": 1}, "sube": 10, "baja": 25, "resta": 4, "tope": 12}}, "usuarios": {"u1": {"nombre": "Ana", "condiciones": 1}}})])
+    p.goto(URL); p.evaluate("([n]) => { localStorage.setItem('tudons-nube', n); sessionStorage.setItem('tudons-sesion', 'u1'); }", [json.dumps({"ajustes": {"indice": {"p": {"corazon": 1, "recuperacion": 1, "constantes": 1, "sueno": 1, "carga": 1}, "e": {"forma": 1, "fatiga": 1, "frescura": 1, "pasos": 1, "esfuerzo": 1}, "sube": 10, "baja": 25, "resta": 4, "tope": 12}}, "usuarios": {"u1": {"nombre": "Ana", "condiciones": 1}}})])
     # Una respuesta que este navegador no pidió se rechaza
     p.goto(URL + "?code=ajeno&state=zzzzzzzz"); expect(p.get_by_text("No se ha podido conectar WHOOP")).to_be_visible(); assert "code=" not in p.url
     p.goto(URL + "#/salidas"); p.locator("input[type=file]").first.set_input_files(R / "garmin.zip"); expect(p.locator(".tarjeta")).to_have_count(1); assert p.locator(".whoop").count() == 0
