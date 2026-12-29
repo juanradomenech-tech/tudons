@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
-import { cambiaPico, picoDe, situacion, tocaba } from '../src/lib/preparacion';
+import { cambiaPico, cumplido, exige, picoDe, situacion, tocaba } from '../src/lib/preparacion';
 import { cargas } from '../src/lib/forma';
 import { NORMAL, planear } from '../src/lib/pico';
+import { crearRecorrido } from '@tudons/core';
 import type { Salida } from '../src/lib/salidas';
 const D = 864e5, z = new Date(2026, 11, 28, 9).getTime(), dia = (n: number) => new Date(Date.UTC(2026, 11, 28) + n * D).toISOString().slice(0, 10);
 const sal = (i: number, o: { w?: number; h?: number; hora?: number } = {}) => ({ id: `s${i}${o.hora ?? ''}`, inicio: (z - i * D) / 1000 + (o.hora ?? 0) * 3600, resumen: { wNorm: o.w ?? 150, marcha: (o.h ?? 1) * 3600 } }) as unknown as Salida;
@@ -20,4 +21,14 @@ it('lo que tocaba sale de antes de la salida, no de lo hecho', () => {
 it('guarda los planes de antes al cambiarlos', () => {
   const p1 = { fecha: '2027-03-14', libres: [1], horas: null }, p2 = cambiaPico(p1, { fecha: '2027-05-01', libres: [], horas: 9 }, '2027-02-01'), p3 = cambiaPico(p2, { ...p2, horas: 8 }, '2027-02-01');
   expect(picoDe(p2, '2027-01-10')).toMatchObject({ fecha: '2027-03-14', libres: [1] }); expect(picoDe(p2, '2027-02-01')).toMatchObject({ fecha: '2027-05-01' }); expect(picoDe(p2, '2026-12-27')).toBeNull(); expect(p3.antes).toHaveLength(1); expect(p3.horas).toBe(8); expect(cambiaPico(null, p1, '2027-02-01').antes).toEqual([]);
+});
+
+it('compara lo que pide el evento con lo más que se ha hecho en seis semanas', () => {
+  const n = 201, ele = Array.from({ length: n }, (_, i) => (i < 50 ? 100 : i < 100 ? 100 + (i - 50) * 12 : i < 150 ? 700 - (i - 100) * 12 : 100)), r = crearRecorrido(ele.map((e, i) => ({ lat: 41 + i * 0.0018, lon: 2, ele: e })) as never), ev = { id: 'e', nombre: 'E', fecha: dia(76), salida: '08:00', zona: 'Europe/Madrid', modalidad: 'marcha', objetivoMin: 240, recorrido: r, puntos: [] } as never;
+  const con = (i: number, h: number, m: number, p: number) => ({ id: `x${i}`, inicio: (z - i * D) / 1000, resumen: { marcha: h * 3600, desnivel: m, puertos: p ? [{ seg: p * 60 }] : [] } }) as unknown as Salida, l = exige(ev, [con(3, 2, 300, 12), con(9, 3, 150, 0), con(60, 6, 3000, 90)], z);
+  expect(l.map((x) => x.k)).toEqual(['horas', 'subida', 'puerto']); expect(l[0]).toMatchObject({ pide: 4, tiene: 3 }); expect(l[1].tiene).toBe(300); expect(l[1].pide).toBeGreaterThan(400); expect(l[2].tiene).toBe(12); expect(l[2].pide).toBeGreaterThan(12);
+});
+it('dice cuánto del plan se ha hecho, también los días sin salir', () => {
+  const y = { ...yo, pico: { ...yo.pico, desde: dia(-30) } }, x = { ss, cs, yo: y, evs: [], w: null, modelo: NORMAL }, c = cumplido(x, dia(0))!;
+  expect(c.dias).toBe(7); expect(c.tocaba).toBeGreaterThan(0); expect(c.hecho).toBeCloseTo(6 * 56.25, 0); expect(c.previsto).toBeGreaterThan(0); expect(c.real).toBeGreaterThan(0); expect(cumplido({ ...x, yo: { ...yo, pico: { ...yo.pico, desde: dia(-2) } } }, dia(0))).toBeNull();
 });

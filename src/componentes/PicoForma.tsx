@@ -6,7 +6,8 @@ import { forma } from '../lib/forma';
 import { diaLocal, diasHasta, ent, horasMin, hoyIso } from '../lib/formato';
 import { hechosHoy } from '../lib/realizado';
 import { aprende, cargaDia, diasUsuales, dudosas, extremos, historia, hoyToca, MIN_TESTS, planear, suaviza, ventana, type Vista as Zoom, type Aprendido, type DiaPlan, type Hoy, type Pico, type Plan, type Modelo, type Tipo } from '../lib/pico';
-import { fijosDe, horasSem, ritmo } from '../lib/preparacion';
+import { Exigencia, Cumple } from './Exigencia';
+import { fijosDe, horasSem, metaDe, ritmo } from '../lib/preparacion';
 import { deducir, guardarPico, guardarTest, quitarTest } from '../lib/salidas';
 import type { DatosWhoop } from '../lib/whoop';
 import { ajustes, comidaDelDia, gramos, idealPorHora } from '../lib/comida';
@@ -21,7 +22,7 @@ export function usePlan(c: Cargas, w?: DatosWhoop | null) {
   useEffect(() => { leerEventos().then(async (l) => { const r = (repartir(l.filter((e) => !e.ejemplo), hoyIso(), await hechosHoy(l)).proximos); setTodos(l); setEvs(r); }, () => setEvs([])); }, []);
   const fijos = useMemo(() => fijosDe(todos, hoy, pico?.fecha, porHora), [todos, pico, porHora, hoy]);
   const sabe = useMemo(() => aprende(cs, yo?.tests ?? [], hoy), [cs, yo, hoy]);
-  const plan = useMemo(() => (pico && evs && pico.fecha > hoy ? planear({ cs, porHora, usual: horasSem(c), hoy, pico, fijos, modelo: sabe.modelo, ultimoTest: yo?.tests?.at(-1)?.dia }) : null), [cs, ss, porHora, hoy, pico, fijos, evs, sabe, yo]);
+  const plan = useMemo(() => (pico && evs && pico.fecha > hoy ? planear({ cs, porHora, usual: horasSem(c), hoy, pico, fijos, modelo: sabe.modelo, ultimoTest: yo?.tests?.at(-1)?.dia, meta: metaDe(evs, pico, ss) }) : null), [cs, ss, porHora, hoy, pico, fijos, evs, sabe, yo]);
   const hoyPlan = useMemo(() => { if (!plan) return null; const d = plan.dias[0]; return hoyToca(d, forma(cs, w, Date.now(), d.forma - d.fatiga)?.nivel ?? null); }, [plan, cs, w]);
   return { evs, pico, plan, sabe, hoy, hoyPlan };
 }
@@ -52,18 +53,21 @@ function Vista({ c, w, plan, pico, ev, evs, hoy, sabe, onEditar, onQuitar }: { s
   const sems = useMemo(() => { const r: { a: string; b: string; fase: DiaPlan['fase']; carga: number; min: number }[] = []; let ya = ''; for (const d of plan.dias) { const k = d.fase === 'afinar' ? `a${Math.ceil(d.faltan / 7)}` : `c${Math.floor((d.faltan - plan.afinar - 1) / 7)}`, u = r[r.length - 1]; if (k !== ya) { r.push({ a: d.dia, b: d.dia, fase: d.fase, carga: d.carga, min: d.min }); ya = k; } else { u.b = d.dia; u.carga += d.carga; u.min += d.min; } } return r; }, [plan]);
   // Lo que toca comer: carga los días antes de un evento, el plan del propio evento y los hidratos de las salidas largas.
   const kg = usePeso(yo), come = (d: { dia: string; tipo: Tipo; min: number }) => { const x = comidaDelDia(evs, d.dia), g = x?.gkg && kg ? gramos(x.gkg, kg) : null, gh = d.tipo === 'largo' ? Math.min(idealPorHora(d.min / 60), ajustes(yo).tol) : 0; return x || gh ? <span className="pi-come">{gh > 0 && `${t.comida.larga(ent(gh))} `}{x && <>{g ? t.comida.diaCarga(ent(g[0]), ent(g[1])) : x.gkg ? t.comida.diaCargaKg(...x.gkg) : t.comida.diaEvento} <Link to={`/evento/${x.ev.id}`}>{x.ev.nombre}</Link></>}</span> : null; };
+  const cuesta = (x: Tipo) => (ev && (x === 'largo' || x === 'calidad') && (ev.recorrido.desnivelPos ?? 0) / ev.recorrido.distanciaKm >= 12 ? ` ${T.subiendo}` : '');
   const falta = diasHasta(pico.fecha), usual = horasSem(c), [quita, setQuita] = useState(false), usuales = useMemo(() => diasUsuales(cs, hoy), [cs, hoy]), peor = falta > 14 && plan.llega.punta < plan.igual * 0.99;
   return <section className="bloque pico mes-c"><h2>{T.titulo}</h2>
     <p className="frase">{T.para(f(pico.fecha, { day: 'numeric', month: 'long', year: 'numeric' }), falta)}{ev && <> <Link to={`/evento/${ev.id}`}>{ev.nombre}</Link></>}</p>
     <div className="pi-hoy" data-t={h.tipo}><div><span>{T.hoyToca}</span><b>{T.tipo[h.tipo]}</b></div>{h.carga > 0 && <dl><div><dt>{T.carga}<Que k="carga" /></dt><dd>{ent(h.carga)}</dd></div><div><dt>{T.tiempo}</dt><dd>{rango(h.min)}<small>h</small></dd></div></dl>}
-      <p>{como(h.tipo, d0)}</p>{come({ dia: hoy, tipo: h.tipo, min: h.min })}{h.cambio && <p className="pi-ojo">{T.cambio[h.cambio](T.tipo[d0.tipo].toLowerCase(), ent(d0.carga))}</p>}{hecho > 0 && <p className="pi-ya">{h.tipo === 'descanso' && hecho >= 20 ? T.yaDescanso(ent(hecho)) : pasado ? T.yaMas(ent(hecho)) : hechoYa ? T.ya(ent(hecho)) : T.parte(ent(hecho), ent(Math.max(0, h.carga - hecho)))}</p>}</div>
+      <p>{como(h.tipo, d0)}{cuesta(h.tipo)}</p>{come({ dia: hoy, tipo: h.tipo, min: h.min })}{h.cambio && <p className="pi-ojo">{T.cambio[h.cambio](T.tipo[d0.tipo].toLowerCase(), ent(d0.carga))}</p>}{hecho > 0 && <p className="pi-ya">{h.tipo === 'descanso' && hecho >= 20 ? T.yaDescanso(ent(hecho)) : pasado ? T.yaMas(ent(hecho)) : hechoYa ? T.ya(ent(hecho)) : T.parte(ent(hecho), ent(Math.max(0, h.carga - hecho)))}</p>}</div>
     {peor && <div className="pi-mal" role="status"><p>{T.peor(7 - pico.libres.length, Math.round([...cargaDia(cs)].filter(([d, x]) => x > 0 && d < hoy && d >= mas(hoy, -84)).length / 12))}</p>{usuales.some((d) => pico.libres.includes(d)) && <button className="b" onClick={async () => { await guardarPico({ ...pico, libres: resto(usuales) }); c.cargar(); }}>{T.misDias(SEM.filter((d) => usuales.includes(d)).map((d) => T.semana[d].toLowerCase()))}</button>}</div>}
     <dl className="datos pi-d"><div><dt>{T.llegas(plan.mejor ? f(plan.mejor.dia, { month: 'long', year: 'numeric' }) : '')}</dt><dd>{pc(plan.llega.punta) ?? ent(plan.llega.punta)}{plan.mejor && <small>%</small>}</dd></div><div><dt>{T.igual}</dt><dd>{pc(plan.igual) ?? ent(plan.igual)}{plan.mejor && <small>%</small>}</dd></div><div><dt>{T.hoy}</dt><dd>{pc(plan.hoy) ?? ent(plan.hoy)}{plan.mejor && <small>%</small>}</dd></div><div><dt>{T.horasPlan(horasMin(usual * 3600))}</dt><dd>{horasMin(plan.horas * 3600)}<small>h</small></dd></div></dl>
     {pico.horas === null && <p className="ayuda">{T.pideMas}</p>}{falta < 21 && <p className="ayuda">{T.poco}</p>}
+    <p className="ayuda">{T.margen(ent(pc(plan.llega.punta - plan.margen) ?? plan.llega.punta - plan.margen), ent(pc(plan.llega.punta + plan.margen) ?? plan.llega.punta + plan.margen), plan.mejor ? '\u00a0%' : ' puntos')}</p>
+    {ev && <Exigencia ev={ev} ss={ss!} />}<Cumple {...{ c, w, hoy, evs, modelo: sabe.modelo }} />
     {sabe.vatios && <p className="frase">{T.previstos(ent(sabe.vatios(plan.llega.punta)), ent(sabe.margen))}</p>}
     <Grafico ss={ss!} evs={evs} modelo={sabe.modelo} cs={cs} plan={plan} hoy={hoy} fecha={pico.fecha} />
     <Dudas c={c} dias={7} titulo />
-    <h3>{T.siete}</h3><ol className="pi-7">{plan.dias.slice(1, 8).map((d) => <li key={d.dia} data-t={d.tipo}><span>{f(d.dia, { weekday: 'long', day: 'numeric' })}</span><b>{T.tipo[d.tipo]}</b><span>{d.carga ? T.dia(ent(d.carga), rango(d.min)) : '–'}</span><small>{como(d.tipo, d)}</small>{come(d)}</li>)}</ol>
+    <h3>{T.siete}</h3><ol className="pi-7">{plan.dias.slice(1, 8).map((d) => <li key={d.dia} data-t={d.tipo}><span>{f(d.dia, { weekday: 'long', day: 'numeric' })}</span><b>{T.tipo[d.tipo]}</b><span>{d.carga ? T.dia(ent(d.carga), rango(d.min)) : '–'}</span><small>{como(d.tipo, d)}{cuesta(d.tipo)}</small>{come(d)}</li>)}</ol>
     <details className="ver-t"><summary>{T.semanas}</summary><div className="rueda"><table className="tabla"><thead><tr>{T.col.map((x) => <th key={x} scope="col">{x}</th>)}</tr></thead><tbody>{sems.map((s) => <tr key={s.a}><td>{s.a === s.b ? corta(s.a) : t.forma.del(corta(s.a), corta(s.b))}</td><td>{T.fase[s.fase]}</td><td>{ent(s.carga)}</td><td>{rango(s.min)}</td></tr>)}</tbody></table></div></details>
     <Tests c={c} sabe={sabe} />
     <details className="ver-t"><summary>{T.sabe}</summary>{T.explica.map((x) => <p className="ayuda" key={x}>{x}</p>)}</details>

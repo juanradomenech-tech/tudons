@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aprende, bajada, diasUsuales, dudosas, historia, NORMAL, extremos, hoyToca, planear, punta, type Pico } from '../src/lib/pico';
+import { aprende, bajada, diasUsuales, dudosas, historia, incierto, NORMAL, extremos, hoyToca, planear, punta, type Pico } from '../src/lib/pico';
 const D = 864e5, z = new Date(2026, 11, 28, 9).getTime(), iso = (n: number) => new Date(Date.UTC(2026, 11, 28) + n * D).toISOString().slice(0, 10);
 /** Rueda seis días por semana; el lunes libra. `x`: cuánto se ha pasado la última semana. */
 const cs = (x = 1) => { const l = []; for (let i = 1; i < 500; i++) { const w = new Date(z - i * D).getDay(); if (w !== 1) l.push({ t: z - i * D, v: (w === 0 || w === 6 ? 115 : 80) * (i <= 7 ? x : 1), estimada: false }); } return l; };
@@ -36,4 +36,14 @@ describe('plan para llegar a un pico', () => {
     const H = '2026-12-29', z0 = Date.parse(`${H}T09:00Z`), cs = Array.from({ length: 330 }, (_, i) => i + 1).filter((i) => i <= 7 || i % 6).map((i) => ({ t: z0 - i * 864e5, v: i <= 7 ? 123 : 90, estimada: false }));
     for (const horas of [null, 9, 10]) for (const fecha of ['2027-03-14', '2027-03-16', '2027-03-10', '2027-03-20']) { const p = planear({ cs, porHora: 76, usual: 7.7, hoy: H, pico: { fecha, libres: [], horas }, fijos: [{ dia: H, carga: 76 }, { dia: '2027-01-02', carga: 239 }] })!, l = p.dias.slice(1, 9); expect(l.filter((d) => d.carga === 0).length).toBeLessThanOrEqual(4); expect(l.filter((d) => d.tipo === 'suave' || d.tipo === 'fondo').length).toBeGreaterThanOrEqual(2); expect(l.every((d) => d.carga === 0 || d.min >= 30)).toBe(true); }
   });
+});
+
+describe('lo que pide el evento', () => {
+  const con = (meta: { horas: number; larga: number } | null, horas: number | null = null) => planear({ cs: cs(), porHora: 65, hoy: '2026-12-28', pico: { fecha: iso(76), libres: [1], horas }, meta })!, largas = (p: ReturnType<typeof con>) => p.dias.filter((d) => d.tipo === 'largo' && d.fase === 'carga').map((d) => d.min);
+  it('la salida larga crece hacia la duración del evento sin subir la carga de la semana', () => {
+    const a = con(null), b = con({ horas: 4.4, larga: 2 }), la = largas(a), lb = largas(b); expect(lb.at(-1)!).toBeGreaterThan(la.at(-1)!); expect(lb.at(-1)!).toBeGreaterThan(lb[0]); expect(lb.at(-1)!).toBeLessThanOrEqual(4.4 * 60 * 0.8 + 6);
+    const sem = (p: typeof a) => p.dias.slice(0, 63).reduce((q, d) => q + d.carga, 0); expect(sem(b) / sem(a)).toBeGreaterThan(0.95); expect(sem(b) / sem(a)).toBeLessThan(1.05);
+  });
+  it('un evento corto no la alarga, y no se pasa de tus horas', () => { expect(largas(con({ horas: 1, larga: 2 }))).toEqual(largas(con(null))); const p = con({ horas: 5, larga: 2 }, 6); for (let i = 0; i + 7 <= 56; i += 7) expect(p.dias.slice(i, i + 7).reduce((a, d) => a + d.min, 0) / 60).toBeLessThan(7.2); });
+  it('cuanto más lejos el pico, más ancho el margen', () => { const m = (n: number) => plan(n).margen; expect(m(4)).toBeGreaterThan(0); expect(m(76)).toBeGreaterThan(m(7)); expect(m(76)).toBeLessThan(plan(76).llega.punta * 0.3); expect(incierto(Array(70).fill(70), NORMAL, 0.4)).toBeCloseTo(2 * incierto(Array(70).fill(70), NORMAL, 0.2), 6); });
 });

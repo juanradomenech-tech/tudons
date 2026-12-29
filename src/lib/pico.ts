@@ -18,7 +18,7 @@ export type Tipo = 'test' | 'descanso' | 'suave' | 'fondo' | 'largo' | 'calidad'
 export type Fase = 'carga' | 'descarga' | 'afinar';
 export interface DiaPlan { dia: string; faltan: number; fase: Fase; tipo: Tipo; carga: number; min: number; /** Al empezar el día. */ punta: number; forma: number; fatiga: number; /** Descanso puesto porque se llevan estos días seguidos. */ racha?: number }
 export interface Fijo { dia: string; carga: number }
-export interface Plan { dias: DiaPlan[]; /** Al empezar el día elegido. */ llega: { punta: number; forma: number; fatiga: number }; /** Si se sigue con la carga de siempre. */ igual: number; hoy: number; /** La mejor punta de los últimos 12 meses. */ mejor: { v: number; dia: string } | null; afinar: number; subida: number; /** Carga por semana de las últimas seis. */ base: number; horas: number }
+export interface Plan { /** Lo que puede variar la llegada, en puntos: 8 de cada 10 veces dentro. */ margen: number; dias: DiaPlan[]; /** Al empezar el día elegido. */ llega: { punta: number; forma: number; fatiga: number }; /** Si se sigue con la carga de siempre. */ igual: number; hoy: number; /** La mejor punta de los últimos 12 meses. */ mejor: { v: number; dia: string } | null; afinar: number; subida: number; /** Carga por semana de las últimas seis. */ base: number; horas: number }
 const DIA = 864e5, num = (d: string) => Math.round(Date.parse(`${d}T00:00Z`) / DIA), iso = (n: number) => new Date(n * DIA).toISOString().slice(0, 10), sem = (n: number) => new Date(n * DIA).getUTCDay();
 export const punta = (forma: number, fatiga: number, r = NORMAL.r) => forma - fatiga * r;
 const MULT: Record<Tipo, number> = { descanso: 0, suave: 0.65, fondo: 1, largo: 1.5, calidad: 1.15, activa: 0.4, evento: 0, test: 0 };
@@ -42,8 +42,8 @@ export function tipos(ds: number[], fase: Fase, libres: number[], reparto: numbe
   if (fase === 'carga') pon('largo', suele); for (let k = 0; k < (fase === 'descarga' ? 1 : 2) - hayTest; k++) pon('calidad', lejos);
   if (fase !== 'descarga') t.forEach((x, i) => { if (x === 'suave' && !fuertes.some((f) => f === i - 1)) t[i] = 'fondo'; }); return t;
 }
-interface Dato { cs: Carga[]; /** Horas en marcha de los últimos 90 días y su carga. */ porHora: number; /** Horas por semana de ahora. Sin límite elegido, el plan no pasa de un 15 % más. */ usual?: number; hoy: string; pico: Pico; fijos?: Fijo[]; modelo?: Modelo; /** Día del último test confirmado. */ ultimoTest?: string | null }
-export function planear({ cs, porHora, usual: uh, hoy, pico, fijos = [], modelo = NORMAL, ultimoTest = null }: Dato): Plan | null {
+interface Dato { cs: Carga[]; /** Horas en marcha de los últimos 90 días y su carga. */ porHora: number; /** Horas por semana de ahora. Sin límite elegido, el plan no pasa de un 15 % más. */ usual?: number; hoy: string; pico: Pico; fijos?: Fijo[]; modelo?: Modelo; /** Día del último test confirmado. */ ultimoTest?: string | null; /** Horas que durará el evento del pico, y la salida más larga de las últimas seis semanas. */ meta?: { horas: number; larga: number } | null }
+export function planear({ cs, porHora, usual: uh, hoy, pico, fijos = [], modelo = NORMAL, ultimoTest = null, meta = null }: Dato): Plan | null {
   const { t1, t2, r: peso } = modelo, h = historia(cs, hoy, modelo), z = num(hoy), D = num(pico.fecha) - z; if (h.length < 14 || D < 1 || D > 400 || !(porHora > 0)) return null;
   const m = cargaDia(cs), en = (a: number, b: number) => { let s = 0; for (let k = z - a; k < z - b; k++) s += m.get(iso(k)) ?? 0; return s; }, base = Math.max(en(42, 0) / 6, 60), ini = h[h.length - 1];
   // Días seguidos sin descanso hasta ayer: con seis, el primero que no sea de evento se para.
@@ -72,6 +72,11 @@ export function planear({ cs, porHora, usual: uh, hoy, pico, fijos = [], modelo 
         ds.forEach((d, i) => { if (t[i] === 'evento' || t[i] === 'test') return; if (fin - d === 1) t[i] = 'activa'; else if (fin - d === 2 && T >= 4) t[i] = 'descanso'; else if (valle && d - z < 3 && MULT[t[i]] > 0.65) t[i] = 'suave'; });
         const act = porHora * 0.35, prueba = porHora * RITMO.test * 1.1, pesos = ds.map((d, i) => (t[i] === 'activa' ? 0 : MULT[t[i]]) * (fase === 'afinar' ? s[T - (fin - d)] : 1)), sum = pesos.reduce((x, y) => x + y, 0), quiere = fase === 'afinar' ? L * (ds.reduce((q, d) => q + s[T - (fin - d)], 0) / 7) * (valle && B <= 0 ? 0.6 : 1) : nivel[w], fijo = ds.reduce((q, d, i) => q + (fx.get(d) ?? (t[i] === 'test' ? prueba : 0)), 0), uni = sum ? Math.max(0, quiere - fijo) / sum : 0;
         let c = ds.map((d, i) => (t[i] === 'evento' ? fx.get(d)! : t[i] === 'activa' ? act : t[i] === 'test' ? prueba : Math.min(tope, pesos[i] * uni))); const horas = c.reduce((q, v, i) => q + v / (porHora * RITMO[t[i]]), 0), lim = hs === null ? null : ((hs * ds.length) / 7) * (fase === 'afinar' && B > 0 ? ds.reduce((q, d) => q + s[T - (fin - d)], 0) / ds.length : fase === 'descarga' ? 0.72 : 1); if (lim !== null && horas > lim) c = c.map((v, i) => (t[i] === 'evento' || t[i] === 'test' ? v : (v * lim) / horas));
+        // La salida larga crece cada semana hacia lo que pide el evento (el 80 %, hasta 4 h y media), quitando carga de los demás días.
+        const il = t.indexOf('largo'); if (il >= 0 && meta && meta.horas >= 1.5) {
+          const quiereH = Math.min(0.8 * meta.horas, 4.5), parte = Math.min(quiereH, Math.max(1.25, meta.larga)), orden = nivel.map((_, j) => j).filter((j) => !des(j)).reverse(), q = Math.min((parte + ((quiereH - parte) * (orden.indexOf(w) + 1)) / orden.length) * porHora * RITMO.largo, 0.45 * c.reduce((x, y) => x + y, 0)), otros = ['suave', 'fondo', 'calidad'], hay = c.reduce((x, y, i) => x + (otros.includes(t[i]) ? y : 0), 0), falta = q - c[il];
+          if (falta > 0 && hay > falta * 1.5) c = c.map((v, i) => (i === il ? q : otros.includes(t[i]) ? v * (1 - falta / hay) : v));
+        }
         // Un evento no convierte su semana en cinco días parado: al día siguiente se descansa y el resto se rueda suave.
         const corto = Math.min(porHora * RITMO.suave * 0.75, base / 14); let quedan = pico.horas === null ? Infinity : (pico.horas * ds.length) / 7 - c.reduce((q, v, i) => q + v / (porHora * RITMO[t[i]]), 0); if (t.includes('evento') && fase !== 'afinar') c = c.map((v, i) => { if (v >= corto || quedan < corto / (porHora * RITMO.suave) || !['suave', 'fondo', 'calidad', 'largo'].includes(t[i]) || t[i - 1] === 'evento' || fx.has(ds[i] - 1)) return v; quedan -= (corto - v) / (porHora * RITMO.suave); t[i] = 'suave'; return corto; });
         b = { t, c }; cache.set(d0, b);
@@ -85,7 +90,17 @@ export function planear({ cs, porHora, usual: uh, hoy, pico, fijos = [], modelo 
   const Ts = D >= 28 ? [10, 14] : D >= 18 ? [8, 10] : [Math.min(7, D)], todos = Ts.flatMap((T) => (D > T ? sube : [0]).map((g) => haz(T, g))), buenos = todos.filter((x) => x.vale), p = (buenos.length ? buenos : todos.filter((x) => !x.g)).reduce((x, y) => (y.llega.punta > x.llega.punta + 0.05 ? y : x));
   let f = ini.forma, a = ini.fatiga; const usual = en(28, 0) / 28; for (let k = 0; k < D; k++) { const v = k ? usual : Math.max(usual, m.get(hoy) ?? 0); f += (v - f) / t1; a += (v - a) / t2; }
   const mejor = h.filter((x) => num(x.dia) > z - 365).reduce<{ v: number; dia: string } | null>((q, x) => (!q || x.punta > q.v ? { v: x.punta, dia: x.dia } : q), null), carga7 = p.dias.filter((d) => d.fase === 'carga'), hh = carga7.length ? (carga7.reduce((q, d) => q + d.min, 0) / 60 / carga7.length) * 7 : (p.dias.reduce((q, d) => q + d.min, 0) / 60 / p.dias.length) * 7;
-  return { dias: p.dias, llega: p.llega, igual: punta(f, a, peso), hoy: ini.punta, mejor, afinar: p.T, subida: p.g, base, horas: hh };
+  const margen = 1.28 * incierto(p.dias.map((d) => d.carga), modelo, vaiven(m, z));
+  return { dias: p.dias, llega: p.llega, margen, igual: punta(f, a, peso), hoy: ini.punta, mejor, afinar: p.T, subida: p.g, base, horas: hh };
+}
+/** Cuánto se apartan sus semanas de lo que venía haciendo: la carga de cada una frente a la media de las cuatro de antes. */
+export function vaiven(m: Map<string, number>, z: number): number {
+  const s = (k: number) => { let q = 0; for (let j = k - 7; j < k; j++) q += m.get(iso(j)) ?? 0; return q; }, r: number[] = []; for (let i = 0; i < 26; i++) { const k = z - i * 7, antes = (s(k - 7) + s(k - 14) + s(k - 21) + s(k - 28)) / 4; if (antes > 60) r.push(s(k) / antes); }
+  if (r.length < 6) return 0.25; const md = (l: number[]) => [...l].sort((a, b) => a - b)[l.length >> 1], c = md(r); return Math.max(0.1, Math.min(0.4, 1.4826 * md(r.map((x) => Math.abs(x - c)))));
+}
+/** Cuánto puede moverse la punta final si cada semana sale un poco más o menos cargada de lo previsto. */
+export function incierto(carga: number[], { t1, t2, r }: Modelo, sd: number): number {
+  const D = carga.length; let v = 0; for (let a = D; a > 0; a -= 7) { let q = 0; for (let j = Math.max(0, a - 7); j < a; j++) { const n = D - 1 - j; q += carga[j] * ((1 / t1) * (1 - 1 / t1) ** n - r * (1 / t2) * (1 - 1 / t2) ** n); } v += (q * sd) ** 2; } return Math.sqrt(v);
 }
 export interface Hoy { tipo: Tipo; carga: number; min: number; /** Por qué cambia frente al plan. */ cambio: 'afloja' | 'calma' | null }
 /** El cuerpo manda: con señales malas, hoy se recorta aunque el plan pida más. Mañana se vuelve a calcular. */
