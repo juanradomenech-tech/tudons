@@ -36,15 +36,18 @@ export interface Aguante { w: number; /** La salida que lo demuestra; null si sa
 export function aguanta(h: number, ftp: number, hechos: Hecho[] = []): Aguante { const t = (tabla(h) * ftp) / 1.05, m = hechos.filter((q) => q.h >= h * 0.95).reduce<Hecho | null>((a, q) => (!a || q.w > a.w ? q : a), null); return m && m.w > t ? { w: m.w, de: m } : { w: t, de: null }; }
 export interface PuertoRitmo { puerto: Puerto; w: number; seg: number; fin: number }
 export interface Ritmo { ruta: Ruta; puertos: PuertoRitmo[]; aguanta: Aguante }
+/** Qué parte de lo que uno aguanta tantas horas. A «fuerte» se llega casi vacío; a «suave», entero. */
+export const ESFUERZO = { suave: 0.72, medio: 0.85, fuerte: 0.97 } as const;
+export type Esfuerzo = keyof typeof ESFUERZO;
 export interface DatoRitmo { r: Recorrido; ftp: number; bici: Bici; hechos?: Hecho[]; objetivoSeg?: number | null }
 /** `posible`: al ritmo que se aguanta. `objetivo`: el que hace falta para el tiempo elegido; null si no hay, o si no hay vatios que lleguen. */
-export function planRitmo({ r, ftp, bici, hechos = [], objetivoSeg = null }: DatoRitmo): { posible: Ritmo; objetivo: Ritmo | null; imposible: boolean; tope: number } {
+export function planRitmo({ r, ftp, bici, hechos = [], objetivoSeg = null }: DatoRitmo): { posible: Ritmo; objetivo: Ritmo | null; imposible: boolean; tope: number; /** Al esfuerzo elegido, salga el tiempo que salga. */ a: (e: Esfuerzo) => Ritmo } {
   const ts = tramos(r), pu = buscarPuertos(r), tope = Math.max(ftp, ...hechos.filter((q) => q.h >= 2).map((q) => (q.n ?? q.w) * 1.1)) * 1.05, va = (x: number) => rueda(ts, x, bici, tope);
   const monta = (ruta: Ruta): Ritmo => { const seg = (km: number) => { const x = Math.min(ts.length, (km / r.distanciaKm) * ts.length), i = Math.min(ts.length - 1, Math.floor(x)); return ruta.en[i] + (ruta.en[i + 1] - ruta.en[i]) * (x - i); };
     return { ruta, aguanta: aguanta(ruta.seg / 3600, ftp, hechos), puertos: pu.map((p) => { const a = seg(p.iniKm), z = seg(p.finKm); let e = 0, d = 0; ts.forEach((t, i) => { if (t.km + t.largo / 2000 >= p.iniKm && t.km + t.largo / 2000 <= p.finKm) { const s = ruta.en[i + 1] - ruta.en[i]; e += ruta.w[i] * s; d += s; } }); return { puerto: p, w: d ? e / d : 0, seg: z - a, fin: z }; }) }; };
-  const posible = monta(va(busca((x) => { const q = va(x); return q.media > aguanta(q.seg / 3600, ftp, hechos).w; }, ftp * 0.3, tope)));
-  if (!objetivoSeg) return { posible, objetivo: null, imposible: false, tope }; if (va(tope * 1.4).seg > objetivoSeg) return { posible, objetivo: null, imposible: true, tope };
-  return { posible, objetivo: monta(va(busca((x) => va(x).seg < objetivoSeg, ftp * 0.15, tope * 1.4))), imposible: false, tope };
+  const al = (k: number) => monta(va(busca((x) => { const q = va(x); return q.media > k * aguanta(q.seg / 3600, ftp, hechos).w; }, ftp * 0.2, tope))), posible = al(1), a = (e: Esfuerzo) => al(ESFUERZO[e]);
+  if (!objetivoSeg) return { posible, objetivo: null, imposible: false, tope, a }; if (va(tope * 1.4).seg > objetivoSeg) return { posible, objetivo: null, imposible: true, tope, a };
+  return { posible, objetivo: monta(va(busca((x) => va(x).seg < objetivoSeg, ftp * 0.15, tope * 1.4))), imposible: false, tope, a };
 }
 export interface Ajuste { bici: Bici; /** Salidas que han servido. */ n: number; /** Error medio al calcular el tiempo de cada una con lo aprendido de las demás, en tanto por uno. */ error: number | null }
 const mediana = (l: number[]) => { const s = [...l].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };

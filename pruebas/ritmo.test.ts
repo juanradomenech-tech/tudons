@@ -16,6 +16,7 @@ describe('ritmo por tramos', () => {
     const duro = planRitmo({ ...d, objetivoSeg: p.posible.ruta.seg * 0.9 }).objetivo!; expect(duro.ruta.media).toBeGreaterThan(duro.aguanta.w); expect(planRitmo({ ...d, objetivoSeg: 2 * 3600 })).toMatchObject({ objetivo: null, imposible: true }); expect(planRitmo(d).objetivo).toBeNull();
     for (const q of p.posible.puertos) { expect(q.w).toBeLessThanOrEqual(p.tope); expect(q.w).toBeGreaterThan(p.posible.ruta.llano); }
   });
+  it('suave, medio y fuerte: más vatios y menos tiempo, y nunca por encima de lo que se aguanta', () => { const q = planRitmo({ r: larga, ftp: 200, bici: b }), [s, m, f] = (['suave', 'medio', 'fuerte'] as const).map(q.a); expect(s.ruta.media).toBeLessThan(m.ruta.media); expect(m.ruta.media).toBeLessThan(f.ruta.media); expect(f.ruta.media).toBeLessThan(q.posible.ruta.media); expect(s.ruta.seg).toBeGreaterThan(m.ruta.seg); expect(m.ruta.seg).toBeGreaterThan(f.ruta.seg); expect(m.ruta.media / m.aguanta.w).toBeCloseTo(0.85, 1); });
   it('recupera la resistencia al aire de unas salidas hechas con ella', () => {
     const real = { masa: 72 + 7.5, aire: 0.21, tope: 52 }, l = [ruta(60, onda), ruta(80, () => 100), ruta(45, (k) => 100 + 20 * k), larga].map((r, i) => { const q = rueda(tramos(r), 130 + i * 15, real); return { r, w: q.media, seg: q.seg }; }), a = ajustar(l, 72);
     expect(a.n).toBe(4); expect(a.bici.aire).toBeCloseTo(0.21, 1); expect(a.error!).toBeLessThan(0.02); expect(ajustar(l.slice(0, 2), 72)).toMatchObject({ error: null, bici: { aire: 0.3 } });
