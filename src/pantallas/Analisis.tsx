@@ -50,7 +50,7 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
   const zW = useMemo(() => (ftp && hay(r.wMedia) ? tiempoEnZonas(porSegundo(d.t, d.w), ftp, LIMITES_W) : null), [d, ftp]);
   const cg = ftp && hay(r.wNorm) ? carga(r.wNorm, ftp, r.marcha) : null, puertos = r.puertos.map((p) => ({ p, c: comparar(p, otras) }));
 
-  const todas = useMemo(() => [s, ...otras], [s, otras]), cs = useMemo(() => cargas(todas, ftp), [todas, ftp]), est = cg ? null : cs.find((c) => c.t === s.inicio * 1000) ?? null;
+  const todas = useMemo(() => [s, ...otras], [s, otras]), wh0 = useWhoop(!s.ejemplo), cs = useMemo(() => cargas(todas, ftp, wh0), [todas, ftp, wh0]), est = cg ? null : cs.find((c) => c.t === s.inicio * 1000) ?? null;
   const wh = useWhoop(!s.ejemplo), we = entrenoDe(wh, s), wd = diaDe(wh, s);
   const frases: string[] = [];
   if (cg) frases.push(T.ritmoTxt(T.ritmo[cg.intensidad < 0.7 ? 0 : cg.intensidad < 0.83 ? 1 : cg.intensidad < 0.95 ? 2 : 3], `${ent(cg.intensidad * 100)} %`, ent(cg.carga), ftpDe === 'estimado'));
@@ -90,7 +90,7 @@ function Vista({ s, d, otras, yo, dif, recargar }: Todo & { recargar: () => Prom
         {(hay(r.fcMedia) || hay(r.wMedia) || we?.med || est) && <dl className="datos segunda">
           {hay(r.fcMedia) && <Dato n={`${T.pulso}. ${T.pulsoMax(ent(r.fcMax))}`} v={ent(r.fcMedia)} u="lpm" />}
           {!hay(r.fcMedia) && we?.med && <Dato n={`${T.pulso} (WHOOP)${we.max ? `. ${T.pulsoMax(ent(we.max))}` : ''}`} v={ent(we.med)} u="lpm" />}
-          {hay(r.wMedia) && <Dato n={T.vatios} v={ent(r.wMedia)} u="W" />}{hay(r.wNorm) && <Dato q="norm" n={T.norm} v={ent(r.wNorm)} u="W" />}{cg && <Dato q="carga" n={T.carga} v={ent(cg.carga)} />}{est && <Dato q="carga" n={t.prep.cargaEst} v={ent(est.v)} />}{hay(r.wMedia) && <Dato q="kj" n={T.kj} v={ent(r.kj)} u="kJ" />}
+          {hay(r.wMedia) && <Dato n={T.vatios} v={ent(r.wMedia)} u="W" />}{hay(r.wNorm) && <Dato q="norm" n={T.norm} v={ent(r.wNorm)} u="W" />}{cg && <Dato q="carga" n={T.carga} v={ent(cg.carga)} />}{est && <Dato q="carga" n={est.pulso ? t.prep.cargaPulso : t.prep.cargaEst} v={ent(est.v)} />}{hay(r.wMedia) && <Dato q="kj" n={T.kj} v={ent(r.kj)} u="kJ" />}
         </dl>}
         {frases.length > 0 && <ul className="frases">{frases.map((f) => <li key={f}>{f}</li>)}</ul>}
       </header>

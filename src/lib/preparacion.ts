@@ -33,8 +33,8 @@ export function tocaba({ ss, cs, yo, evs, w, modelo }: Datos & { yo: Ciclista; e
   return { ...hoyToca(d0, forma(antes, wd, ahora, d0.forma - d0.fatiga)?.nivel ?? null), d0 };
 }
 export interface Momento { punta: number; forma: number; fatiga: number }
-export interface Situacion { carga: number; estimada: boolean; /** Carga y horas del día entero, con todas sus salidas. */ dia: { carga: number; seg: number; n: number }; antes: Momento | null; despues: Momento | null; /** Carga media de las salidas de las seis semanas de antes. */ media: { v: number; n: number } | null }
+export interface Situacion { carga: number; estimada: boolean; pulso?: boolean; /** Carga y horas del día entero, con todas sus salidas. */ dia: { carga: number; seg: number; n: number }; antes: Momento | null; despues: Momento | null; /** Carga media de las salidas de las seis semanas de antes. */ media: { v: number; n: number } | null }
 export function situacion({ ss, cs }: Datos, s: Salida, modelo?: Aprendido['modelo']): Situacion | null {
   const t = s.inicio * 1000, c = cs.find((x) => x.t === t); if (!c) return null; const dia = diaLocal(s.inicio), del = (ss ?? []).filter((x) => !x.ejemplo && diaLocal(x.inicio) === dia), h = historia(cs, mas(dia, 1), modelo), prev = cs.filter((x) => x.t < t && x.t > t - 42 * DIA);
-  return { carga: c.v, estimada: c.estimada, dia: { carga: cs.filter((x) => diaLocal(x.t / 1000) === dia).reduce((q, x) => q + x.v, 0), seg: del.reduce((q, x) => q + x.resumen.marcha, 0), n: del.length }, antes: h.length > 1 ? h[h.length - 2] : null, despues: h.length > 1 ? h[h.length - 1] : null, media: prev.length >= 5 ? { v: prev.reduce((q, x) => q + x.v, 0) / prev.length, n: prev.length } : null };
+  return { carga: c.v, estimada: c.estimada, pulso: c.pulso, dia: { carga: cs.filter((x) => diaLocal(x.t / 1000) === dia).reduce((q, x) => q + x.v, 0), seg: del.reduce((q, x) => q + x.resumen.marcha, 0), n: del.length }, antes: h.length > 1 ? h[h.length - 2] : null, despues: h.length > 1 ? h[h.length - 1] : null, media: prev.length >= 5 ? { v: prev.reduce((q, x) => q + x.v, 0) / prev.length, n: prev.length } : null };
 }

@@ -8,7 +8,10 @@ import { Curva } from '../componentes/Curva';
 import { Carga, Consejo, useCargas, type Cargas } from '../componentes/Forma';
 import { Healthspan } from '../componentes/Healthspan';
 import { Intensidad } from '../componentes/Intensidad';
-import { PicoForma } from '../componentes/PicoForma';
+import { Anillos } from '../componentes/Anillos';
+import { Latido } from '../componentes/Latido';
+import { TuDia } from '../componentes/TuDia';
+import { PicoForma, usePlan } from '../componentes/PicoForma';
 import { Potencia } from '../componentes/Potencia';
 import { Reloj } from '../componentes/Reloj';
 import { Sueno } from '../componentes/Sueno';
@@ -32,10 +35,10 @@ const M: Medida[] = [
 const med = (k: string) => M.find((m) => m.k === k)!;
 
 export function Cuerpo() {
-  const { n, uid, cargando } = useSesion(), w = useWhoop(), c = useCargas();
+  const { n, uid, cargando } = useSesion(), w = useWhoop(), c = useCargas(), p = usePlan(c, w);
   useEffect(() => { document.title = t.app; }, []);
   return <main className="hoja cuerpo-p"><h1>{T.titulo}</h1><p className="entradilla">{T.intro}</p><Indice /><Proximo /><Seguidos />
-    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Avisos c={c} w={w} /><Consejo w={w} c={c} /><PicoForma c={c} w={w} /><Datos w={w} c={c} /></> : <><Avisos c={c} /><PicoForma c={c} w={w} /><Sueno /><Reloj />{w?.estado && <Healthspan />}<Bici c={c} /></>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
+    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><TuDia c={c} w={w} p={p.hoyPlan} /><Anillos /><Avisos c={c} w={w} /><Consejo w={w} c={c} /><PicoForma c={c} w={w} p={p} /><Datos w={w} c={c} /></> : <><TuDia c={c} w={w} p={p.hoyPlan} /><Anillos /><Avisos c={c} /><PicoForma c={c} w={w} p={p} /><Sueno /><Reloj />{w?.estado && <Healthspan />}<Bici c={c} /></>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
     {n === null && !cargando && <p className="error">{t.nube.sinConexion}</p>}</main>;
 }
 /** El evento que viene, a un toque. Sin ninguno, invita a crearlo. */
@@ -46,7 +49,7 @@ function Proximo() {
   return <Link className="proximo" to={e ? `/evento/${e.id}` : '/nuevo'}><span>{e ? T.proximo : T.sinProximo}</span><b>{e ? e.nombre : t.inicio.crear}</b>{e && <small>{d === 0 ? t.inicio.hoy : d === 1 ? t.inicio.manana : t.inicio.faltan(d!)}. {km1(e.recorrido.distanciaKm)} km</small>}</Link>;
 }
 /** Lo que sale solo de las salidas, sin reloj ni pulsera. */
-const Bici = ({ c }: { c: Cargas }) => <><Curva c={c} conHoy /><Intensidad c={c} /><Anios c={c} /><Potencia c={c} /></>;
+const Bici = ({ c }: { c: Cargas }) => <><Curva c={c} conHoy /><Latido c={c} /><Intensidad c={c} /><Anios c={c} /><Potencia c={c} /></>;
 function Datos({ w, c: cg }: { w: DatosWhoop; c: Cargas }) {
   const l = useMemo(() => diasOrdenados(w), [w]), [per, setPer] = useState(90), [cur, setCur] = useState<number | null>(null), [ver, setVer] = useState(8);
   const series = useMemo(() => M.map((m) => ({ m, p: l.flatMap((d): Punto[] => { const v = m.f(d); return typeof v === 'number' ? [{ t: d.s?.fin ?? d.c!.ini! + DIA / 3, v }] : []; }) })).filter((x) => x.p.length > 1), [l]);
@@ -66,6 +69,7 @@ function Datos({ w, c: cg }: { w: DatosWhoop; c: Cargas }) {
     <Healthspan />
     <Carga w={w} c={cg} />
     <Curva c={cg} />
+    <Latido c={cg} w={w} />
     <Intensidad c={cg} />
     <section className="bloque"><h2>{T.evolucion}</h2><div className="elige" role="group" aria-label={T.periodo}>{[30, 90, 365, 0].map((x) => <button key={x} aria-pressed={per === x} onClick={() => { setPer(x); setCur(null); }}>{T.p[x]}</button>)}</div>{ahora - desde > 120 * DIA && <p className="ayuda">{T.semanal}</p>}
       <div className="graficas tendencias">{series.map(({ m, p }) => <Tendencia key={m.k} titulo={m.n} unidad={m.u} p={p} desde={desde} hasta={ahora} texto={m.tx} desdeCero={m.cero} cur={cur} onCur={setCur} conFechas />)}</div>

@@ -1,4 +1,4 @@
-import type { Carga, Nivel } from './forma';
+import { SEGUIDOS, type Carga, type Nivel } from './forma';
 import { diaLocal } from './formato';
 /**
  * Plan de carga para llegar a un pico de forma en una fecha.
@@ -16,7 +16,7 @@ export const NORMAL: Modelo = { t1: 42, t2: 7, r: 1 / 3 };
 export interface Test { dia: string; w: number; id: string }
 export type Tipo = 'test' | 'descanso' | 'suave' | 'fondo' | 'largo' | 'calidad' | 'activa' | 'evento';
 export type Fase = 'carga' | 'descarga' | 'afinar';
-export interface DiaPlan { dia: string; faltan: number; fase: Fase; tipo: Tipo; carga: number; min: number; /** Al empezar el día. */ punta: number; forma: number; fatiga: number }
+export interface DiaPlan { dia: string; faltan: number; fase: Fase; tipo: Tipo; carga: number; min: number; /** Al empezar el día. */ punta: number; forma: number; fatiga: number; /** Descanso puesto porque se llevan estos días seguidos. */ racha?: number }
 export interface Fijo { dia: string; carga: number }
 export interface Plan { dias: DiaPlan[]; /** Al empezar el día elegido. */ llega: { punta: number; forma: number; fatiga: number }; /** Si se sigue con la carga de siempre. */ igual: number; hoy: number; /** La mejor punta de los últimos 12 meses. */ mejor: { v: number; dia: string } | null; afinar: number; subida: number; /** Carga por semana de las últimas seis. */ base: number; horas: number }
 const DIA = 864e5, num = (d: string) => Math.round(Date.parse(`${d}T00:00Z`) / DIA), iso = (n: number) => new Date(n * DIA).toISOString().slice(0, 10), sem = (n: number) => new Date(n * DIA).getUTCDay();
@@ -46,6 +46,8 @@ interface Dato { cs: Carga[]; /** Horas en marcha de los últimos 90 días y su 
 export function planear({ cs, porHora, usual: uh, hoy, pico, fijos = [], modelo = NORMAL, ultimoTest = null }: Dato): Plan | null {
   const { t1, t2, r: peso } = modelo, h = historia(cs, hoy, modelo), z = num(hoy), D = num(pico.fecha) - z; if (h.length < 14 || D < 1 || D > 400 || !(porHora > 0)) return null;
   const m = cargaDia(cs), en = (a: number, b: number) => { let s = 0; for (let k = z - a; k < z - b; k++) s += m.get(iso(k)) ?? 0; return s; }, base = Math.max(en(42, 0) / 6, 60), ini = h[h.length - 1];
+  // Días seguidos sin descanso hasta ayer: con seis, el primero que no sea de evento se para.
+  let seguidos = 0; while ((m.get(iso(z - 1 - seguidos)) ?? 0) >= 20) seguidos++;
   // Ha habido un atracón o se llega fundido: la primera semana es un valle, antes de volver a subir.
   const valle = ini.forma - ini.fatiga < -20 || en(7, 0) > 1.3 * base, anio = [...m].filter(([d]) => num(d) > z - 365).map(([, v]) => v).filter((v) => v > 0).sort((a, b) => a - b), tope = Math.max(anio[Math.floor(anio.length * 0.95)] ?? 0, base / 4);
   const rep = Array(7).fill(0) as number[]; let rt = 0; for (let k = z - 84; k < z; k++) { const v = m.get(iso(k)) ?? 0; rep[sem(k)] += v; rt += v; } const reparto = rep.map((v) => 0.5 / 7 + (rt ? (0.5 * v) / rt : 0.5 / 7));
@@ -60,7 +62,7 @@ export function planear({ cs, porHora, usual: uh, hoy, pico, fijos = [], modelo 
     const tests = new Set<number>(), vale = (k: number) => k >= z && fin - k > T && !pico.libres.includes(sem(k)) && ![k - 1, k, k + 1].some((x) => fx.has(x)), ult = ultimoTest ? num(ultimoTest) : -1e9, lista: number[] = [];
     for (let w = sems - 1; w >= 0; w--) { const d0 = fin - T - (w + 1) * 7, falta = z - ult > 35 && w >= sems - 2 && !lista.length, i = (des(w) ? [5, 4, 3] : falta ? [2, 3, 5, 4] : []).find((x) => vale(d0 + x)); if (i !== undefined) lista.push(d0 + i); }
     for (const k of lista) if (k - Math.max(ult, ...tests) >= 21) tests.add(k);
-    let f = ini.forma, a = ini.fatiga, peor = 0; const cache = new Map<number, { t: Tipo[]; c: number[] }>();
+    let f = ini.forma, a = ini.fatiga, peor = 0, run = seguidos; const cache = new Map<number, { t: Tipo[]; c: number[] }>();
     for (let k = z; k < fin; k++) {
       const { d0, fase, w } = de(k), n = fase === 'afinar' ? Math.min(7, T - (fin - d0 - Math.min(T, fin - d0))) : 7; let b = cache.get(d0);
       if (!b) {
@@ -70,9 +72,9 @@ export function planear({ cs, porHora, usual: uh, hoy, pico, fijos = [], modelo 
         let c = ds.map((d, i) => (t[i] === 'evento' ? fx.get(d)! : t[i] === 'activa' ? act : t[i] === 'test' ? prueba : Math.min(tope, pesos[i] * uni))); const horas = c.reduce((q, v, i) => q + v / (porHora * RITMO[t[i]]), 0), lim = hs === null ? null : ((hs * ds.length) / 7) * (fase === 'afinar' && B > 0 ? ds.reduce((q, d) => q + s[T - (fin - d)], 0) / ds.length : fase === 'descarga' ? 0.72 : 1); if (lim !== null && horas > lim) c = c.map((v, i) => (t[i] === 'evento' || t[i] === 'test' ? v : (v * lim) / horas));
         b = { t, c }; cache.set(d0, b);
       }
-      const i = k - d0, tipo = b.t[i], c = b.c[i] < 8 && tipo !== 'evento' ? 0 : b.c[i], q: Tipo = c ? tipo : 'descanso';
-      dias.push({ dia: iso(k), faltan: fin - k, fase, tipo: q, carga: Math.round(c), min: c ? Math.round((c / (porHora * RITMO[q])) * 12) * 5 : 0, punta: punta(f, a, peso), forma: f, fatiga: a });
-      const v = k === z ? Math.max(c, m.get(hoy) ?? 0) : c; if (f - a < peor && k - z > 7) peor = f - a; f += (v - f) / t1; a += (v - a) / t2;
+      const i = k - d0, tipo = b.t[i], para = tipo !== 'evento' && tipo !== 'test' && (run >= SEGUIDOS || (run === SEGUIDOS - 1 && tests.has(k + 1))), c = para || (b.c[i] < 8 && tipo !== 'evento') ? 0 : b.c[i], q: Tipo = c ? tipo : 'descanso';
+      dias.push({ dia: iso(k), faltan: fin - k, fase, tipo: q, carga: Math.round(c), min: c ? Math.round((c / (porHora * RITMO[q])) * 12) * 5 : 0, punta: punta(f, a, peso), forma: f, fatiga: a, ...(para ? { racha: run } : {}) });
+      const v = k === z ? Math.max(c, m.get(hoy) ?? 0) : c; run = v >= 20 ? run + 1 : 0; if (f - a < peor && k - z > 7) peor = f - a; f += (v - f) / t1; a += (v - a) / t2;
     }
     let salto = 0; for (let i = 7; i < dias.length; i++) salto = Math.max(salto, dias[i].forma - dias[i - 7].forma); return { dias, llega: { punta: punta(f, a, peso), forma: f, fatiga: a }, vale: peor >= -30 && salto <= 6, T, g };
   };

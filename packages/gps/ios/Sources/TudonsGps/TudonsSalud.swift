@@ -1,6 +1,8 @@
 import Capacitor
 import Foundation
 import HealthKit
+import HealthKitUI
+import UIKit
 
 /// Lee de Apple Salud las fases del sueño y las medidas diarias del reloj o la pulsera. Solo lectura: no escribe ni guarda nada.
 @objc(TudonsSaludPlugin)
@@ -10,7 +12,8 @@ public class TudonsSaludPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "pedir", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sueno", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "medidas", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "medidas", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "anillos", returnType: CAPPluginReturnPromise)
     ]
     private let almacen = HKHealthStore()
     private let tipo = HKCategoryType(.sleepAnalysis)
@@ -36,7 +39,7 @@ public class TudonsSaludPlugin: CAPPlugin, CAPBridgedPlugin {
     /// iOS no dice si la persona ha negado la lectura: en ese caso, simplemente no hay datos.
     @objc func pedir(_ call: CAPPluginCall) {
         guard HKHealthStore.isHealthDataAvailable() else { call.reject("Sin Apple Salud", "NO_HAY"); return }
-        almacen.requestAuthorization(toShare: [], read: Set<HKObjectType>([tipo] + lista.map { $0.tipo })) { bien, error in
+        almacen.requestAuthorization(toShare: [], read: Set<HKObjectType>([tipo, HKObjectType.activitySummaryType()] + lista.map { $0.tipo })) { bien, error in
             if bien { call.resolve() } else { call.reject(error?.localizedDescription ?? "Sin permiso", "FALLO") }
         }
     }
@@ -116,6 +119,54 @@ public class TudonsSaludPlugin: CAPPlugin, CAPBridgedPlugin {
             })
         }
         grupo.notify(queue: cola) { call.resolve(["medidas": res]) }
+    }
+
+    /// Los anillos de hoy: calorías, minutos y horas con sus objetivos, y el dibujo hecho con el componente oficial de Apple.
+    @objc func anillos(_ call: CAPPluginCall) {
+        guard HKHealthStore.isHealthDataAvailable() else { call.reject("Sin Apple Salud", "NO_HAY"); return }
+        let lado = CGFloat(call.getInt("lado") ?? 150)
+        let calendario = Calendar.current
+        var dia = calendario.dateComponents([.era, .year, .month, .day], from: Date())
+        dia.calendar = calendario
+        let consulta = HKActivitySummaryQuery(predicate: HKQuery.predicateForActivitySummary(with: dia)) { [weak self] _, resumenes, _ in
+            guard let self, let r = resumenes?.first else { call.resolve([:]); return }
+            let kcal = HKUnit.kilocalorie(), min = HKUnit.minute(), veces = HKUnit.count()
+            var hoy: [String: Any] = [
+                "mov": r.activeEnergyBurned.doubleValue(for: kcal), "movMeta": r.activeEnergyBurnedGoal.doubleValue(for: kcal),
+                "eje": r.appleExerciseTime.doubleValue(for: min), "ejeMeta": r.appleExerciseTimeGoal.doubleValue(for: min),
+                "pie": r.appleStandHours.doubleValue(for: veces), "pieMeta": r.appleStandHoursGoal.doubleValue(for: veces)
+            ]
+            DispatchQueue.main.async {
+                self.dibuja(r, lado) { png in
+                    if let png { hoy["dibujo"] = png }
+                    call.resolve(["hoy": hoy])
+                }
+            }
+        }
+        almacen.execute(consulta)
+    }
+
+    /// Pone los anillos detrás de la web un momento, los fotografía y los quita. Si la foto sale vacía, no se manda.
+    private func dibuja(_ r: HKActivitySummary, _ lado: CGFloat, _ fin: @escaping (String?) -> Void) {
+        guard let web = bridge?.webView, let padre = web.superview ?? bridge?.viewController?.view else { fin(nil); return }
+        let v = HKActivityRingView(frame: CGRect(x: 0, y: 0, width: lado, height: lado))
+        v.backgroundColor = .black
+        padre.insertSubview(v, at: 0)
+        v.setActivitySummary(r, animated: false)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            let foto = UIGraphicsImageRenderer(bounds: v.bounds).image { _ in v.drawHierarchy(in: v.bounds, afterScreenUpdates: true) }
+            v.removeFromSuperview()
+            fin(Self.tieneColor(foto) ? foto.pngData()?.base64EncodedString() : nil)
+        }
+    }
+
+    private static func tieneColor(_ foto: UIImage) -> Bool {
+        guard let cg = foto.cgImage else { return false }
+        let n = 24
+        var px = [UInt8](repeating: 0, count: n * n * 4)
+        guard let c = CGContext(data: &px, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+        c.draw(cg, in: CGRect(x: 0, y: 0, width: n, height: n))
+        return stride(from: 0, to: px.count, by: 4).contains { i in max(px[i], px[i + 1], px[i + 2]) > 60 }
     }
 
     private func porDia(_ m: Medida, _ fuentes: Set<HKSource>, _ desde: Date, _ hoy: Date, _ periodo: NSPredicate, _ fin: @escaping ([[Double]]) -> Void) {

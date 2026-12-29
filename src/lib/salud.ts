@@ -8,6 +8,9 @@ const pide = async () => { if (!PRUEBA) await (await import('@tudons/gps')).Salu
 const lee = async () => agruparNoches(PRUEBA ? (JSON.parse(localStorage.getItem('tudons-salud-prueba')!) as Muestra[]) : (await (await import('@tudons/gps')).Salud.sueno({ dias: 30 })).tramos);
 export type Medidas = Record<string, SerieSalud[]>;
 const mide = async (): Promise<Medidas> => (PRUEBA ? JSON.parse(localStorage.getItem('tudons-reloj-prueba') ?? '{}') : (await (await import('@tudons/gps')).Salud.medidas({ dias: 365 })).medidas);
+/** Los anillos de hoy: valores, objetivos y el dibujo oficial en PNG. */
+export interface Anillos { mov: number; movMeta: number; eje: number; ejeMeta: number; pie: number; pieMeta: number; dibujo?: string }
+const anilla = async (): Promise<{ hoy?: Anillos }> => { if (PRUEBA) return JSON.parse(localStorage.getItem('tudons-anillos-prueba') ?? '{}'); try { const { Salud } = await import('@tudons/gps'); await Salud.pedir(); return await Salud.anillos({ lado: 150 }); } catch { return {}; } };
 const puesta = () => { try { return localStorage.getItem(K) === '1'; } catch { return false; } }, pon = (x: boolean) => { try { if (x) localStorage.setItem(K, '1'); else localStorage.removeItem(K); } catch { /* sin almacén */ } dispatchEvent(new Event(K)); };
 /** Lee al conectar y cada vez que se vuelve a la app. */
 function useLectura<X>(f: () => Promise<X>, vacio: X) {
@@ -23,3 +26,5 @@ export function useNoches() {
 }
 /** Medidas diarias del reloj o la pulsera, por aparato. */
 export const useReloj = () => useLectura<Medidas>(mide, {}).l;
+/** Solo en la app y con Apple Watch. En una app sin actualizar no hay nada que leer y el bloque no sale. */
+export const useAnillos = () => useLectura<{ hoy?: Anillos }>(anilla, {}).l;

@@ -27,4 +27,9 @@ describe('plan para llegar a un pico', () => {
   });
   it('pregunta solo por lo que parece un esfuerzo a tope', () => { const s = (id: string, d: number, w: number) => ({ id, inicio: (z - d * D) / 1000, resumen: { mejores: { 1200: w } } }), l = [s('a', 2, 210), s('b', 3, 150), s('c', 20, 200), s('d', 30, 190), s('e', 40, 205)]; expect(dudosas(l, new Set(), z).map((x) => x.s.id)).toEqual(['a']); expect(dudosas(l, new Set(['a']), z)).toEqual([]); });
   it('sabe qué días sueles salir', () => { expect(diasUsuales(cs(), '2026-12-28')).toEqual([0, 2, 3, 4, 5, 6]); expect(diasUsuales([], '2026-12-28')).toHaveLength(7); });
+  it('tras seis días seguidos toca descansar, y nunca se planean más de siete sin parar', () => {
+    const H = '2026-12-28', z0 = Date.parse(`${H}T09:00Z`), cs = Array.from({ length: 200 }, (_, i) => ({ t: z0 - (i + 1) * 864e5, v: 70, estimada: false })), p = planear({ cs, porHora: 60, usual: 8, hoy: H, pico: { fecha: '2027-03-14', libres: [], horas: null } })!;
+    expect(p.dias[0]).toMatchObject({ tipo: 'descanso', carga: 0 }); expect(p.dias[0].racha).toBeGreaterThanOrEqual(6); let r = 0, peor = 0; for (const d of p.dias) { r = d.carga >= 20 ? r + 1 : 0; peor = Math.max(peor, r); } expect(peor).toBeLessThanOrEqual(7);
+    const e = planear({ cs, porHora: 60, usual: 8, hoy: H, pico: { fecha: '2027-03-14', libres: [], horas: null }, fijos: [{ dia: H, carga: 80 }] })!; expect(e.dias[0].tipo).toBe('evento'); expect(e.dias[1].tipo).toBe('descanso');
+  });
 });

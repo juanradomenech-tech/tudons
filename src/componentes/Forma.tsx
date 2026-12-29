@@ -8,7 +8,7 @@ import { curva, frescor } from '../lib/forma42';
 import { deCarga } from '../lib/frases';
 import { cargas, diaDespues, forma, periodos, type Semana, type Senal } from '../lib/forma';
 import { deducir, leerCiclista, leerSalidas, type Salida } from '../lib/salidas';
-import { diasOrdenados, type DatosWhoop } from '../lib/whoop';
+import { diasOrdenados, useWhoop, type DatosWhoop } from '../lib/whoop';
 import { useEventoCerca } from './Curva';
 import { Que } from './Duda';
 import { Garmin } from './Garmin';
@@ -19,10 +19,10 @@ const T = t.forma, N = { semana: 8, mes: 12 }, h = (min: number) => `${horasMin(
 export function useCargas() {
   const [v, setV] = useState<{ ss: Salida[]; yo: Ciclista } | null>(null), cargar = () => { Promise.all([leerSalidas(), leerCiclista()]).then(([ss, yo]) => setV({ ss: ss.filter((s) => !s.ejemplo), yo }), () => {}); };
   useEffect(() => { cargar(); return alLlegar(cargar); }, []);
-  const cs = useMemo(() => { if (!v) return []; const d = deducir(v.ss); return cargas(v.ss, v.yo.ftp || d.aparato.ftp || d.ftp); }, [v]); return { ss: v?.ss ?? null, yo: v?.yo ?? null, cs, cargar };
+  const w = useWhoop(), cs = useMemo(() => { if (!v) return []; const d = deducir(v.ss); return cargas(v.ss, v.yo.ftp || d.aparato.ftp || d.ftp, w); }, [v, w]); return { ss: v?.ss ?? null, yo: v?.yo ?? null, cs, cargar };
 }
-const Q: Partial<Record<Senal['k'], string>> = { rec: 'rec', vfc: 'vfc', rep: 'rep', carga: 'carga', fresc: 'frescura' };
-const texto = (s: Senal) => { const n = s.normal ?? 0; return s.k === 'rec' ? T.s.rec(ent(s.ahora)) : s.k === 'vfc' ? T.s.vfc(ent(s.ahora), ent(n)) : s.k === 'rep' ? T.s.rep(ent(s.ahora), ent(n)) : s.k === 'sueno' ? T.s.sueno(h(s.ahora), h(n)) : s.k === 'fresc' ? T.s.fresc(conSigno(s.ahora), s.mal ? 'muy' : frescor(s.ahora)) : T.s.carga(ent(s.ahora), ent(n), Math.round((s.ahora / n - 1) * 100)); };
+const Q: Partial<Record<Senal['k'], string>> = { rec: 'rec', vfc: 'vfc', rep: 'rep', carga: 'carga', fresc: 'frescura', deuda: 'deuda' };
+const texto = (s: Senal) => { const n = s.normal ?? 0; return s.k === 'rec' ? T.s.rec(ent(s.ahora)) : s.k === 'vfc' ? T.s.vfc(ent(s.ahora), ent(n)) : s.k === 'rep' ? T.s.rep(ent(s.ahora), ent(n)) : s.k === 'sueno' ? T.s.sueno(h(s.ahora), h(n)) : s.k === 'racha' ? T.s.racha(s.ahora) : s.k === 'deuda' ? T.s.deuda(h(s.ahora), h(n)) : s.k === 'fresc' ? T.s.fresc(conSigno(s.ahora), s.mal ? 'muy' : frescor(s.ahora)) : T.s.carga(ent(s.ahora), ent(n), Math.round((s.ahora / n - 1) * 100)); };
 
 export type Cargas = ReturnType<typeof useCargas>;
 /** Cómo salir hoy: el consejo de la portada. */

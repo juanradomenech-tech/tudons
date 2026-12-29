@@ -1,42 +1,67 @@
 import { carga } from '@tudons/core';
 import { fasesDe, type Fases } from './mesDatos';
 import type { Salida } from './salidas';
-import { diaDe, diasOrdenados, type DatosWhoop, type DiaWhoop } from './whoop';
+import { diaLocal } from './formato';
+import { diaDe, diasOrdenados, entrenoDe, type DatosWhoop, type DiaWhoop } from './whoop';
 /** Cruza la carga de las salidas con la recuperación y el sueño. Todo se compara con lo normal de esta persona, no con otras. */
 const DIA = 864e5;
-export interface Carga { t: number; v: number; estimada: boolean }
+export interface Carga { t: number; v: number; estimada: boolean; /** Estimada con el pulso, no solo con la duración. */ pulso?: boolean }
 const media = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
-const desv = (l: number[]) => { const m = media(l); return Math.sqrt(l.reduce((a, x) => a + (x - m) ** 2, 0) / (l.length - 1)); };
 const mediana = (l: number[]) => { const s = [...l].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
 
-/** Puntos de carga de cada salida. Sin vatios se estima con la carga por hora habitual de quien pedalea. */
-export function cargas(ss: Salida[], ftp: number | null): Carga[] {
+/** Margen de lo normal sin que pesen las noches raras: una mala cena no ensancha el margen de todo el mes. */
+const margen = (l: number[]) => { const m = mediana(l); return 1.4826 * mediana(l.map((x) => Math.abs(x - m))); };
+
+const pulsoDe = (s: Salida, w: DatosWhoop | null | undefined) => (s.resumen.fcMedia > 0 ? s.resumen.fcMedia : entrenoDe(w, s)?.med ?? null);
+/**
+ * Puntos de carga de cada salida. Sin vatios se estima: por la duración, con la carga por hora habitual de quien pedalea, y si hay pulso,
+ * por la duración y los latidos por encima del reposo. Cuánto vale cada latido se aprende de sus salidas con vatios y pulso (hacen falta 5).
+ */
+export function cargas(ss: Salida[], ftp: number | null, w?: DatosWhoop | null): Carga[] {
   if (!ftp) return []; const l = ss.filter((s) => !s.ejemplo && s.resumen.marcha > 0), con = l.filter((s) => !Number.isNaN(s.resumen.wNorm)); if (con.length < 5) return [];
-  const de = (s: Salida) => carga(s.resumen.wNorm, ftp, s.resumen.marcha).carga, hora = mediana(con.map((s) => de(s) / (s.resumen.marcha / 3600)));
-  return l.map((s) => { const est = Number.isNaN(s.resumen.wNorm); return { t: s.inicio * 1000, v: est ? hora * (s.resumen.marcha / 3600) : de(s), estimada: est }; });
+  const h = (s: Salida) => s.resumen.marcha / 3600, de = (s: Salida) => carga(s.resumen.wNorm, ftp, s.resumen.marcha).carga, hora = mediana(con.map((s) => de(s) / h(s)));
+  const reps = Object.values(w?.dias ?? {}).flatMap((d) => (d.r?.rep ? [d.r.rep] : [])), rep = reps.length ? mediana(reps) : 60, sin = l.length > con.length;
+  const pares = sin ? con.flatMap((s) => { const p = pulsoDe(s, w); return p && p > rep + 20 ? [de(s) / (h(s) * (p - rep))] : []; }) : [], vale = pares.length >= 5 ? mediana(pares) : null;
+  return l.map((s) => { const est = Number.isNaN(s.resumen.wNorm); if (!est) return { t: s.inicio * 1000, v: de(s), estimada: false }; const d = hora * h(s), p = vale === null ? null : pulsoDe(s, w); return p && p > rep + 20 ? { t: s.inicio * 1000, v: lim(vale! * h(s) * (p - rep), 0.6 * d, 1.6 * d), estimada: true, pulso: true } : { t: s.inicio * 1000, v: d, estimada: true }; });
 }
-export type Clave = 'rec' | 'vfc' | 'rep' | 'sueno' | 'carga' | 'fresc';
+const lim = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+/** Días seguidos con carga hasta hoy, o hasta ayer si hoy aún no se ha salido. Un paseo corto cuenta como descanso. */
+export function racha(cs: Carga[], hoy: string, minimo = 20): number {
+  const m = new Map<string, number>(); for (const c of cs) { const d = diaLocal(c.t / 1000); m.set(d, (m.get(d) ?? 0) + c.v); }
+  const dia = (n: number) => new Date(Date.parse(`${hoy}T00:00Z`) - n * DIA).toISOString().slice(0, 10), sale = (n: number) => (m.get(dia(n)) ?? 0) >= minimo; let n = sale(0) ? 0 : 1, r = 0; while (sale(n)) { r++; n++; } return r;
+}
+/** A partir de aquí se avisa y el plan mete un descanso. */
+export const SEGUIDOS = 6;
+/** Vatios por latido de cada salida de más de 40 minutos: si sube, el mismo pulso mueve más vatios. */
+export const latidos = (ss: Salida[], w: DatosWhoop | null | undefined) => ss.filter((s) => !s.ejemplo && s.resumen.marcha >= 2400 && s.resumen.wNorm > 0).flatMap((s) => { const p = pulsoDe(s, w); return p && p > 80 ? [{ t: s.inicio * 1000, v: s.resumen.wNorm / p }] : []; }).sort((a, b) => a.t - b.t);
+/** Las últimas 5 salidas frente a las 5 anteriores, en tanto por ciento. */
+export function cambioLatidos(l: { v: number }[]) { if (l.length < 10) return null; const v = l.map((x) => x.v), a = mediana(v.slice(-5)), b = mediana(v.slice(-10, -5)); return { ahora: a, antes: b, dif: Math.round((a / b - 1) * 100) }; }
+export type Clave = 'rec' | 'vfc' | 'rep' | 'sueno' | 'carga' | 'fresc' | 'racha' | 'deuda';
 export interface Senal { k: Clave; mal: boolean; ahora: number; normal: number | null }
+const DE_BICI: Clave[] = ['carga', 'fresc', 'racha'];
 export type Nivel = 'afloja' | 'calma' | 'normal' | 'aprieta';
 export interface Forma { nivel: Nivel; senales: Senal[] }
 
 /**
- * Señales de los últimos 7 días frente a los 30 anteriores. Se separan de lo normal si pasan de media desviación típica,
- * el margen que se usa para la variabilidad del pulso. Sin datos suficientes, la señal no aparece.
+ * Señales de los últimos 7 días frente a los 30 anteriores. Se separan de lo normal si pasan de tres cuartos de su margen,
+ * medido con la mediana para que no lo muevan las noches raras. Sin datos suficientes, la señal no aparece.
  */
 export function forma(cs: Carga[], w: DatosWhoop | null | undefined, ahora: number, frescura: number | null = null): Forma | null {
   const l = w ? diasOrdenados(w) : [], t = (d: DiaWhoop) => d.s?.fin ?? d.c!.ini!, entre = (a: number, b: number, f: (d: DiaWhoop) => number | undefined) => l.filter((d) => t(d) > ahora - a * DIA && t(d) <= ahora - b * DIA).map(f).filter((x): x is number => typeof x === 'number');
   const s: Senal[] = [], ult = l.find((d) => d.r?.p !== undefined);
   if (ult && ahora - t(ult) < 1.5 * DIA) s.push({ k: 'rec', mal: ult.r!.p! < 34, ahora: ult.r!.p!, normal: null });
-  const compara = (k: Clave, f: (d: DiaWhoop) => number | undefined, peor: 1 | -1, log = false) => { const g = log ? Math.log : (x: number) => x, a = entre(7, 0, f), b = entre(37, 7, f); if (a.length < 4 || b.length < 10) return; const dif = (media(a.map(g)) - media(b.map(g))) * peor; s.push({ k, mal: dif > 0.5 * desv(b.map(g)) && dif > 0, ahora: media(a), normal: media(b) }); };
-  compara('vfc', (d) => (d.r?.vfc ? d.r.vfc : undefined), -1, true); compara('rep', (d) => d.r?.rep, 1);
+  const compara = (k: Clave, f: (d: DiaWhoop) => number | undefined, peor: 1 | -1, suelo: number, log = false) => { const g = log ? Math.log : (x: number) => x, a = entre(7, 0, f), b = entre(37, 7, f); if (a.length < 4 || b.length < 10) return; const dif = (mediana(a.map(g)) - mediana(b.map(g))) * peor; s.push({ k, mal: dif > Math.max(suelo, 0.75 * margen(b.map(g))), ahora: mediana(a), normal: mediana(b) }); };
+  compara('vfc', (d) => (d.r?.vfc ? d.r.vfc : undefined), -1, 0.05, true); compara('rep', (d) => d.r?.rep, 1, 1);
   const a = entre(7, 0, (d) => d.s?.dur), b = entre(37, 7, (d) => d.s?.dur); if (a.length >= 4 && b.length >= 10) s.push({ k: 'sueno', mal: media(a) < media(b) - 45 || media(a) < 360, ahora: media(a), normal: media(b) });
   const suma = (x: number, y: number) => cs.filter((c) => c.t > ahora - x * DIA && c.t <= ahora - y * DIA).reduce((q, c) => q + c.v, 0), antes = suma(35, 7) / 4;
   if (cs.some((c) => c.t < ahora - 28 * DIA) && antes > 0) s.push({ k: 'carga', mal: suma(7, 0) > 1.3 * antes, ahora: suma(7, 0), normal: antes });
   if (!s.some((x) => x.k !== 'carga')) return null; // sin datos del cuerpo no se aconseja nada
   if (frescura !== null) s.push({ k: 'fresc', mal: frescura < -20, ahora: frescura, normal: null });
-  const mal = s.filter((x) => x.mal), cuerpo = mal.filter((x) => x.k !== 'carga' && x.k !== 'fresc').length, roja = mal.some((x) => x.k === 'rec');
-  const nivel: Nivel = roja || cuerpo >= 2 || (cuerpo >= 1 && mal.some((x) => x.k === 'carga' || x.k === 'fresc')) ? 'afloja' : mal.length ? 'calma' : ult && s[0].k === 'rec' && s[0].ahora >= 67 && !(frescura !== null && frescura < -10) ? 'aprieta' : 'normal';
+  const seguidos = racha(cs, diaLocal(ahora / 1000)); if (seguidos >= SEGUIDOS) s.push({ k: 'racha', mal: true, ahora: seguidos, normal: null });
+  // El sueño que falta es informativo: suele faltar siempre, así que no recorta el plan, pero tampoco se anima a apretar.
+  const nec = entre(7, 0, (d) => d.s?.nec), falta = a.length >= 4 && nec.length >= 4 && media(a) < 0.8 * media(nec); if (falta) s.push({ k: 'deuda', mal: true, ahora: media(a), normal: media(nec) });
+  const mal = s.filter((x) => x.mal && x.k !== 'deuda'), cuerpo = mal.filter((x) => !DE_BICI.includes(x.k)).length, roja = mal.some((x) => x.k === 'rec');
+  const nivel: Nivel = roja || cuerpo >= 2 || (cuerpo >= 1 && mal.some((x) => DE_BICI.includes(x.k))) ? 'afloja' : mal.length ? 'calma' : ult && s[0].k === 'rec' && s[0].ahora >= 67 && !falta && !(frescura !== null && frescura < -10) ? 'aprieta' : 'normal';
   return { nivel, senales: s };
 }
 

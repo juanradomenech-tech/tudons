@@ -5,7 +5,7 @@ import { leerEventos, repartir, type Evento } from '../lib/eventos';
 import { forma } from '../lib/forma';
 import { diaLocal, diasHasta, ent, horasMin, hoyIso } from '../lib/formato';
 import { hechosHoy } from '../lib/realizado';
-import { aprende, cargaDia, diasUsuales, dudosas, extremos, historia, hoyToca, MIN_TESTS, planear, suaviza, ventana, type Vista as Zoom, type Aprendido, type DiaPlan, type Pico, type Plan, type Modelo, type Tipo } from '../lib/pico';
+import { aprende, cargaDia, diasUsuales, dudosas, extremos, historia, hoyToca, MIN_TESTS, planear, suaviza, ventana, type Vista as Zoom, type Aprendido, type DiaPlan, type Hoy, type Pico, type Plan, type Modelo, type Tipo } from '../lib/pico';
 import { fijosDe, horasSem, ritmo } from '../lib/preparacion';
 import { deducir, guardarPico, guardarTest, quitarTest } from '../lib/salidas';
 import type { DatosWhoop } from '../lib/whoop';
@@ -15,13 +15,20 @@ import { Que } from './Duda';
 import type { Cargas } from './Forma';
 import { useAncho } from './Perfil';
 const T = t.pico, DIA = 864e5, f = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(t.local, { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00Z`)), corta = (d: string) => f(d, { day: 'numeric', month: 'short' }), mas = (d: string, n: number) => new Date(Date.parse(`${d}T00:00Z`) + n * DIA).toISOString().slice(0, 10);
-/** El plan de carga hasta el día elegido, y lo que toca hoy. */
-export function PicoForma({ c, w }: { c: Cargas; w?: DatosWhoop | null }) {
-  const { ss, cs, yo } = c, hoy = hoyIso(), [evs, setEvs] = useState<Evento[] | null>(null), [todos, setTodos] = useState<Evento[]>([]), [edita, setEdita] = useState(false), pico = yo?.pico ?? null, porHora = useMemo(() => ritmo(c), [ss, cs]);
+/** El plan de carga hasta el día elegido, para la portada entera. */
+export function usePlan(c: Cargas, w?: DatosWhoop | null) {
+  const { ss, cs, yo } = c, hoy = hoyIso(), [evs, setEvs] = useState<Evento[] | null>(null), [todos, setTodos] = useState<Evento[]>([]), pico = yo?.pico ?? null, porHora = useMemo(() => ritmo(c), [ss, cs]);
   useEffect(() => { leerEventos().then(async (l) => { const r = (repartir(l.filter((e) => !e.ejemplo), hoyIso(), await hechosHoy(l)).proximos); setTodos(l); setEvs(r); }, () => setEvs([])); }, []);
   const fijos = useMemo(() => fijosDe(todos, hoy, pico?.fecha, porHora), [todos, pico, porHora, hoy]);
   const sabe = useMemo(() => aprende(cs, yo?.tests ?? [], hoy), [cs, yo, hoy]);
   const plan = useMemo(() => (pico && evs && pico.fecha > hoy ? planear({ cs, porHora, usual: horasSem(c), hoy, pico, fijos, modelo: sabe.modelo, ultimoTest: yo?.tests?.at(-1)?.dia }) : null), [cs, ss, porHora, hoy, pico, fijos, evs, sabe, yo]);
+  const hoyPlan = useMemo(() => { if (!plan) return null; const d = plan.dias[0]; return hoyToca(d, forma(cs, w, Date.now(), d.forma - d.fatiga)?.nivel ?? null); }, [plan, cs, w]);
+  return { evs, pico, plan, sabe, hoy, hoyPlan };
+}
+export type PlanHoy = Hoy;
+/** El plan de carga hasta el día elegido, y lo que toca hoy. */
+export function PicoForma({ c, w, p: { evs, pico, plan, sabe, hoy } }: { c: Cargas; w?: DatosWhoop | null; p: ReturnType<typeof usePlan> }) {
+  const { ss, cs } = c, [edita, setEdita] = useState(false);
   if (!ss || !evs) return null; const hay = historia(cs, hoy).length >= 14; if (!hay) return null;
   const guarda = async (p: Pico | null) => { await guardarPico(p); setEdita(false); c.cargar(); }, ev = evs.find((e) => e.id === pico?.evento && e.fecha === pico.fecha);
   if (!pico || edita || pico.fecha <= hoy || !plan) return <section className="bloque pico"><h2>{T.titulo}</h2>{pico && pico.fecha <= hoy && <p className="frase">{pico.fecha === hoy ? T.esHoy : T.fue(f(pico.fecha, { day: 'numeric', month: 'long' }))}</p>}<p className="ayuda">{T.intro}</p><Formulario pico={edita ? pico : null} evs={evs} horas={horasSem(c)} usuales={diasUsuales(cs, hoy)} onGuardar={guarda} onCerrar={edita ? () => setEdita(false) : undefined} /></section>;
@@ -41,7 +48,7 @@ function Formulario({ pico, evs, horas, usuales, onGuardar, onCerrar }: { pico: 
 const rango = (m: number) => horasMin(m * 60);
 function Vista({ c, w, plan, pico, ev, evs, hoy, sabe, onEditar, onQuitar }: { sabe: Aprendido; c: Cargas; w?: DatosWhoop | null; plan: Plan; pico: Pico; ev?: Evento; evs: Evento[]; hoy: string; onEditar: () => void; onQuitar: () => void }) {
   const { cs, ss, yo } = c, ftp = useMemo(() => { const d = deducir([...ss!]); return yo?.ftp || d.aparato.ftp || d.ftp; }, [ss, yo]), hecho = cargaDia(cs).get(hoy) ?? 0, d0 = plan.dias[0], nivel = useMemo(() => forma(cs, w, Date.now(), d0.forma - d0.fatiga)?.nivel ?? null, [cs, w, d0]);
-  const h = hoyToca(d0, nivel), pc = (x: number) => (plan.mejor && plan.mejor.v > 0 ? Math.round((x / plan.mejor.v) * 100) : null), como = (x: Tipo, d: DiaPlan) => T.como[x](ftp ? (q: number) => ent(ftp * q) : null, d.fase === 'afinar', Math.floor(d.faltan / 3) % 2 === 0), hechoYa = hecho >= Math.max(20, h.carga * 0.8), pasado = h.carga > 0 && hecho > h.carga * 1.3;
+  const h = hoyToca(d0, nivel), pc = (x: number) => (plan.mejor && plan.mejor.v > 0 ? Math.round((x / plan.mejor.v) * 100) : null), como = (x: Tipo, d: DiaPlan) => (d.racha ? T.porRacha(d.racha) : T.como[x](ftp ? (q: number) => ent(ftp * q) : null, d.fase === 'afinar', Math.floor(d.faltan / 3) % 2 === 0)), hechoYa = hecho >= Math.max(20, h.carga * 0.8), pasado = h.carga > 0 && hecho > h.carga * 1.3;
   const sems = useMemo(() => { const r: { a: string; b: string; fase: DiaPlan['fase']; carga: number; min: number }[] = []; let ya = ''; for (const d of plan.dias) { const k = d.fase === 'afinar' ? `a${Math.ceil(d.faltan / 7)}` : `c${Math.floor((d.faltan - plan.afinar - 1) / 7)}`, u = r[r.length - 1]; if (k !== ya) { r.push({ a: d.dia, b: d.dia, fase: d.fase, carga: d.carga, min: d.min }); ya = k; } else { u.b = d.dia; u.carga += d.carga; u.min += d.min; } } return r; }, [plan]);
   // Lo que toca comer: carga los días antes de un evento, el plan del propio evento y los hidratos de las salidas largas.
   const kg = usePeso(yo), come = (d: { dia: string; tipo: Tipo; min: number }) => { const x = comidaDelDia(evs, d.dia), g = x?.gkg && kg ? gramos(x.gkg, kg) : null, gh = d.tipo === 'largo' ? Math.min(idealPorHora(d.min / 60), ajustes(yo).tol) : 0; return x || gh ? <span className="pi-come">{gh > 0 && `${t.comida.larga(ent(gh))} `}{x && <>{g ? t.comida.diaCarga(ent(g[0]), ent(g[1])) : x.gkg ? t.comida.diaCargaKg(...x.gkg) : t.comida.diaEvento} <Link to={`/evento/${x.ev.id}`}>{x.ev.nombre}</Link></>}</span> : null; };
