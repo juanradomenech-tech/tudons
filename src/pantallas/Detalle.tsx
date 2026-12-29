@@ -58,6 +58,8 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
   };
   const mueve = (d: number) => setKm((k) => Math.min(r.distanciaKm, Math.max(0, Math.round(((k ?? 0) + d) * 10) / 10)));
   const paso = (k: number) => { if (!tiempo) return null; const h = horaDePaso(ev.salida, tiempo(k)); return <><b>{h.hora}</b>{h.dia > 0 && <small> {t.evento.dia(h.dia)}</small>}</>; };
+  /** Velocidad media desde la salida hasta un punto: la real si ya se ha hecho; si no, la del objetivo. */
+  const media = (id: string, k: number) => { const p = real(id), s = hecho ? (p ? (p.t - hecho.x.salio) / 1000 : 0) : tiempo && !p ? tiempo(k) : 0; return s > 0 && k > 0 ? <><b>{km1(k / (s / 3600))}</b><small>km/h</small></> : null; }, conVel = !!hecho || !!tiempo;
   const hora = tiempo && !hecho ? (k: number) => horaDePaso(ev.salida, tiempo(k)).hora : undefined;
   const margen = (p: PuntoRecorrido) => { const c = segundosHastaCorte(ev.salida, p); return c === null || !tiempo ? null : c - tiempo(p.km); };
   const prox = d && ([...ev.puntos, { id: 'meta', km: r.distanciaKm, nombre: t.evento.metaPunto }].find((p) => p.km > d.km + 0.05));
@@ -113,16 +115,16 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
             <div className="titular"><h2>{t.evento.puntos}</h2><button className="b" onClick={() => setPunto('nuevo')}>{t.evento.anadir}</button></div>
             <button className="b sec busca" onClick={() => setLug(true)}>{t.lugares.boton}</button>
             {ev.puntos.length === 0 && <p>{t.evento.sinPuntos}</p>}
-            <ol className="ruta">
-              <li><span className="r-km">0</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.salidaPunto}</b></span><span className="r-hora">{hecho ? <><b>{h(hecho.x.salio)}</b><small>{t.fue.previsto(ev.salida)}</small></> : <b>{ev.salida}</b>}</span></li>
+            <ol className={conVel ? 'ruta con-vel' : 'ruta'}>
+              <li><span className="r-km">0</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.salidaPunto}</b></span>{conVel && <span className="r-vel" />}<span className="r-hora">{hecho ? <><b>{h(hecho.x.salio)}</b><small>{t.fue.previsto(ev.salida)}</small></> : <b>{ev.salida}</b>}</span></li>
               {ev.puntos.map((p) => { const m = margen(p); return (
                 <li key={p.id}><button onClick={() => setPunto(p)} onMouseEnter={() => setKm(p.km)} onFocus={() => setKm(p.km)}>
                   <span className="r-km">{km1(p.km)}</span><span className="r-ico"><IconoTipo tipo={p.tipo} /></span>
                   <span className="r-txt"><b>{p.nombre}</b><small>{[p.tipo === 'corte' || p.tipo === 'otro' ? '' : t.punto.tipos[p.tipo], p.corte && t.evento.corteA(p.corte)].filter(Boolean).join('. ')}</small>{difer(p.id)}{m !== null && !real(p.id) && <small className={m < 0 ? 'tarde' : m < 900 ? 'justo' : 'bien'}>{m < 0 ? t.evento.tarde(duracion(-m)) : t.evento.antes(duracion(m))}</small>}</span>
-                  <span className="r-hora">{fila(p.id) ?? paso(p.km)}</span></button></li>); })}
-              <li><span className="r-km">{km1(r.distanciaKm)}</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.metaPunto}</b>{difer(META)}</span><span className="r-hora">{fila(META) ?? paso(r.distanciaKm)}</span></li>
+                  {conVel && <span className="r-vel">{media(p.id, p.km)}</span>}<span className="r-hora">{fila(p.id) ?? paso(p.km)}</span></button></li>); })}
+              <li><span className="r-km">{km1(r.distanciaKm)}</span><span className="r-ico ext" /><span className="r-txt"><b>{t.evento.metaPunto}</b>{difer(META)}</span>{conVel && <span className="r-vel">{media(META, r.distanciaKm)}</span>}<span className="r-hora">{fila(META) ?? paso(r.distanciaKm)}</span></li>
             </ol>
-            <p className="ayuda">{hecho ? t.fue.notaPuntos[cuentaDesde(ev)] : directo.length ? t.fue.notaDirecto : tiempo ? `${t.evento.notaPaso} ${t.evento.notaDesde[cuentaDesde(ev)]}` : t.evento.sinPaso}</p>
+            <p className="ayuda">{conVel && `${t.evento.notaVel} `}{hecho ? t.fue.notaPuntos[cuentaDesde(ev)] : directo.length ? t.fue.notaDirecto : tiempo ? `${t.evento.notaPaso} ${t.evento.notaDesde[cuentaDesde(ev)]}` : t.evento.sinPaso}</p>
           </section>
           {r.ele.length > 0 && <section>
             <h2>{t.evento.listaPuertos}</h2>
