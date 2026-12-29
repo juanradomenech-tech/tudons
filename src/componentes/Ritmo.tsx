@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { horaDePaso } from '@tudons/core';
 import { t } from '../i18n/es';
@@ -13,6 +13,14 @@ import { useCargas } from './Forma';
 const T = t.ritmo, a5 = (x: number) => Math.round(x / 5) * 5, entre = (w: number) => `${a5(w * 0.97)}–${Math.max(a5(w * 0.97) + 5, a5(w * 1.03))}`;
 type Modo = Esfuerzo | 'objetivo';
 const MODOS = [...(Object.keys(ESFUERZO) as Esfuerzo[]), 'objetivo'] as Modo[];
+const dos = (x: number) => String(x).padStart(2, '0');
+/** Cambia el objetivo sin salir de aquí. Se guarda al parar de tocar, no en cada toque. */
+function CambiaObjetivo({ min, onMin }: { min: number; onMin: (m: number) => void }) {
+  const [v, setV] = useState(min), pide = useRef<{ t: number; m: number } | null>(null), guarda = useRef(onMin); guarda.current = onMin; useEffect(() => { if (!pide.current) setV(min); }, [min]);
+  useEffect(() => () => { if (pide.current) { clearTimeout(pide.current.t); guarda.current(pide.current.m); } }, []);
+  const pon = (m: number) => { if (m < 5 || m > 1439) return; setV(m); if (pide.current) clearTimeout(pide.current.t); pide.current = { m, t: window.setTimeout(() => { pide.current = null; guarda.current(m); }, 700) }; };
+  return <div className="ri-o" role="group" aria-label={T.cambia}><button type="button" aria-label={T.menos5} onClick={() => pon(Math.ceil(v / 5) * 5 - 5)}>−5</button><input type="time" aria-label={T.horas} value={`${dos(Math.floor(v / 60))}:${dos(v % 60)}`} onChange={(e) => { const [h, m] = e.target.value.split(':').map(Number); if (e.target.value) pon(h * 60 + m); }} /><button type="button" aria-label={T.mas5} onClick={() => pon(Math.floor(v / 5) * 5 + 5)}>+5</button><span>{T.horasMin}</span></div>;
+}
 let hecho: { k: string; a: Promise<Ajuste> } | null = null;
 /** A cuántos vatios ir en llano y en cada puerto, y si el tiempo objetivo es posible. */
 export function Ritmo({ ev, onKm, onObjetivo }: { ev: Evento; onKm: (km: number) => void; onObjetivo: (min: number) => void }) {
@@ -31,6 +39,7 @@ export function Ritmo({ ev, onKm, onObjetivo }: { ev: Evento; onKm: (km: number)
   return <section className="banda ritmo"><h2>{T.titulo}</h2>
     <div className="elige" role="group" aria-label={T.como}>{[true, false].map((g) => <button type="button" key={String(g)} aria-pressed={grupo === g} onClick={() => elige(g)}>{g ? T.grupo : T.solo}</button>)}</div>
     <div className="elige ri-m" role="group" aria-label={T.esfuerzo}>{MODOS.filter((m) => m !== 'objetivo' || ev.objetivoMin).map((m) => <button type="button" key={m} aria-pressed={modo === m} onClick={() => pon(m)}>{m === 'objetivo' ? T.miObjetivo(obj) : T.modo[m]}</button>)}</div>
+    {modo === 'objetivo' && ev.objetivoMin! < 1440 && <CambiaObjetivo min={ev.objetivoMin!} onMin={onObjetivo} />}
     {ed && <p>{T.edicion(dia(ed.t), horasMin(ed.seg), ent(ed.media), ent(ed.norm))}</p>}
     <p className="frase">{es ? `${T.modoQ[modo as Esfuerzo]} ${T.tardas(horasMin(x.ruta.seg), ent(x.ruta.media))}${frente === null ? '' : ` ${T.frente(frente)}`}` : o ? `${T.pide(obj, ent(o.ruta.media))} ${de ? T.propio(ent(de.w), horasMin(de.h * 3600), dia(de.t)) : T.tabla(ent(o.aguanta.w))} ${nivel === 'poco' ? T.poco(ent(Math.max(1, Math.round(o.ruta.media) - Math.round(de!.w)))) : T.nivel[nivel!]}` : p.imposible ? T.imposible(obj) : T.sinObjetivo}{!es && x === p.posible && ` ${T.posible(horasMin(prop * 60))}`}</p>
     {libre && prop !== ev.objetivoMin && <div className="acciones izq"><button type="button" className="b sec" onClick={() => onObjetivo(prop)}>{T.pon(horasMin(prop * 60))}</button></div>}

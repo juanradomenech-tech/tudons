@@ -15,5 +15,7 @@ with sync_playwright() as pw:
         t = []
         for n in ("Suave", "Medio", "Fuerte"): q.get_by_role("button", name=n, exact=True).click(); expect(q).to_contain_text(f"Plan {n.lower()}"); assert mira() == (False, None); t.append(q.locator(".datos").inner_text())
         assert len(set(t)) == 3; q.screenshot(path=f"{CAP}/ritmo-fuerte-{w}.png"); p.reload(); expect(q.get_by_role("button", name="Fuerte", exact=True)).to_have_attribute("aria-pressed", "true"); q.get_by_role("button", name=re.compile("Mi objetivo")).click(); expect(q).to_contain_text("Plan para hacer")
+        o = q.get_by_label("Tiempo objetivo, horas y minutos"); v = o.input_value(); q.get_by_role("button", name="5 minutos más").click(); q.get_by_role("button", name="5 minutos más").click(); expect(o).not_to_have_value(v); o.fill("02:10"); expect(q.get_by_role("button", name="Mi objetivo: 2:10 h")).to_be_visible(); expect(q).to_contain_text("Plan para hacer 2:10 h"); assert mira() == (False, None); q.screenshot(path=f"{CAP}/ritmo-obj-{w}.png")
+        q.get_by_role("button", name="5 minutos menos").click(); p.goto(U + "#/salidas"); p.wait_for_timeout(300); p.goto(ev); expect(q.get_by_role("button", name="Mi objetivo: 2:05 h")).to_be_visible()
         p.reload(); expect(q.get_by_role("button", name="Solo", exact=True)).to_have_attribute("aria-pressed", "true"); q.locator(".ri-p button").first.click(); expect(p.locator(".perfil .lectura")).to_contain_text("km ")
     assert not fallos, fallos; print("ritmo bien")
