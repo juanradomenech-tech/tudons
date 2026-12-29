@@ -18,6 +18,7 @@ import { Comida, useComida } from '../componentes/Comida';
 import { FranjaComida } from '../componentes/FranjaComida';
 import { PreparacionEvento } from '../componentes/Preparacion';
 import { Previo } from '../componentes/Previo';
+import { Ritmo } from '../componentes/Ritmo';
 import { Lugares } from '../componentes/Lugares';
 import { Dato } from '../componentes/Dato';
 import { Dialogo } from '../componentes/Dialogo';
@@ -78,6 +79,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
       </header>
       {hecho ? <><ComoFue ev={ev} h={hecho} km={km} onKm={setKm} />{!hecho.s.ejemplo && <PreparacionEvento s={hecho.s} />}</> : hecho === null && ev.fecha <= hoyIso() && !ev.ejemplo && <section className="banda como-fue"><h2>{t.fue.titulo}</h2><p>{directo.length ? t.fue.esperaD : t.fue.espera}</p><Link className="b sec" to="/salidas">{t.fue.irSalidas}</Link></section>}
       {!hecho && !ev.ejemplo && ev.fecha >= hoyIso() && !directo.length && <Previo ev={ev} />}
+      {!hecho && !ev.ejemplo && ev.fecha >= hoyIso() && !directo.length && <Ritmo ev={ev} onObjetivo={(objetivoMin) => guardar({ ...ev, objetivoMin })} onKm={(k) => { setKm(k); document.querySelector('.perfil')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }} />}
       {!hecho && !ev.ejemplo && <Meteo ev={ev} />}
       {come && <Comida ev={ev} m={come} onBuscar={() => setLug(true)} onKm={(k) => { setKm(k); document.querySelector('.perfil')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }} />}
       {HAY_NUBE && <section className="banda compartir"><h2>{t.directo.titulo}</h2><p>{t.directo.ofrece}</p><Link className="b" to={ev.nube ? `/directo/${ev.nube}` : `/evento/${ev.id}/directo`}>{ev.nube ? t.directo.abrir : t.directo.compartir}</Link></section>}

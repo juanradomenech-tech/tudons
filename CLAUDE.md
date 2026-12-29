@@ -177,3 +177,4 @@
 - La variabilidad del pulso va siempre en su propia casilla, la primera de las cifras de «Cómo estás hoy»: Juanra la quiere a la vista.
 - Todo «Cómo estás hoy» va en medios arcos (`Arcos.tsx`), porque Juanra lo pidió. Lo que se acumula se llena; lo que mide el cuerpo de noche no: franja habitual y punto (`franja`).
 - Norte del proyecto (Juanra, 29-12-2026): que Tudons sea la app de ciclismo más potente que exista.
+- «A cuántos vatios ir» (`Ritmo.tsx`, `src/lib/ritmo.ts`): física por tramos de 100 m, con la resistencia al aire despejada de sus 8 salidas largas con vatios (`aprender`; el error se mide dejando fuera cada una) y un tope de intensidad según las horas (`aguanta`). Dice si el tiempo objetivo es posible y, si no, propone otro; nunca cambia el objetivo solo. En grupo, 35 % menos de aire. Prueba: `pruebas/web/ritmo.py`.
