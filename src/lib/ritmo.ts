@@ -1,4 +1,4 @@
-import { buscarPuertos, enKm, recorridoDe, type Puerto, type Recorrido } from '@tudons/core';
+import { buscarPuertos, distanciaM, enKm, recorridoDe, type Puerto, type Recorrido } from '@tudons/core';
 import type { Evento } from './eventos';
 import { iguales } from './previo';
 import { leerSeries, type Salida } from './salidas';
@@ -66,13 +66,14 @@ export async function aprender(ss: Salida[], kg: number, ahora = Date.now()): Pr
 const sirve = (s: Salida, ahora: number) => !s.ejemplo && s.inicio * 1000 > ahora - 365 * 864e5 && s.resumen.wMedia > 60;
 /** Lo que ya ha sostenido en salidas de una hora o más del último año. */
 export const sostenido = (ss: Salida[], ahora = Date.now()): Hecho[] => ss.filter((s) => sirve(s, ahora) && s.resumen.marcha >= 3600).map((s) => ({ h: s.resumen.marcha / 3600, w: s.resumen.wMedia, ...(s.resumen.wNorm > 0 ? { n: s.resumen.wNorm } : {}), t: s.inicio }));
-export interface Edicion { t: number; seg: number; media: number; norm: number; /** Resistencia al aire de aquel día. */ aire: number | null }
+export interface Edicion { t: number; seg: number; media: number; norm: number; /** Resistencia al aire de aquel día. */ aire: number | null; /** Lo que hizo en cada puerto, por el km en que empieza en el evento. */ puertos: Map<number, { w: number; seg: number }> }
 /** Su mejor vez en este mismo recorrido, con vatios. */
 export function edicion(ev: Pick<Evento, 'recorrido'>, ss: Salida[], b: Bici, ahora = Date.now()): Edicion | null {
   const s = iguales(ev, ss, ahora).filter((x) => sirve(x, ahora)).sort((x, y) => x.resumen.marcha - y.resumen.marcha)[0]; if (!s) return null; const ts = tramos(ev.recorrido), seg = s.resumen.marcha * (ev.recorrido.distanciaKm / s.resumen.distanciaKm), t = (aire: number) => conMedia(ts, s.resumen.wMedia, { ...b, aire }).seg;
-  return { t: s.inicio, seg, media: s.resumen.wMedia, norm: s.resumen.wNorm, aire: t(NADA) > seg || t(1) < seg ? null : busca((a) => t(a) > seg, NADA, 1, 11) };
+  return { t: s.inicio, seg, media: s.resumen.wMedia, norm: s.resumen.wNorm, aire: t(NADA) > seg || t(1) < seg ? null : busca((a) => t(a) > seg, NADA, 1, 11), puertos: new Map(buscarPuertos(ev.recorrido).flatMap((p) => { const a = enKm(ev.recorrido, p.iniKm), z = enKm(ev.recorrido, p.finKm), q = s.resumen.puertos?.find((x) => x.w > 0 && Math.abs(x.longitudKm / p.longitudKm - 1) < 0.15 && distanciaM(...x.fin, z.lat, z.lon) < 400 && distanciaM(...x.ini, a.lat, a.lon) < 900); return q ? [[p.iniKm, { w: q.w, seg: q.seg }] as const] : []; })) };
 }
-/** Una salida que un FTP así no permitiría: 20 minutos o una hora por encima, o muchas horas muy cerca. */
-export function ftpCorto(ss: Salida[], ftp: number, ahora = Date.now()): { t: number; seg: number; w: number } | null {
-  const l = ss.filter((s) => sirve(s, ahora) && s.resumen.wNorm > 0 && s.resumen.marcha >= 5400 && s.resumen.wNorm / ftp > tabla(s.resumen.marcha / 3600) + 0.1).sort((a, b) => b.resumen.wNorm / tabla(b.resumen.marcha / 3600) - a.resumen.wNorm / tabla(a.resumen.marcha / 3600)); return l.length ? { t: l[0].inicio, seg: l[0].resumen.marcha, w: l[0].resumen.wNorm } : null;
+/** Una salida que un FTP así no permitiría: una hora seguida por encima (`hora`), o muchas horas muy cerca. */
+export function ftpCorto(ss: Salida[], ftp: number, ahora = Date.now()): { t: number; seg: number; w: number; hora: boolean } | null {
+  const h = ss.filter((s) => sirve(s, ahora) && (s.resumen.mejores?.[3600] ?? 0) > ftp * 1.02).sort((a, b) => b.resumen.mejores[3600] - a.resumen.mejores[3600])[0]; if (h) return { t: h.inicio, seg: 3600, w: h.resumen.mejores[3600], hora: true };
+  const l = ss.filter((s) => sirve(s, ahora) && s.resumen.wNorm > 0 && s.resumen.marcha >= 5400 && s.resumen.wNorm / ftp > tabla(s.resumen.marcha / 3600) + 0.1).sort((a, b) => b.resumen.wNorm / tabla(b.resumen.marcha / 3600) - a.resumen.wNorm / tabla(a.resumen.marcha / 3600)); return l.length ? { t: l[0].inicio, seg: l[0].resumen.marcha, w: l[0].resumen.wNorm, hora: false } : null;
 }

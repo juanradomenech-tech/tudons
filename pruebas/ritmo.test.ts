@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Salida } from '../src/lib/salidas';
-import { crearRecorrido } from '@tudons/core';
+import { buscarPuertos, crearRecorrido, enKm } from '@tudons/core';
 import { aguanta, ajustar, edicion, ftpCorto, GRUPO, planRitmo, rueda, sostenido, tabla, tramos, velocidad, type Tramo } from '../src/lib/ritmo';
 /** `f`: altitud según el km. Un punto cada 100 m hacia el norte. */
 const ruta = (km: number, f: (k: number) => number) => crearRecorrido(Array.from({ length: km * 10 + 1 }, (_, i) => ({ lat: 40 + i * 0.0008993, lon: 0, ele: f(i / 10) })));
@@ -23,6 +23,7 @@ describe('ritmo por tramos', () => {
   it('lo que ya hizo nunca sale imposible, aunque el FTP del perfil se quede corto', () => {
     const ahora = Date.UTC(2026, 11, 29), dia = { masa: 65.5, aire: 0.1, tope: 52 }, q = rueda(tramos(larga), 165, dia), s = { id: 'a', inicio: ahora / 1000 - 280 * 86400, resumen: { distanciaKm: larga.distanciaKm, marcha: q.seg, wMedia: q.media, wNorm: q.media * 1.17 }, trazo: { km: larga.km, lat: larga.lat, lon: larga.lon } } as unknown as Salida, e = edicion({ recorrido: larga }, [s], { ...dia, aire: 0.2 }, ahora)!;
     expect(e.seg).toBeCloseTo(q.seg, 0); expect(e.aire!).toBeCloseTo(0.1, 1); const p = planRitmo({ r: larga, ftp: 150, bici: { ...dia, aire: e.aire! }, hechos: sostenido([s], ahora), objetivoSeg: Math.round(q.seg) }); expect(p.imposible).toBe(false); expect(p.objetivo!.ruta.media / p.objetivo!.aguanta.w).toBeLessThan(1.01); expect(p.objetivo!.aguanta.de).not.toBeNull();
-    expect(ftpCorto([s], 150, ahora)).not.toBeNull(); expect(ftpCorto([s], 280, ahora)).toBeNull();
+    expect(ftpCorto([s], 150, ahora)).not.toBeNull(); expect(ftpCorto([s], 280, ahora)).toBeNull(); expect(e.puertos.size).toBe(0);
+    const h = { ...s, resumen: { ...s.resumen, mejores: { 3600: 194 } } } as Salida; expect(ftpCorto([h], 180, ahora)).toMatchObject({ w: 194, hora: true }); const p0 = buscarPuertos(larga)[0], a = enKm(larga, p0.iniKm), z = enKm(larga, p0.finKm), c = { ...s, resumen: { ...s.resumen, puertos: [{ ...p0, w: 200, seg: 1800, ini: [a.lat, a.lon], fin: [z.lat, z.lon] }] } } as unknown as Salida; expect(edicion({ recorrido: larga }, [c], { ...dia, aire: 0.2 }, ahora)!.puertos.get(p0.iniKm)).toEqual({ w: 200, seg: 1800 });
   });
 });
