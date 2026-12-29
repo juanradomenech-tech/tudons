@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Dato } from '../componentes/Dato';
 import { Avisos } from '../componentes/Avisos';
@@ -38,7 +38,7 @@ export function Cuerpo() {
   const { n, uid, cargando } = useSesion(), w = useWhoop(), c = useCargas(), p = usePlan(c, w);
   useEffect(() => { document.title = t.app; }, []);
   return <main className="hoja cuerpo-p"><h1>{T.titulo}</h1><p className="entradilla">{T.intro}</p><Indice /><Proximo /><Seguidos />
-    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Consejo w={w} c={c} /><TuDia c={c} w={w} p={p} /><Anillos /><Avisos c={c} w={w} /><PicoForma c={c} w={w} p={p} /><Datos w={w} c={c} /></> : <><TuDia c={c} w={w} p={p} /><Anillos /><Avisos c={c} /><PicoForma c={c} w={w} p={p} /><Sueno /><Reloj />{w?.estado && <Healthspan />}<Bici c={c} /></>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
+    {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Consejo w={w} c={c} /><TuDia c={c} w={w} p={p} /><Anillos /><Avisos c={c} w={w} /><Datos w={w} c={c} pico={<PicoForma c={c} w={w} p={p} />} /></> : <><TuDia c={c} w={w} p={p} /><Anillos /><Avisos c={c} /><Sueno />{w?.estado && <Healthspan />}<PicoForma c={c} w={w} p={p} /><Reloj /><Bici c={c} /></>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
     {n === null && !cargando && <p className="error">{t.nube.sinConexion}</p>}</main>;
 }
 /** El evento que viene, a un toque. Sin ninguno, invita a crearlo. */
@@ -50,11 +50,12 @@ function Proximo() {
 }
 /** Lo que sale solo de las salidas, sin reloj ni pulsera. */
 const Bici = ({ c }: { c: Cargas }) => <><Curva c={c} conHoy /><Latido c={c} /><Intensidad c={c} /><Anios c={c} /><Potencia c={c} /></>;
-function Datos({ w, c: cg }: { w: DatosWhoop; c: Cargas }) {
+/** `pico` va detrás del sueño y de Healthspan. */
+function Datos({ w, c: cg, pico }: { w: DatosWhoop; c: Cargas; pico: ReactNode }) {
   const l = useMemo(() => diasOrdenados(w), [w]), [per, setPer] = useState(90), [cur, setCur] = useState<number | null>(null), [ver, setVer] = useState(8);
   const series = useMemo(() => M.map((m) => ({ m, p: l.flatMap((d): Punto[] => { const v = m.f(d); return typeof v === 'number' ? [{ t: d.s?.fin ?? d.c!.ini! + DIA / 3, v }] : []; }) })).filter((x) => x.p.length > 1), [l]);
   const entr = useMemo(() => Object.entries(w.entrenos ?? {}).filter(([, e]) => e.ini && e.fin).sort(([, a], [, b]) => b.ini! - a.ini!), [w]);
-  const i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return <><Sueno /><Reloj sinWhoop /><Healthspan /><Carga w={w} c={cg} /><Bici c={cg} /></>;
+  const i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return <><Sueno /><Healthspan />{pico}<Reloj sinWhoop /><Carga w={w} c={cg} /><Bici c={cg} /></>;
   const d = l[i], ant = l.slice(i + 1, i + 31), dia = diaLocal((d.s?.fin ?? d.c!.ini!) / 1000), hoy = dia === diaLocal(Date.now() / 1000), s = d.s;
   const m30 = (k: string) => { const m = med(k), v = mediaDe(ant, m.f); return v === null ? '' : `. ${W.media(`${m.tx(v)}${m.u ? `\u00a0${m.u}` : ''}`)}`; };
   const caja = (k: string, v: number | undefined, nombre?: string) => v === undefined ? null : <Dato key={k} q={t.que[k] ? k : undefined} n={(nombre ?? med(k).n) + m30(k)} v={med(k).tx(v)} u={med(k).u || undefined} />;
@@ -62,11 +63,12 @@ function Datos({ w, c: cg }: { w: DatosWhoop; c: Cargas }) {
   const noche = ([[T.rend, s?.rend !== undefined && `${ent(s.rend)} %`], [T.nec, s?.nec && `${h(s.nec)} h`], [T.deu, s?.deu !== undefined && `${h(s.deu)} h`], [T.ef, s?.ef !== undefined && `${ent(s.ef)} %`], [T.cons, s?.cons !== undefined && `${ent(s.cons)} %`], [T.int, s?.int !== undefined && ent(s.int)], [T.cic, s?.cic !== undefined && ent(s.cic)]] as [string, string | false | 0 | undefined][]).filter((x): x is [string, string] => !!x[1]);
   const lim = [ahora - 30 * DIA, ahora - 60 * DIA], en = (a: number, b: number) => l.filter((x) => x.c!.ini! >= a && x.c!.ini! < b), cols = [en(lim[0], ahora), en(lim[1], lim[0]), l], sie = Object.values(w.siestas ?? {}).filter((x) => (x.ini ?? 0) > lim[0] && x.dur);
   return <>
+    <Sueno s={s} tabla={noche} dias={l} />
+    <Healthspan />
+    {pico}
     <section className="bloque"><h2>{hoy ? W.hoy : W.dia(fechaCorta(dia))}</h2><dl className="datos">{caja('rec', d.r?.p)}{caja('vfc', d.r?.vfc)}{caja('rep', d.r?.rep)}{caja('sue', s?.dur, W.sueno)}</dl>
       <dl className="datos segunda">{caja('esf', d.c?.esf, d.c?.fin ? T.esf : T.esfHoy)}{caja('pas', d.c?.pas)}{caja('kcal', d.c?.kj === undefined ? undefined : kcal(d.c.kj))}{caja('resp', s?.resp)}{caja('o2', d.r?.o2)}{caja('piel', d.r?.piel)}</dl><p className="ayuda">{W.segun}</p></section>
-    <Sueno s={s} tabla={noche} dias={l} />
     <Reloj sinWhoop />
-    <Healthspan />
     <Carga w={w} c={cg} />
     <Curva c={cg} w={w} />
     <Latido c={cg} w={w} />
