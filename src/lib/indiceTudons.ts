@@ -1,0 +1,54 @@
+import { forma, type Carga, type Clave } from './forma';
+import { curva } from './forma42';
+import { diaLocal } from './formato';
+import { diasOrdenados, type DatosWhoop, type DiaWhoop } from './whoop';
+/**
+ * Índice Tudons, de 0 a 100: cómo está hoy esta persona frente a sí misma. 70 es su día habitual.
+ * Tres partes: corazón (variabilidad y pulso en reposo), sueño (horas, profundo + REM y nota) y carga (frescura). Encima, cada señal fuera de lo suyo resta.
+ * La recuperación de WHOOP no puntúa: sale de las mismas medidas y contarían dos veces. No diagnostica nada: sin límites clínicos.
+ */
+export const HABITUAL = 70, PESOS = { corazon: 40, sueno: 30, carga: 30 } as const, RESTA = 5, RESTA_MAX = 15;
+export type Parte = keyof typeof PESOS;
+export type Aviso = Exclude<Clave, 'deuda'> | 'resp' | 'piel' | 'o2';
+export interface Medido { k: 'vfc' | 'rep' | 'dur' | 'repara' | 'rend' | 'frescura'; v: number; suele: number | null }
+export interface IndiceDia { dia: string; v: number; partes: Partial<Record<Parte, { v: number; datos: Medido[] }>>; avisos: Aviso[]; /** Ya cuenta la salida de ese día. */ rodado: boolean }
+export type Banda = 'alto' | 'habitual' | 'bajo' | 'muyBajo';
+export const banda = (v: number): Banda => (v >= 80 ? 'alto' : v >= 60 ? 'habitual' : v >= 40 ? 'bajo' : 'muyBajo');
+
+const num = (d: string) => Math.round(Date.parse(`${d}T00:00Z`) / 864e5), iso = (n: number) => new Date(n * 864e5).toISOString().slice(0, 10), lim = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+const med = (l: number[]) => { const s = [...l].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; }, media = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
+/** De márgenes a nota: lo habitual es 70; bajar pesa algo más que subir. */
+const nota = (z: number) => lim(HABITUAL + (z >= 0 ? 15 : 20) * z, 10, 100);
+type Lee = (d: DiaWhoop) => number | undefined;
+const repara: Lee = (d) => (d.s?.prof !== undefined && d.s.rem !== undefined ? d.s.prof + d.s.rem : undefined);
+interface Noche { n: number; d: DiaWhoop }
+
+/** Los últimos `cuantos` días, del más antiguo al más nuevo. Faltan los días sin datos suficientes. */
+export function indices(cs: Carga[], w: DatosWhoop | null | undefined, hoy: string, ahora: number, cuantos = 30): IndiceDia[] {
+  const vistas = new Set<number>(), l: Noche[] = (w ? diasOrdenados(w) : []).flatMap((d) => { const n = num(diaLocal((d.s?.fin ?? d.c!.ini!) / 1000)); return (!d.s && !d.r) || vistas.has(n) ? [] : (vistas.add(n), [{ n, d }]); });
+  const fs = new Map(curva(cs, hoy).map((x) => [x.dia, x])), h = num(hoy), r: IndiceDia[] = [];
+  /** Márgenes de una noche frente a las 30 anteriores (mínimo 10). La mediana no se mueve por noches raras. */
+  const z1 = (i: number, f: Lee, signo: 1 | -1, suelo: number, log: boolean) => { const g = log ? Math.log : (x: number) => x, v = f(l[i].d), b = l.slice(i + 1).filter((x) => l[i].n - x.n <= 30).map((x) => f(x.d)).filter((x): x is number => !!x && x > 0); if (!v || b.length < 10) return null; const m = med(b.map(g)), an = Math.max(suelo, 1.4826 * med(b.map((x) => Math.abs(g(x) - m)))); return { z: lim((signo * (g(v) - m)) / an, -3, 2), v, suele: media(b) }; };
+  /** La última noche pesa la mitad y las dos de antes, el resto. */
+  const z3 = (i: number, f: Lee, signo: 1 | -1, suelo: number, log = false) => { const a = z1(i, f, signo, suelo, log); if (!a) return null; let s = a.z * 2, p = 2; for (const k of [1, 2]) { const j = i + k; if (l[j] && l[i].n - l[j].n <= 3) { const x = z1(j, f, signo, suelo, log); if (x) { s += x.z; p++; } } } return { ...a, z: s / p }; };
+  for (let n = h - cuantos + 1; n <= h; n++) {
+    const dia = iso(n), partes: IndiceDia['partes'] = {}, i = l.findIndex((x) => x.n <= n), corte = n === h ? ahora : (n + 1) * 864e5 - 1, avisos: Aviso[] = [];
+    // La noche de ese día o, si aún no ha llegado, la anterior.
+    if (i >= 0 && n - l[i].n <= 1) {
+      const junta = (p: Parte, q: [Medido['k'], ReturnType<typeof z3>, number][]) => { const hay = q.filter((x) => x[1]); if (hay.length) partes[p] = { v: Math.round(nota(hay.reduce((a, x) => a + x[1]!.z * x[2], 0) / hay.reduce((a, x) => a + x[2], 0))), datos: hay.map(([k, x]) => ({ k, v: x!.v, suele: x!.suele })) }; };
+      junta('corazon', [['vfc', z3(i, (d) => d.r?.vfc, 1, 0.08, true), 1], ['rep', z3(i, (d) => d.r?.rep, -1, 1.5), 1]]);
+      junta('sueno', [['dur', z3(i, (d) => d.s?.dur, 1, 30), 2], ['repara', z3(i, repara, 1, 20), 1], ['rend', z3(i, (d) => d.s?.rend, 1, 5), 1]]);
+      for (const [k, f, signo, suelo] of [['resp', (d) => d.s?.resp, -1, 0.4], ['piel', (d) => d.r?.piel, -1, 0.3], ['o2', (d) => d.r?.o2, 1, 0.7]] as [Aviso, Lee, 1 | -1, number][]) { const x = z1(i, f, signo, suelo, false); if (x && x.z <= -2) avisos.push(k); }
+    }
+    const f = fs.get(dia), rodado = !!f && f.carga > 0;
+    // Antes de salir, la frescura con la que se amanece; después, la que deja la salida.
+    let fr: number | null = null; if (f && f.forma > 0) { fr = rodado ? f.forma - f.fatiga : f.frescura; partes.carga = { v: Math.round(lim(75 + (fr / f.forma) * 100, 10, 95)), datos: [{ k: 'frescura', v: fr, suele: null }] }; }
+    const ps = Object.keys(partes) as Parte[]; if (!partes.corazon && !partes.sueno) continue; if (ps.length < 2) continue;
+    // Las mismas señales que dan el consejo de la portada, para que los dos digan lo mismo. La carga y la frescura ya puntúan.
+    const wd: DatosWhoop = { dias: Object.fromEntries(l.filter((x) => x.n <= n).map((x) => [String(x.n), x.d])) }, fo = forma(cs.filter((c) => c.t <= corte), wd, corte, fr);
+    for (const s of fo?.senales ?? []) if (s.mal && s.k !== 'deuda' && s.k !== 'fresc') avisos.unshift(s.k);
+    const base = ps.reduce((a, p) => a + partes[p]!.v * PESOS[p], 0) / ps.reduce((a, p) => a + PESOS[p], 0);
+    r.push({ dia, v: Math.round(lim(base - Math.min(RESTA_MAX, RESTA * avisos.length), 0, 100)), partes, avisos, rodado });
+  }
+  return r;
+}
