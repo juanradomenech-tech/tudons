@@ -46,7 +46,7 @@ function Proximo() {
 const Bici = ({ c }: { c: Cargas }) => <><Curva c={c} conHoy /><Latido c={c} /><Intensidad c={c} /><Anios c={c} /><Potencia c={c} /></>;
 /** Lo que mide WHOOP y no sale en los arcos de arriba. Si la noche de hoy aún no ha llegado, salen los de la última, con su fecha, también el sueño y la recuperación. */
 function Cifras({ w }: { w: DatosWhoop }) {
-  const l = useMemo(() => diasOrdenados(w), [w]), i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return null;
+  const l = useMemo(() => diasOrdenados(w).filter((d) => d.r || d.s), [w]), i = l.findIndex((d) => d.r?.p !== undefined || d.s?.dur !== undefined); if (i < 0) return null;
   const d = l[i], ant = l.slice(i + 1, i + 31), dia = diaLocal((d.s?.fin ?? d.c!.ini!) / 1000), hoy = dia === hoyIso();
   return <div className="cifras-h">{!hoy && <h3>{W.dia(fechaCorta(dia))}</h3>}<Arcos l={arcosDia(d, ant, [...(hoy ? [] : ['rec', 'sue']), 'vfc', 'rep', 'resp', 'o2', 'piel', 'esf', 'pas', 'kcal'])} /></div>;
 }
