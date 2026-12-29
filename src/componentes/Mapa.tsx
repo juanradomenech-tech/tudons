@@ -3,10 +3,11 @@ import { GeoJSONSource, LngLatBounds, Map as MapaGL, Marker, NavigationControl, 
 import { enKm, type PuntoRecorrido, type Recorrido } from '@tudons/core';
 import { t } from '../i18n/es';
 import { estilo } from '../lib/mapa';
+import { useDia } from '../lib/tema';
 
 interface Props { r: Recorrido; puntos: PuntoRecorrido[]; km: number | null; marcha?: { km: number; viejo: boolean; lat?: number; lon?: number } | null }
 export default function Mapa({ r, puntos, km, marcha }: Props) {
-  const caja = useRef<HTMLDivElement>(null), mapa = useRef<MapaGL | null>(null), [falla, setFalla] = useState(false), [listo, setListo] = useState(false);
+  const dia = useDia(), caja = useRef<HTMLDivElement>(null), mapa = useRef<MapaGL | null>(null), [falla, setFalla] = useState(false), [listo, setListo] = useState(false);
   const cursor = useRef<Marker | null>(null), cic = useRef<Marker | null>(null);
 
   useEffect(() => {
@@ -24,7 +25,7 @@ export default function Mapa({ r, puntos, km, marcha }: Props) {
         layers: [...s.layers,
           { id: 'ruta-borde', type: 'line', source: 'ruta', layout: linea, paint: { 'line-color': '#ff671f', 'line-opacity': 0.25, 'line-width': 12 } },
           { id: 'ruta', type: 'line', source: 'ruta', layout: linea, paint: { 'line-color': '#ff671f', 'line-width': 3.5 } },
-          { id: 'puntos', type: 'circle', source: 'puntos', paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'c'], 'extremo', '#fff', '#151515'], 'circle-stroke-color': ['match', ['get', 'c'], 'extremo', '#151515', '#fff'], 'circle-stroke-width': 3 } }],
+          { id: 'puntos', type: 'circle', source: 'puntos', paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'c'], 'extremo', dia ? '#111' : '#fff', dia ? '#fff' : '#151515'], 'circle-stroke-color': ['match', ['get', 'c'], 'extremo', dia ? '#fff' : '#151515', dia ? '#111' : '#fff'], 'circle-stroke-width': 3 } }],
       };
       let m: MapaGL;
       try { m = new MapaGL({ container: caja.current, style: completo, bounds: limites, fitBoundsOptions: { padding: 36 }, cooperativeGestures: true, attributionControl: { compact: true },
@@ -38,7 +39,7 @@ export default function Mapa({ r, puntos, km, marcha }: Props) {
       });
     });
     return () => { vivo = false; cursor.current = cic.current = null; mapa.current?.remove(); mapa.current = null; };
-  }, [r]);
+  }, [r, dia]);
 
   useEffect(() => {
     if (!listo) return;
