@@ -131,7 +131,7 @@ export const es = {
     frase: (w: string, m: string, d: number | null) => `Tus mejores 20 minutos de los últimos 12 meses son ${w} W, en ${m}${d === null ? '' : d === 0 ? ': igual que en los 12 anteriores' : `: ${Math.abs(d)} W ${d > 0 ? 'más' : 'menos'} que en los 12 anteriores`}.`,
     titulo: 'Tu potencia, mes a mes', intro: 'Los mejores vatios medios de cada mes, en una sola salida. Toca un mes o pasa el ratón para verlo.', p: { 12: '1 año', 24: '2 años', 0: 'Todo' } as Record<number, string>, d: { 60: '1 minuto', 300: '5 minutos', 1200: '20 minutos', 3600: '60 minutos' } as Record<number, string>,
     salidas: (n: number) => `${n} ${n === 1 ? 'salida' : 'salidas'} con potenciómetro`, sin: 'Sin salidas con potenciómetro', sinDato: 'sin dato', ftp: (w: string) => `FTP estimado con tus 20 minutos: ${w} W`, wkg: (x: string) => `${x} W/kg`, anoAntes: (d: number) => (d === 0 ? 'igual que un año antes' : `${d > 0 ? '+' : '−'}${Math.abs(d)} W frente a un año antes`),
-    nota: (n: string) => `El punto blanco es tu mejor mes del periodo. Sale de las ${n} salidas cargadas en este aparato. Un mes bajo puede ser solo un mes sin esfuerzos a tope, y cambiar de potenciómetro también mueve los números. Los vatios por kilo usan tu peso de ahora.`,
+    nota: (n: string) => `El punto que no es naranja es tu mejor mes del periodo. Sale de las ${n} salidas cargadas en este aparato. Un mes bajo puede ser solo un mes sin esfuerzos a tope, y cambiar de potenciómetro también mueve los números. Los vatios por kilo usan tu peso de ahora.`,
   },
   /** Lo que se abre con cada «?». El mismo texto en toda la app. */
   que: {
