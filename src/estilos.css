@@ -250,3 +250,12 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
 [data-tema=dia] :is(.arcos .td-v, .arcos .td-b) { filter: url(#sv); } [data-tema=dia] .arcos .td-f { stroke: #e6e4df; filter: url(#sf); } [data-tema=dia] .arcos svg { overflow: visible; } [data-tema=dia] .arcos li .td-r { stroke-dasharray: 0 2.3 11.4 99; } [data-tema=dia] .td-p { filter: url(#sp); }
 [data-tema=dia] :is(.mes-s svg g:has(> rect[data-f]), .paneles g:has(> rect[data-f]), .paneles g[data-p] > rect:not(.curso), .intens svg g:has(> rect):not(:has(> .m-sel)), .pico .pi-b, .rosco circle) { filter: url(#sb); }
 [data-tema=dia] :is(.itu-h i, .barras-g i) { box-shadow: 1px 1px 2px rgb(0 0 0 / .24); }
+/* Vidrio claro (elegido por Juanra): la cabecera, los atajos y el menú de abajo dejan pasar el contenido difuminado. El vidrio de la cabecera va en ::before porque un backdrop-filter en .barra descolocaría el .menu fijo. Con los atajos pegados (data-pegado, lo pone Indice.tsx) un solo vidrio cubre las dos filas, sin corte. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  :root { --vidrio: color-mix(in srgb, var(--papel) 68%, transparent); }
+  .barra { background: none; } .barra::before { content: ''; position: absolute; inset: 0 0 calc(var(--fila, 0px) * -1); z-index: -1; pointer-events: none; }
+  .barra::before, .indice { background: var(--vidrio); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
+  html[data-pegado] .indice { z-index: 21; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  @media (max-width: 640px) { .menu { background: var(--vidrio); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); } }
+}
+@media (prefers-reduced-transparency: reduce) { :root { --vidrio: var(--papel); } }
