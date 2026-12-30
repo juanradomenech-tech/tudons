@@ -1,0 +1,7 @@
+name: Franja
+options: { bundleIdPrefix: com.juanradomenech.prueba, deploymentTarget: { iOS: "26.0" } }
+targets:
+  Nada: { type: application, platform: iOS, sources: [App], settings: { GENERATE_INFOPLIST_FILE: YES } }
+  UI: { type: bundle.ui-testing, platform: iOS, sources: [UI], dependencies: [{ target: Nada }], settings: { GENERATE_INFOPLIST_FILE: YES } }
+schemes:
+  UI: { build: { targets: { Nada: all, UI: all } }, test: { targets: [UI] } }
