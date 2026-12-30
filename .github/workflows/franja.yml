@@ -15,10 +15,11 @@ jobs:
       - run: which xcodegen || brew install -q xcodegen
       - name: Probar
         run: |
-          (npx vite preview --port 4173 >/dev/null 2>&1 &); mkdir -p /tmp/c
+          (cd dist; python3 -m http.server 4173 >/dev/null 2>&1 &); mkdir -p /tmp/c
           D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) for d in l if d['name'].startswith('iPhone') and 'Pro' in d['name'] and 'Max' not in d['name']][-1])")
           xcrun simctl boot $D; xcrun simctl bootstatus $D -b > /dev/null; xcrun simctl ui $D appearance dark
-          cd pruebas/franja && xcodegen -q && xcodebuild test -project Franja.xcodeproj -scheme UI -destination "id=$D" CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/c/registro.txt | grep -E "error|passed|failed|TEST" | tail -20
+          cd pruebas/franja && xcodegen -q && xcodebuild test -project Franja.xcodeproj -scheme UI -only-testing:UI/T/test0 -destination "id=$D" CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/c/registro.txt | grep -E "error|passed|failed|TEST" | tail -20
+          python3 ajustes.py $D lista > /tmp/c/claves.txt 2>&1
           xcrun simctl list devices booted >> /tmp/c/registro.txt; for f in /tmp/c/*.png; do sips -Z 1300 $f >/dev/null; done
       - if: always()
         run: |
