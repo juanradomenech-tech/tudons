@@ -52,6 +52,7 @@
 - App de iPhone: con acceso de Google, Apple pide ofrecer también «Entrar con Apple» u otra opción equivalente.
 
 ## Garmin automático (solo la cuenta de Juanra)
+- «Enviar a Garmin» (evento): en el móvil abre el menú de compartir con el GPX para elegir Garmin Connect; en el ordenador se descarga. Para mandarlo solo hace falta la Courses API, que viene en el nivel Starter (pendiente).
 - `functions/`: `traerGarmin` consulta cada hora con la clave personal de Garmin (secreto `GARMIN_PERSONAL_API_KEY` en Secret Manager; caduca como máximo al año). Es de solo lectura y sus términos prohíben usar claves de otras personas: para más usuarios hace falta el nivel Starter.
 - `servidor/garmin/uid` dice de quién es. El servicio guarda `garmin/{uid}` (índice y estado) y `garminFit/{uid}` (ZIP original en base64). Solo los lee su dueño.
 - La app carga las salidas del periodo elegido en Mis salidas (semana, mes, año, todo o fechas; `src/lib/periodo.ts`), y totales, barras y lista siguen esa selección. Lo borrado se apunta en `garminOmitidas` y no vuelve.

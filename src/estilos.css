@@ -259,3 +259,4 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
   @media (max-width: 640px) { .menu { background: var(--vidrio); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); } }
 }
 @media (prefers-reduced-transparency: reduce) { :root { --vidrio: var(--papel); } }
+.mas .garmin-c { flex: 1 1 100%; margin: 0 0 14px; }
