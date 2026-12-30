@@ -1,3 +1,4 @@
+import { alRefrescar } from './cambios';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { agruparNoches, elegirPulso, type CurvaPulso, type SeriePulso, type Muestra, type Noche, type SerieSalud } from '@tudons/core';
 import { ES_APP } from './nativo';
@@ -17,7 +18,7 @@ function useLectura<X>(f: () => Promise<X>, vacio: X) {
   const [si, setSi] = useState(() => HAY_SALUD && puesta()), [l, setL] = useState<X | null>(null), [mal, setMal] = useState(false), v = useRef(vacio);
   useEffect(() => { const g = () => { const x = HAY_SALUD && puesta(); setSi(x); if (!x) setL(null); }; addEventListener(K, g); return () => removeEventListener(K, g); }, []);
   const trae = useCallback(() => f().then((x) => { setL(x); setMal(false); }, () => { setL(v.current); setMal(true); }), [f]);
-  useEffect(() => { if (!si) return; trae(); const f = () => { if (!document.hidden) trae(); }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, [si, trae]);
+  useEffect(() => { if (!si) return; trae(); const f = () => { if (!document.hidden) trae(); }; document.addEventListener('visibilitychange', f); const deja = alRefrescar(trae); return () => { deja(); document.removeEventListener('visibilitychange', f); }; }, [si, trae]);
   return { si, l, mal, setMal };
 }
 export function useNoches() {

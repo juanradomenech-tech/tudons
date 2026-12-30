@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { alCambiar } from '../lib/cambios';
+import { alCambiar, alRefrescar } from '../lib/cambios';
 import { sincronizar } from '../lib/cuenta';
 import { ponEstado } from '../lib/estadoCuenta';
 import { useSesion } from '../lib/sesion';
@@ -14,8 +14,9 @@ export function Sincronia() {
     pide(0); const a = alCambiar(() => pide(1200)), red = () => pide(300), ve = () => { if (document.visibilityState === 'visible') pide(500); };
     // Lo que se cambia en otro dispositivo llega sin recargar. El primer aviso es lo que ya hay.
     let primero = true; const oye = n!.oir(`cuenta/${uid}/eventos`, () => { if (primero) primero = false; else pide(600); }, () => {});
+    const deja = alRefrescar(() => { clearTimeout(h); return corre(); });
     addEventListener('online', red); document.addEventListener('visibilitychange', ve);
-    return () => { vivo = false; clearTimeout(h); a(); oye(); removeEventListener('online', red); document.removeEventListener('visibilitychange', ve); };
+    return () => { vivo = false; clearTimeout(h); a(); oye(); deja(); removeEventListener('online', red); document.removeEventListener('visibilitychange', ve); };
   }, [activa, n, uid]);
   return null;
 }
