@@ -6,9 +6,9 @@ final class T: XCTestCase {
   @MainActor func test0() {
     let s = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"); s.launch(); sleep(3)
     for b in ["Continue", "Not Now", "Close"] where s.buttons[b].exists { s.buttons[b].tap(); sleep(1) }
-    for v in ["ad", "nd", "ud", "an", "nn", "un"] {
+    for v in ["ad","bd","cd","dd","ed","fd","gd","hd","an","dn","en","fn"] {
       suave { s.open(URL(string: "http://localhost:4173/\(v).html#/legal")!) }; sleep(5)
-      s.swipeUp(velocity: .slow); sleep(1); s.swipeUp(velocity: .slow); sleep(3); foto("\(v)-f")
+      s.swipeUp(velocity: .slow); sleep(2); foto("\(v)-1"); s.swipeUp(velocity: .slow); sleep(2); foto("\(v)-2")
     }
   }
 }

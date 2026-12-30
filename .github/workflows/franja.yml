@@ -4,7 +4,8 @@ permissions: { contents: write }
 concurrency: { group: franja, cancel-in-progress: true }
 jobs:
   safari:
-    runs-on: xcode-27
+    strategy: { fail-fast: false, matrix: { maq: [macos-26, xcode-27] } }
+    runs-on: ${{ matrix.maq }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -19,9 +20,8 @@ jobs:
           D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) for d in l if d['name'].startswith('iPhone') and 'Pro' in d['name'] and 'Max' not in d['name']][-1])")
           xcrun simctl boot $D; xcrun simctl bootstatus $D -b > /dev/null; xcrun simctl ui $D appearance dark
           cd pruebas/franja && xcodegen -q && xcodebuild test -project Franja.xcodeproj -scheme UI -only-testing:UI/T/test0 -destination "id=$D" CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/c/registro.txt | grep -E "error|passed|failed|TEST" | tail -20
-          python3 ajustes.py $D lista > /tmp/c/claves.txt 2>&1
           xcrun simctl list devices booted >> /tmp/c/registro.txt; for f in /tmp/c/*.png; do sips -Z 1300 $f >/dev/null; done
       - if: always()
         run: |
-          git checkout -q --orphan capturas-franja; git rm -rfq --cached . ; git -c core.excludesFile=/dev/null --work-tree=/tmp/c add -A -f
-          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Capturas"; git push -qf origin capturas-franja
+          git checkout -q --orphan capturas-${{ matrix.maq }}; git rm -rfq --cached . ; git -c core.excludesFile=/dev/null --work-tree=/tmp/c add -A -f
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Capturas"; git push -qf origin capturas-${{ matrix.maq }}
