@@ -261,7 +261,7 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
   @media (max-width: 640px) { .barra { margin-right: 25%; } .barra::before, .barra::after { right: -33.34%; } }
   /* El velo tapa por detrás de la hora (velo.ts); la cabecera entra fundida para que no se note la unión. */
   @media (max-width: 640px) {
-    #velo { position: absolute; top: -600px; left: 0; right: 0; height: 624px; z-index: 19; pointer-events: none; background: color-mix(in srgb, var(--papel) 78%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); -webkit-mask: linear-gradient(#000 calc(100% - 24px), transparent); mask: linear-gradient(#000 calc(100% - 24px), transparent); }
+    #velo { position: absolute; top: -600px; left: 0; right: 0; height: 648px; z-index: 19; pointer-events: none; background: color-mix(in srgb, var(--papel) 78%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); -webkit-mask: linear-gradient(#000 calc(100% - 24px), transparent); mask: linear-gradient(#000 calc(100% - 24px), transparent); }
     html[data-velo] .barra::before { -webkit-mask: linear-gradient(transparent, #000 24px, #000 calc(100% - 44px), transparent); mask: linear-gradient(transparent, #000 24px, #000 calc(100% - 44px), transparent); }
     html[data-velo] .barra::after { -webkit-mask: linear-gradient(transparent, #000 24px, #000 calc(100% - 30px), transparent); mask: linear-gradient(transparent, #000 24px, #000 calc(100% - 30px), transparent); }
   }
