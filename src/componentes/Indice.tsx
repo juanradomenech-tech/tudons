@@ -7,7 +7,8 @@ export function Indice() {
   const nav = useRef<HTMLElement>(null), [hay, setHay] = useState<K[]>([]), [act, setAct] = useState<K>('hoy');
   useEffect(() => {
     const main = document.querySelector('main')!, raiz = document.documentElement; let pide = 0;
-    const pega = () => { const r = nav.current?.getBoundingClientRect(), b = document.querySelector('.barra')?.getBoundingClientRect(), si = !!r && !!b && r.top <= b.bottom + .5; raiz.toggleAttribute('data-pegado', si); if (si) raiz.style.setProperty('--fila', `${r!.height}px`); else raiz.style.removeProperty('--fila'); };
+    // El vidrio de la cabecera crece los últimos 40 px, según se acercan los atajos.
+    const pega = () => { const r = nav.current?.getBoundingClientRect(), b = document.querySelector('.barra')?.getBoundingClientRect(), x = r && b ? Math.min(1, 1 - (r.top - b.bottom) / 40) : 0; raiz.toggleAttribute('data-pegado', x > 0); if (x > 0) raiz.style.setProperty('--fila', `${Math.round(r!.height * x)}px`); else raiz.style.removeProperty('--fila'); };
     const mira = () => { pide = 0; pega(); const l = L.filter(([, s]) => main.querySelector(s)); setHay((v) => (v.join() === l.map(([k]) => k).join() ? v : l.map(([k]) => k)));
       const alto = (nav.current?.getBoundingClientRect().bottom ?? 60) + 40, fondo = innerHeight + scrollY >= document.documentElement.scrollHeight - 4, a = fondo ? l[l.length - 1] : [...l].reverse().find(([, s]) => main.querySelector(s)!.getBoundingClientRect().top <= alto) ?? l[0]; if (a) setAct(a[0]); };
     const luego = () => { pide ||= requestAnimationFrame(mira); }, o = new MutationObserver(luego); o.observe(main, { childList: true, subtree: true }); addEventListener('scroll', luego, { passive: true }); addEventListener('resize', luego); mira();
