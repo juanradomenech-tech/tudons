@@ -259,9 +259,14 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
   .indice { background: none; } html[data-pegado] .indice { z-index: 21; border-color: transparent; }
   /* Safari del iPhone rellena de liso la zona de la hora si arriba hay algo fijo de más del 90 % del ancho (WebKit, fixedContainerEdges). La .barra mide el 75 % y su vidrio sobresale hasta el borde y por encima, así que deja pasar el contenido. */
   @media (max-width: 640px) { .barra { margin-right: 25%; } .barra::before, .barra::after { right: -33.34%; } }
-  @supports (-webkit-touch-callout: none) { @media (max-width: 640px) { .barra::before, .barra::after { top: -70px; } } }
+  /* El velo tapa por detrás de la hora (velo.ts); la cabecera entra fundida para que no se note la unión. */
+  @media (max-width: 640px) {
+    #velo { position: absolute; top: -600px; left: 0; right: 0; height: 648px; z-index: 19; pointer-events: none; background: color-mix(in srgb, var(--papel) 78%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); -webkit-mask: linear-gradient(#000 calc(100% - 24px), transparent); mask: linear-gradient(#000 calc(100% - 24px), transparent); }
+    html[data-velo] .barra::before { -webkit-mask: linear-gradient(transparent, #000 24px, #000 calc(100% - 44px), transparent); mask: linear-gradient(transparent, #000 24px, #000 calc(100% - 44px), transparent); }
+    html[data-velo] .barra::after { -webkit-mask: linear-gradient(transparent, #000 24px, #000 calc(100% - 30px), transparent); mask: linear-gradient(transparent, #000 24px, #000 calc(100% - 30px), transparent); }
+  }
   @media (max-width: 640px) { .menu { background: var(--vidrio); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); } }
 }
-@media (prefers-reduced-transparency: reduce) { :root { --vidrio: var(--papel); } .barra::before { background: var(--papel); } }
+@media (prefers-reduced-transparency: reduce) { :root { --vidrio: var(--papel); } .barra::before, #velo { background: var(--papel); } }
 .mas .garmin-c { flex: 1 1 100%; margin: 0 0 14px; }
 .estirar > span { display: grid; } .estirar { width: fit-content; margin-inline: auto; padding: 14px 20px; border-radius: 18px; background: var(--tarjeta); box-shadow: 0 6px 24px rgb(0 0 0 / .35); position: fixed; z-index: 19; top: calc(74px + env(safe-area-inset-top)); left: 0; right: 0; display: grid; justify-items: center; gap: 6px; pointer-events: none; font-weight: 700; } .estirar .bola { width: 40px; height: 40px; transition: none; } .estirar.va .bola { animation: rueda .9s linear infinite; } @keyframes rueda { to { rotate: 360deg; } } @media (prefers-reduced-motion: reduce) { .estirar.va .bola { animation: none; } }
