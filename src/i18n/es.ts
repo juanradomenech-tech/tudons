@@ -39,6 +39,7 @@ export const es = {
     rapidos: ['Todo bien', 'Paro un momento', 'Pinchazo'], ayuda: 'Necesito ayuda', ayudaT: '¿Pedir ayuda a tus seguidores?', ayudaTxt: 'Verán en el chat tu última posición y su hora. No sustituye al 112 y necesita cobertura. Si es una emergencia, llama.', llamar: 'Llamar al 112', avisar: 'Avisar', donde: 'Ver dónde está', sinPos: 'Sin posición conocida.',
     opciones: (n: string) => `Opciones del mensaje de ${n}`, borrar: 'Borrar mensaje', denunciar: 'Denunciar', denunciado: 'Gracias. Lo revisaremos.', ocultar: (n: string) => `Ocultar los mensajes de ${n}`, mostrar: 'Mostrar los mensajes ocultos', ciclista: 'ciclista', tu: 'Tú',
   },
+  estirar: { sigue: 'Estira para actualizar', suelta: 'Suelta para actualizar', va: 'Actualizando' },
   copia: {
     titulo: 'Copia de tus datos', texto: 'Un archivo con tus eventos, salidas y perfil, para guardarlo donde quieras.', guardar: 'Guardar copia', recuperar: 'Recuperar copia',
     guardada: (e: number, s: number) => `Copia creada con ${e} ${e === 1 ? 'evento' : 'eventos'} y ${s} ${s === 1 ? 'salida' : 'salidas'}. Comprueba que el archivo se ha guardado.`, nada: 'Todavía no tienes eventos ni salidas que guardar.',

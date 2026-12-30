@@ -339,3 +339,4 @@ html:has(dialog.trazar[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-transparency: reduce) { :root { --vidrio: var(--papel); } .barra::before { background: var(--papel); } }
 .mas .garmin-c { flex: 1 1 100%; margin: 0 0 14px; }
+.estirar > span { display: grid; } .estirar { width: fit-content; margin-inline: auto; padding: 14px 20px; border-radius: 18px; background: var(--tarjeta); box-shadow: 0 6px 24px rgb(0 0 0 / .35); position: fixed; z-index: 19; top: calc(74px + env(safe-area-inset-top)); left: 0; right: 0; display: grid; justify-items: center; gap: 6px; pointer-events: none; font-weight: 700; } .estirar .bola { width: 40px; height: 40px; transition: none; } .estirar.va .bola { animation: rueda .9s linear infinite; } @keyframes rueda { to { rotate: 360deg; } } @media (prefers-reduced-motion: reduce) { .estirar.va .bola { animation: none; } }

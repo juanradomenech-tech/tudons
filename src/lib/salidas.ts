@@ -47,6 +47,8 @@ export async function guardarSalida(s: Salida, mod?: number): Promise<Salida> {
   const nota = s.nota ?? (await get<Salida>(s.id, salidas))?.nota, n: Salida = { ...s, ...(nota ? { nota } : {}), mod: mod ?? Date.now(), inicio: g.inicio, resumen: resumir(g, d), trazo: r ? { km: cada(r.km), lat: cada(r.lat), lon: cada(r.lon), esBucle: r.esBucle } : null };
   await set(n.id, n, salidas); if (!mod && !n.ejemplo) haCambiado(); return n;
 }
+/** Pone una nota que llega de la cuenta, con la hora de cambio que toca, sin avisar de un cambio nuevo. */
+export async function fijarNota(id: string, nota: Nota, mod: number) { const s = await get<Salida>(id, salidas); if (s) await set(id, { ...s, nota, mod }, salidas); }
 /** No toca los archivos: solo la ficha. */
 export async function guardarNota(id: string, nota: Nota) { const s = await get<Salida>(id, salidas); if (!s) throw new Error('sin-salida'); await set(id, { ...s, nota, mod: Date.now() }, salidas); if (!s.ejemplo) haCambiado(); }
 /** Tras mejorar un cálculo, vuelve a leer los archivos originales y rehace la salida. */

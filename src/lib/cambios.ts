@@ -8,6 +8,10 @@ export const alCambiar = (f: () => void) => { addEventListener(CAMBIO, f); retur
 /** Han llegado datos de la cuenta: las pantallas deben releer. */
 export const hanLlegado = () => window.dispatchEvent(new Event(DATOS));
 export const alLlegar = (f: () => void) => { addEventListener(DATOS, f); return () => removeEventListener(DATOS, f); };
+const REFRESCA = 'tudons-refresca';
+/** Se ha estirado la pantalla: cada parte vuelve a pedir lo suyo y se espera a todas (como mucho, 15 s). */
+export async function refrescar() { const l: Promise<unknown>[] = []; dispatchEvent(new CustomEvent(REFRESCA, { detail: l })); await Promise.race([Promise.allSettled(l), new Promise((r) => setTimeout(r, 15_000))]); }
+export const alRefrescar = (f: () => Promise<unknown>) => { const g = (e: Event) => (e as CustomEvent<Promise<unknown>[]>).detail.push(f()); addEventListener(REFRESCA, g); return () => removeEventListener(REFRESCA, g); };
 /** Lo borrado aquí se recuerda hasta que la cuenta lo sepa, para que no vuelva. */
 export const borrados = (): Borrado[] => { try { return JSON.parse(localStorage.getItem(BORR) ?? '[]'); } catch { return []; } };
 const pon = (l: Borrado[]) => { try { localStorage.setItem(BORR, JSON.stringify(l)); } catch { /* sin espacio */ } };
