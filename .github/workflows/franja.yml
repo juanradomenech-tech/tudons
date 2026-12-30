@@ -4,7 +4,7 @@ permissions: { contents: write }
 concurrency: { group: franja, cancel-in-progress: true }
 jobs:
   safari:
-    strategy: { fail-fast: false, matrix: { maq: [macos-26, xcode-27] } }
+    strategy: { fail-fast: false, matrix: { maq: [macos-26] } }
     runs-on: ${{ matrix.maq }}
     timeout-minutes: 45
     steps:
