@@ -6,11 +6,12 @@ type K = (typeof L)[number][0];
 export function Indice() {
   const nav = useRef<HTMLElement>(null), [hay, setHay] = useState<K[]>([]), [act, setAct] = useState<K>('hoy');
   useEffect(() => {
-    const main = document.querySelector('main')!; let pide = 0;
-    const mira = () => { pide = 0; const l = L.filter(([, s]) => main.querySelector(s)); setHay((v) => (v.join() === l.map(([k]) => k).join() ? v : l.map(([k]) => k)));
+    const main = document.querySelector('main')!, raiz = document.documentElement; let pide = 0;
+    const pega = () => { const r = nav.current?.getBoundingClientRect(), b = document.querySelector('.barra')?.getBoundingClientRect(), si = !!r && !!b && r.top <= b.bottom + .5; raiz.toggleAttribute('data-pegado', si); if (si) raiz.style.setProperty('--fila', `${r!.height}px`); else raiz.style.removeProperty('--fila'); };
+    const mira = () => { pide = 0; pega(); const l = L.filter(([, s]) => main.querySelector(s)); setHay((v) => (v.join() === l.map(([k]) => k).join() ? v : l.map(([k]) => k)));
       const alto = (nav.current?.getBoundingClientRect().bottom ?? 60) + 40, fondo = innerHeight + scrollY >= document.documentElement.scrollHeight - 4, a = fondo ? l[l.length - 1] : [...l].reverse().find(([, s]) => main.querySelector(s)!.getBoundingClientRect().top <= alto) ?? l[0]; if (a) setAct(a[0]); };
     const luego = () => { pide ||= requestAnimationFrame(mira); }, o = new MutationObserver(luego); o.observe(main, { childList: true, subtree: true }); addEventListener('scroll', luego, { passive: true }); addEventListener('resize', luego); mira();
-    return () => { o.disconnect(); cancelAnimationFrame(pide); removeEventListener('scroll', luego); removeEventListener('resize', luego); };
+    return () => { raiz.removeAttribute('data-pegado'); raiz.style.removeProperty('--fila'); o.disconnect(); cancelAnimationFrame(pide); removeEventListener('scroll', luego); removeEventListener('resize', luego); };
   }, []);
   // El atajo activo se deja a la vista sin mover la página.
   useEffect(() => { const n = nav.current, b = n?.querySelector<HTMLElement>('[aria-current]'); if (n && b) n.scrollTo({ left: b.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2 }); }, [act, hay]);

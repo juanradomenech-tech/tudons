@@ -13,6 +13,13 @@ export async function entregar(archivo: File) {
   }
   const u = URL.createObjectURL(archivo), a = document.createElement('a'); a.href = u; a.download = archivo.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60_000);
 }
+/** ¿Este móvil abre el menú de compartir con un archivo así? En el ordenador se descarga. */
+export const comparteArchivo = (archivo: File) => ES_APP || (matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [archivo] }));
+/** Menú de compartir en el móvil; descarga en el ordenador o si el menú no se abre. Hay que llamarla directamente desde el toque. */
+export async function enviarArchivo(archivo: File) {
+  if (ES_APP || !comparteArchivo(archivo)) return entregar(archivo);
+  try { await navigator.share({ files: [archivo] }); } catch (e) { if ((e as Error)?.name !== 'AbortError') await entregar(archivo); }
+}
 /** false si no se puede compartir en este aparato. */
 export async function compartir(text: string, url: string) {
   if (ES_APP) { const { Share } = await import('@capacitor/share'); try { await Share.share({ text, url }); } catch { /* canceló */ } return true; }

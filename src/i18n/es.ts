@@ -372,7 +372,7 @@ export const es = {
     salidaPunto: 'Salida', metaPunto: 'Meta', paso: 'Paso previsto', corteA: (h: string) => `Corte a las ${h}`, tramo: (a: string, b: string) => `Del km ${a} al ${b}`, detalle: (l: string, m: string, x: string) => `${l} km al ${m}, máxima ${x}`, antes: (t: string) => `${t} de margen`, tarde: (t: string) => `${t} tarde`, dia: (n: number) => `+${n} d`,
     notaDesde: { salgo: 'Si sales a otra hora, se contará desde que eches a rodar. Las paradas no cuentan.', oficial: 'Se compara con estas horas: salir tarde y parar cuentan.' },
     sinPaso: 'Pon un tiempo objetivo para ver las horas de paso.', notaVel: 'De izquierda a derecha: velocidad media desde la salida, tiempo que llevas y hora de paso.', notaVelM: 'Bajo cada hora, el tiempo que llevas y la velocidad media desde la salida.', notaPaso: 'Horas estimadas según la pendiente y tu tiempo objetivo.',
-    exportar: 'Descargar GPX para el Garmin', confirmarBorrar: (n: string) => `¿Borrar «${n}»?`, confirmarBorrarTexto: 'Se borrarán el recorrido y sus puntos de este dispositivo.', copia: (n: string) => `${n} (copia)`,
+    exportar: 'Descargar GPX para el Garmin', enviarGarmin: 'Enviar a Garmin', enviarGarminComo: 'Elige Garmin Connect, guarda el recorrido y pulsa «Enviar al dispositivo».', confirmarBorrar: (n: string) => `¿Borrar «${n}»?`, confirmarBorrarTexto: 'Se borrarán el recorrido y sus puntos de este dispositivo.', copia: (n: string) => `${n} (copia)`,
     masAcciones: 'Más acciones',
   },
   punto: {

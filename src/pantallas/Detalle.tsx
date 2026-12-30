@@ -1,4 +1,4 @@
-import { entregar } from '../lib/nativo';
+import { comparteArchivo, enviarArchivo } from '../lib/nativo';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { buscarPuertos, crearGpx, enKm, horaDePaso, META, repartirTiempo, segundosHastaCorte, type PuntoRecorrido } from '@tudons/core';
@@ -25,6 +25,7 @@ import { Dialogo } from '../componentes/Dialogo';
 import { IconoTipo } from '../componentes/Iconos';
 const Mapa = lazy(() => import('../componentes/Mapa'));
 
+const COMPARTE = comparteArchivo(new File([''], 'recorrido.gpx', { type: 'application/gpx+xml' }));
 export function Detalle() {
   const { id } = useParams(), [ev, setEv] = useState<Evento | null | undefined>();
   useEffect(() => { let vivo = true; const lee = () => leerEvento(id!).then((v) => { if (!vivo) return; setEv((x) => (x && v && x.mod === v.mod ? x : v ?? null)); if (v) document.title = `${v.nombre} · ${t.app}`; }, () => vivo && setEv(null)); setEv(undefined); lee(); const baja = alLlegar(lee); return () => { vivo = false; baja(); }; }, [id]);
@@ -54,7 +55,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
   const ponPuntos = (puntos: PuntoRecorrido[]) => { setPunto(null); guardar({ ...ev, puntos: puntos.sort((a, b) => a.km - b.km) }); };
   const duplicar = async () => { const c = { ...ev, nube: undefined, id: nuevoId(), nombre: t.evento.copia(ev.nombre) }; try { await guardarEvento(c); ir(`/evento/${c.id}/editar`); } catch { setFallo(true); } };
   const exportar = () => {
-    entregar(new File([crearGpx(ev.nombre, r, ev.puntos, (k) => enKm(r, k))], `${ev.nombre.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'recorrido'}.gpx`, { type: 'application/gpx+xml' })).catch(() => setFallo(true));
+    enviarArchivo(new File([crearGpx(ev.nombre, r, ev.puntos, (k) => enKm(r, k))], `${ev.nombre.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'recorrido'}.gpx`, { type: 'application/gpx+xml' })).catch(() => setFallo(true));
   };
   const mueve = (d: number) => setKm((k) => Math.min(r.distanciaKm, Math.max(0, Math.round(((k ?? 0) + d) * 10) / 10)));
   const paso = (k: number) => { if (!tiempo) return null; const h = horaDePaso(ev.salida, tiempo(k)); return <><b>{h.hora}</b>{h.dia > 0 && <small> {t.evento.dia(h.dia)}</small>}</>; };
@@ -138,7 +139,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
                 <span className="r-hora">{q ? <><b>{crono(q.seg)}</b>{q.previsto && <small>{t.fue.previsto(crono(q.previsto))}</small>}</> : <b>{ent(p.desnivel)} m</b>}</span></button></li>); })}</ul><p className="ayuda">{t.evento.notaPuertos}</p></>}
           </section>}
           <section className="mas">
-            {!import.meta.env.VITE_DEMO && <button className="b sec" onClick={exportar}>{t.evento.exportar}</button>}<Link className="b sec" to="editar">{t.comun.editar}</Link><button className="b sec" onClick={duplicar}>{t.comun.duplicar}</button><button className="b texto peligro" onClick={() => setBorrar(true)}>{t.comun.borrar}</button>
+            {!import.meta.env.VITE_DEMO && <button className="b sec" onClick={exportar}>{COMPARTE ? t.evento.enviarGarmin : t.evento.exportar}</button>}{COMPARTE && !import.meta.env.VITE_DEMO && <p className="ayuda garmin-c">{t.evento.enviarGarminComo}</p>}<Link className="b sec" to="editar">{t.comun.editar}</Link><button className="b sec" onClick={duplicar}>{t.comun.duplicar}</button><button className="b texto peligro" onClick={() => setBorrar(true)}>{t.comun.borrar}</button>
           </section>
         </div>
       </div>

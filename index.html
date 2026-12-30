@@ -8,15 +8,13 @@
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark only">
 <script>try{var x=localStorage.getItem("tudons-tema");if(x==="dia"||(x==="auto"&&matchMedia("(prefers-color-scheme: light)").matches)){document.documentElement.dataset.tema="dia";document.querySelector("meta[name=theme-color]").content="#ffffff";document.querySelector("meta[name=color-scheme]").content="light only"}}catch(e){}</script>
-<style>html{background:#000;color-scheme:dark only}html[data-tema=dia]{background:#fff;color-scheme:light only}#techo{position:fixed;inset:0 0 auto;height:12px;z-index:21;pointer-events:none;background-color:#000}html[data-tema=dia] #techo{background-color:#fff}@media print{#techo{display:none}}</style>
+<style>html{background:#000;color-scheme:dark only}html[data-tema=dia]{background:#fff;color-scheme:light only}</style>
 <link rel="icon" href="./icono.svg?v=5" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icono-180.png?v=5">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Tudons</title>
 </head>
-<body><!-- Safari pinta la franja de la hora con el color del elemento fijo que haya arriba al cargar: tiene que estar antes que React, medir más de 10 px y ser opaco -->
-<div id="techo" aria-hidden="true"></div>
-<!-- Sombras del modo día: Safari no pinta drop-shadow() dentro de un SVG, pero sí un filtro con url(#) -->
+<body><!-- Sombras del modo día: Safari no pinta drop-shadow() dentro de un SVG, pero sí un filtro con url(#) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sv" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.28"/></filter><filter id="sf" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="0.8" stdDeviation="1" flood-color="#000" flood-opacity="0.15"/></filter><filter id="sp" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#000" flood-opacity="0.35"/></filter><filter id="sb" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feDropShadow dx="1" dy="1" stdDeviation="1.2" flood-color="#000" flood-opacity="0.22"/></filter></svg>
 <div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>
