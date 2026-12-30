@@ -1,0 +1,674 @@
+Command line invocation:
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/xcodebuild test -project Franja.xcodeproj -scheme UI "-only-testing:UI/T/test0" -destination id=F852F897-E237-4900-A00E-504F5C61EED1 CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'UI' in project 'Franja'
+        ➜ Explicit dependency on target 'Nada' in project 'Franja'
+    Target 'Nada' in project 'Franja' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 2adbe0c3a3adfc256b9f323da115e59c
+Build description path: /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/XCBuildData/2adbe0c3a3adfc256b9f323da115e59c.xcbuilddata
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+    cd /Users/runner/work/tudons/tudons/pruebas/franja/Franja.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
+    cd /Users/runner/work/tudons/tudons/pruebas/franja/Franja.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products
+    cd /Users/runner/work/tudons/tudons/pruebas/franja/Franja.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex
+    cd /Users/runner/work/tudons/tudons/pruebas/franja/Franja.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/CompilationCache.noindex
+    cd /Users/runner/work/tudons/tudons/pruebas/franja/Franja.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/CompilationCache.noindex
+
+ClangStatCache /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache
+    cd /Users/runner/work/tudons/tudons/pruebas/franja/Franja.xcodeproj
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/tudons/tudons/pruebas/franja/Franja.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/tudons/tudons/pruebas/franja/Franja.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Franja-1da4a0b85212deb85194c04f4d8c17f7-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/tudons/tudons/pruebas/franja/Franja.xcodeproj
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Franja-1da4a0b85212deb85194c04f4d8c17f7-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /Users/runner/work/tudons/tudons/pruebas/franja/Franja.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/PrecompiledHeaders
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/tudons/tudons/pruebas/franja/Franja.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/tudons/tudons/pruebas/franja/Franja.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/empty-UI.plist (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/empty-UI.plist
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI.hmap (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI.DependencyStaticMetadataFileList (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI.DependencyMetadataFileList (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-project-headers.hmap (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-own-target-headers.hmap (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-generated-files.hmap (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-all-target-headers.hmap (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-all-non-framework-target-headers.hmap (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/ProductTypeInfoPlistAdditions.plist (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI_const_extract_protocols.json (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.SwiftFileList (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.SwiftConstValuesFileList (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.LinkFileList (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI-OutputFileMap.json (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/empty-Nada.plist (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/empty-Nada.plist
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada_const_extract_protocols.json (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.SwiftFileList (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.SwiftConstValuesFileList (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.LinkFileList (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada-OutputFileMap.json (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada.hmap (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada.DependencyStaticMetadataFileList (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada.DependencyMetadataFileList (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-project-headers.hmap (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-own-target-headers.hmap (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-generated-files.hmap (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-all-target-headers.hmap (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-all-non-framework-target-headers.hmap (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-DebugDylibPath-normal-arm64.txt (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-DebugDylibInstallName-normal-arm64.txt (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-DebugDylibInstallName-normal-arm64.txt
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app
+
+Ld /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/__preview.dylib normal (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -dynamiclib -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -F/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -install_name @rpath/Nada.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada_dependency_info.dat -o /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/__preview.dylib
+
+ProcessInfoPlistFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Info.plist /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/empty-Nada.plist (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-infoPlistUtility /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/empty-Nada.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Info.plist
+
+SwiftDriver Nada normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-SwiftDriver -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Nada -Onone @/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -F /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada-Swift.h -working-directory /Users/runner/work/tudons/tudons/pruebas/franja -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_float-2L2DUI0PE8EH95R4ALK7CCBNH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/ptrcheck-4YXRQXT0PP64WKJXJVV06IHDX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/SwiftShims-BX95PHUZHSBBRXQR02F2MORTX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-1WSBL3694R92YKGWGVPD07M36.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stddef-E8FT7FLMUHKBBO2IG3NTYGEIH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stdarg-9XDNHO5Y53CK5HACZN10E8Z6O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_AvailabilityInternal-ZU84HBSS4WFGTD0M5PFLTIFR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/DeveloperToolsSupport-9KQIAFZ321OGZWPWIZU2ASTTH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/ptrauth-22JQEQAQKAQSKY039WNE8XTD9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stdbool-9YPPYOQHJVABOW40A5KO90ZR9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_DarwinFoundation1-9IG0ZIZZZ0MXBLKGPBA688173.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_limits-12F53HPFV5WPSK2Q82T0L1M2G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_DarwinFoundation2-9YMYBKW7RT50R3M6V95EV1UCH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/string_h-4T1T5Y97DSLMKZ0JO8VVR3DJA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/sys_types-E9J9BH8MKVDZ6QU2CZFMPMZM0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stdint-6TL2BPTLZ1SPOVU6JA4NU0R8Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_tgmath-12VOIZP412HWUP7W23BGKO8TQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_DarwinFoundation3-9A11440UK98BENNMOX5HJQH4M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stdatomic-3SPC7A226G5L8WGX5LBFM46A6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_intrinsics-AQLDL5R7S4QHHN3PLQ3EJHJE0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_inttypes-1ZGHYMI8P6PDTJO56IRXAP4L9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Darwin-CHCJP8O1N29J06224VHRGT5MH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/simd-1BQX3T3A7EN5CZWYKAE7Q4EVV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/MachO-1L9N7PRH96ZXPBINNUCKGI10Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/ObjectiveC-DL9530OOQ3BUDV87IRJB95YLY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/os_object-EHOC8S0DLRSED8OQJMM6DU9DO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/os_workgroup-DEBWVTQ9RCOGNJFU7LJ62XEW9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Dispatch-1DRB7CHL3PRZJGMBKBNCKQE1J.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Spatial-DMI9GGPH81NGAO9HJ5LSU67PX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/XPC-29ZHPTKW2Z4E5S70TK9FAS1TV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreFoundation-3K4DFS8USFAHKNWKKMON4GRGW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/os-DSWESVYN7MHY6VPSGOU6C1SPD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreGraphics-494D3V12BLSUKVBODAT51H31I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Security-30WHSNVWG490DVGHUICQNFCBU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreAudioTypes-9FT828DTZ74XVKJKER2D717HP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CFNetwork-60XZUFMDFM3O4XYAONSR797VT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreText-T4MQOL1LGUIOEBDDT1DRWS2J.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/ImageIO-20RCMC454KKUBKJ480NI6C2MW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Foundation-C7IT13BRLCATJRTI6AVDYT5VS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreAudio-5HX72APFRVI778PEBH5TO2O3S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Symbols-5L4RUDSPEG0ZLCP9T3BLVTWYW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/UserNotifications-31OYK0XO0TZ0A5G3HE8J1H5K9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-7WMI1OYXULBBJBNULQ1Q3D4I3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Accessibility-6BGIAWQT7F8JLAHPLUJCYGI8B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreTransferable-CT0CCQSU6RLAB4SXTUG1K82OZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/OpenGLES-9YR744EX3CQ4RQL85MBH4WZ4W.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/DataDetection-9DX1JP0HJ0AC9STBU5E74AAHM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_LocationEssentials-JUUPO99G7V5C7QQ9M8WR54MD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/OSLog-5SJCOXS46R4D3F6R7Y2R400OP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/FileProvider-9MOT687Z87QG3IV8KNWQ00LDN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/IOSurface-2LAPFPGVQO0L5FSV7LZMHF4D5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreLocation-WIA4CICBJXUS4ACCL0T68QCW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreData-6KU0OKC21KOL8EV2W9E4GUGVB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Metal-12HQ1115LGD1IVGPOWL2SWUBM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/UIUtilities-1REAKYQNY61OHVOQGL3Y3HZSD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreMotion-E9E8HYVIJQRSFHCP02CO41I2I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreVideo-39XWORT7P7R7H5ZKJMIKPUT9F.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreImage-AVNBLFMGQFJOD9RV7SXA36C8V.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreMedia-D7WHE3YV4VAN83QA9INTOZALF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/QuartzCore-8IHQ2TRPKM2IUH6ZGDW7DQKZO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/SwiftUICore-8RDB7U2YVQG0AWKX3R4MF2HOS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/UIKit-EF9EML018J53812S08Q219AMB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/SwiftUI-BG1RGPGLWBUX2PFF122ML6437.pcm
+
+SwiftCompile normal arm64 Compiling\ N.swift /Users/runner/work/tudons/tudons/pruebas/franja/App/N.swift (in target 'Nada' from project 'Franja')
+
+SwiftCompile normal arm64 /Users/runner/work/tudons/tudons/pruebas/franja/App/N.swift (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-SwiftPerFileCompile N.swift
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Nada (in target 'Nada' from project 'Franja')
+
+SwiftCompile normal arm64 (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Nada (in target 'Nada' from project 'Franja')
+
+SwiftDriver\ Compilation\ Requirements Nada normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Nada -Onone @/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -F /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada-Swift.h -working-directory /Users/runner/work/tudons/tudons/pruebas/franja -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/DerivedSources/Nada-Swift.h /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada-Swift.h (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada-Swift.h -o /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/DerivedSources/Nada-Swift.h
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.swiftmodule (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.swiftdoc (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.abi.json (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.swiftsourceinfo (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriver UI normal arm64 com.apple.xcode.tools.swift.compiler (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-SwiftDriver -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UI -Onone @/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI-Swift.h -working-directory /Users/runner/work/tudons/tudons/pruebas/franja -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-EE3EFGG0NBONU91C0IBPEOJCJ.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-3BLORIQSEQZ8F.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-6IOH49EOD29NNWVJATTPVG160.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-29NT561AI95JJ.swiftmodule
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ UI (in target 'UI' from project 'Franja')
+
+SwiftCompile normal arm64 (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    
+
+SwiftCompile normal arm64 Compiling\ T.swift /Users/runner/work/tudons/tudons/pruebas/franja/UI/T.swift (in target 'UI' from project 'Franja')
+
+SwiftCompile normal arm64 /Users/runner/work/tudons/tudons/pruebas/franja/UI/T.swift (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-SwiftPerFileCompile T.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for UI (in target 'UI' from project 'Franja')
+
+SwiftDriver\ Compilation\ Requirements UI normal arm64 com.apple.xcode.tools.swift.compiler (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UI -Onone @/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI-Swift.h -working-directory /Users/runner/work/tudons/tudons/pruebas/franja -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/DerivedSources/UI-Swift.h /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI-Swift.h (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI-Swift.h -o /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/DerivedSources/UI-Swift.h
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.swiftmodule (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.swiftdoc (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.abi.json (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.swiftsourceinfo (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling T.swift (in target 'UI' from project 'Franja')
+
+SwiftDriver\ Compilation UI normal arm64 com.apple.xcode.tools.swift.compiler (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-Swift-Compilation -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UI -Onone @/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI-Swift.h -working-directory /Users/runner/work/tudons/tudons/pruebas/franja -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling N.swift (in target 'Nada' from project 'Franja')
+
+SwiftDriver\ Compilation Nada normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-Swift-Compilation -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Nada -Onone @/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -F /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada-Swift.h -working-directory /Users/runner/work/tudons/tudons/pruebas/franja -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Nada.debug.dylib normal (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -dynamiclib -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -F/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -filelist /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.LinkFileList -install_name @rpath/Nada.debug.dylib -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Nada.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-ExecutorLinkFileList-normal-arm64.txt (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    construct-stub-executor-link-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Nada.debug.dylib /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Nada' from project 'Franja')
+
+Ld /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Nada normal (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -F/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada-ExecutorLinkFileList-normal-arm64.txt /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Nada.debug.dylib -o /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Nada
+
+ExtractAppIntentsMetadata (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Nada --sdk-root /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 26.0 --bundle-identifier com.juanradomenech.prueba.Nada --output /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app --target-triple arm64-apple-ios26.0-simulator --binary-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Nada --dependency-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada_dependency_info.dat --stringsdata-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.SwiftFileList --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada.DependencyMetadataFileList --static-metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Objects-normal/arm64/Nada.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-30 07:14:21.732 appintentsmetadataprocessor[5748:22244] Starting App Intents metadata extraction
+2026-12-30 07:14:22.110 appintentsmetadataprocessor[5748:22244] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Nada.debug.dylib --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Frameworks --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/PlugIns --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/SystemExtensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Info.plist --temp-dir-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/ssu --bundle-id com.juanradomenech.prueba.Nada --product-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app --extracted-metadata-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Metadata.appintents --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/Nada.build/Nada.DependencyMetadataFileList --source-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app/Info.plist --archive-ssu-assets
+2026-12-30 07:14:22.583 appintentsnltrainingprocessor[5860:22545] Parsing options for appintentsnltrainingprocessor
+2026-12-30 07:14:22.584 appintentsnltrainingprocessor[5860:22545] Starting AppIntents SSU YAML Generation
+2026-12-30 07:14:22.688 appintentsnltrainingprocessor[5860:22545] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app
+
+Validate /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app (in target 'Nada' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/Nada.app
+
+Ld /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/UI normal (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -bundle -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -filelist /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.LinkFileList -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -o /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/UI
+
+ProcessInfoPlistFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/Info.plist /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/empty-UI.plist (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-infoPlistUtility /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/empty-UI.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/Info.plist
+
+ExtractAppIntentsMetadata (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name UI --sdk-root /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 26.0 --bundle-identifier com.juanradomenech.prueba.UI --output /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest --target-triple arm64-apple-ios26.0-simulator --binary-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/UI --dependency-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI_dependency_info.dat --stringsdata-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.SwiftFileList --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI.DependencyMetadataFileList --static-metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/Objects-normal/arm64/UI.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-30 07:14:24.677 appintentsmetadataprocessor[5866:22591] Starting App Intents metadata extraction
+2026-12-30 07:14:24.686 appintentsmetadataprocessor[5866:22591] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/UI --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/Frameworks --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/PlugIns --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/SystemExtensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/Info.plist --temp-dir-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/ssu --bundle-id com.juanradomenech.prueba.UI --product-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest --extracted-metadata-path /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/Metadata.appintents --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/Franja.build/Debug-iphonesimulator/UI.build/UI.DependencyMetadataFileList --source-file /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/Info.plist --archive-ssu-assets
+2026-12-30 07:14:24.741 appintentsnltrainingprocessor[5867:22595] Parsing options for appintentsnltrainingprocessor
+2026-12-30 07:14:24.742 appintentsnltrainingprocessor[5867:22595] Starting AppIntents SSU YAML Generation
+2026-12-30 07:14:24.743 appintentsnltrainingprocessor[5867:22595] No AppShortcuts found - Skipping.
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app
+
+CopyPlistFile /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/Info.plist /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME UI-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.juanradomenech.prueba.UI.xctrunner --macro-expansion TESTPRODUCTNAME UI --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.juanradomenech.prueba.UI --copy-value UIDeviceFamily /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest/Info.plist --outdir /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+CopyAndPreserveArchs /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/UI-Runner (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/UI-Runner -extract arm64
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PkgInfo /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app
+
+RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest (in target 'UI' from project 'Franja')
+    cd /Users/runner/work/tudons/tudons/pruebas/franja
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Products/Debug-iphonesimulator/UI-Runner.app/PlugIns/UI.xctest
+
+PruneExplicitPrecompiledModules /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+
+2026-12-30 07:14:58.091357+0000 UI-Runner[6476:24647] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-30 07:15:15.974.
+Test Suite 'UI.xctest' started at 2026-12-30 07:15:15.979.
+Test Suite 'T' started at 2026-12-30 07:15:15.979.
+Test Case '-[UI.T test0]' started.
+    t =     0.00s Start Test at 2026-12-30 07:15:15.983
+    t =     1.12s Set Up
+    t =     1.15s Terminate com.apple.mobilesafari:0
+    t =     1.15s Open com.apple.mobilesafari
+    t =     1.15s     Launch com.apple.mobilesafari
+    t =     2.55s         Setting up automation session
+objc[6476]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.z9WsHI/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1051c4310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.z9WsHI/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x105178398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     7.86s         Wait for com.apple.mobilesafari to idle
+    t =    19.36s Checking existence of `"Continue" Button`
+    t =    20.45s Ignoring failure to get hierarchy for remote element in process 7067 (Error getting main window kAXErrorServerNotFound)
+    t =    20.45s Checking existence of `"Not Now" Button`
+    t =    20.53s Ignoring failure to get hierarchy for remote element in process 7067 (Error getting main window kAXErrorServerNotFound)
+    t =    20.54s Checking existence of `"Close" Button`
+    t =    20.76s Ignoring failure to get hierarchy for remote element in process 7067 (Error getting main window kAXErrorServerNotFound)
+    t =    20.84s Checking existence of `"Try" Button`
+    t =    20.89s Ignoring failure to get hierarchy for remote element in process 7067 (Error getting main window kAXErrorServerNotFound)
+    t =    20.89s Open com.apple.mobilesafari with URL http://localhost:4173/f.html?0f
+    t =    20.89s     Launch com.apple.mobilesafari
+    t =    21.10s         Setting up automation session
+    t =    21.10s         Wait for com.apple.mobilesafari to idle
+    t =    28.00s Swipe up Application 'com.apple.mobilesafari'
+    t =    28.01s     Wait for com.apple.mobilesafari to idle
+    t =    31.44s     Find the Application 'com.apple.mobilesafari'
+    t =    32.71s     Check for interrupting elements affecting "Safari" Application
+    t =    33.15s     Synthesize event
+    t =    34.07s     Wait for com.apple.mobilesafari to idle
+    t =    37.20s Swipe up Application 'com.apple.mobilesafari'
+    t =    37.20s     Wait for com.apple.mobilesafari to idle
+    t =    37.55s     Find the Application 'com.apple.mobilesafari'
+    t =    37.76s     Check for interrupting elements affecting "Safari" Application
+    t =    37.96s     Synthesize event
+    t =    38.80s     Wait for com.apple.mobilesafari to idle
+    t =    44.18s Open com.apple.mobilesafari with URL http://localhost:4173/a.html?0a#/legal
+    t =    44.18s     Launch com.apple.mobilesafari
+    t =    44.39s         Setting up automation session
+    t =    44.40s         Wait for com.apple.mobilesafari to idle
+    t =    51.38s Swipe up Application 'com.apple.mobilesafari'
+    t =    51.38s     Wait for com.apple.mobilesafari to idle
+    t =    51.59s     Find the Application 'com.apple.mobilesafari'
+    t =    52.36s     Check for interrupting elements affecting "Safari" Application
+    t =    52.48s     Synthesize event
+    t =    53.32s     Wait for com.apple.mobilesafari to idle
+    t =    56.22s Swipe up Application 'com.apple.mobilesafari'
+    t =    56.22s     Wait for com.apple.mobilesafari to idle
+    t =    56.44s     Find the Application 'com.apple.mobilesafari'
+    t =    56.53s     Check for interrupting elements affecting "Safari" Application
+    t =    56.72s     Synthesize event
+    t =    57.41s     Wait for com.apple.mobilesafari to idle
+    t =    62.50s Open com.apple.mobilesafari with URL http://localhost:4173/a.html?0ev#/eventos
+    t =    62.50s     Launch com.apple.mobilesafari
+    t =    62.62s         Setting up automation session
+    t =    62.62s         Wait for com.apple.mobilesafari to idle
+    t =    69.19s Waiting 4.0s for "Ver con recorridos de ejemplo" Button to exist
+    t =    70.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Ver con recorridos de ejemplo" Button`
+    t =    70.25s         Checking existence of `"Ver con recorridos de ejemplo" Button`
+    t =    70.43s         Capturing element debug description
+    t =    71.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Ver con recorridos de ejemplo" Button`
+    t =    71.27s         Checking existence of `"Ver con recorridos de ejemplo" Button`
+    t =    71.38s         Capturing element debug description
+    t =    72.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Ver con recorridos de ejemplo" Button`
+    t =    72.25s         Checking existence of `"Ver con recorridos de ejemplo" Button`
+    t =    72.33s         Capturing element debug description
+    t =    73.21s     Checking `Expect predicate `existsNoRetry == 1` for object "Ver con recorridos de ejemplo" Button`
+    t =    73.21s         Checking existence of `"Ver con recorridos de ejemplo" Button`
+    t =    73.31s         Capturing element debug description
+    t =    73.31s     Checking existence of `"Ver con recorridos de ejemplo" Button`
+    t =    73.39s Collecting debug information to assist test failure triage
+    t =    73.39s     Requesting snapshot of accessibility hierarchy for app with pid 6947
+    t =    75.80s Checking existence of `"Salidas" Link`
+    t =    75.94s Checking existence of `"Salidas" StaticText`
+    t =    78.05s Checking existence of `"Eventos" Link`
+    t =    78.13s Checking existence of `"Eventos" StaticText`
+    t =    80.23s Swipe up Application 'com.apple.mobilesafari'
+    t =    80.23s     Wait for com.apple.mobilesafari to idle
+    t =    80.24s     Find the Application 'com.apple.mobilesafari'
+    t =    80.28s     Check for interrupting elements affecting "Safari" Application
+    t =    80.34s     Synthesize event
+    t =    80.85s     Wait for com.apple.mobilesafari to idle
+    t =    82.32s Swipe up Application 'com.apple.mobilesafari'
+    t =    82.32s     Wait for com.apple.mobilesafari to idle
+    t =    82.33s     Find the Application 'com.apple.mobilesafari'
+    t =    82.38s     Check for interrupting elements affecting "Safari" Application
+    t =    82.41s     Synthesize event
+    t =    82.93s     Wait for com.apple.mobilesafari to idle
+    t =    86.65s Requesting snapshot of accessibility hierarchy for app with pid 6947
+    t =    87.86s Requesting snapshot of accessibility hierarchy for app with pid 6947
+    t =    87.93s Tear Down
+Test Case '-[UI.T test0]' passed (88.621 seconds).
+Test Suite 'T' passed at 2026-12-30 07:16:44.607.
+	 Executed 1 test, with 0 failures (0 unexpected) in 88.621 (88.628) seconds
+Test Suite 'UI.xctest' passed at 2026-12-30 07:16:44.610.
+	 Executed 1 test, with 0 failures (0 unexpected) in 88.621 (88.632) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 07:16:44.611.
+	 Executed 1 test, with 0 failures (0 unexpected) in 88.621 (88.638) seconds
+2026-12-30 07:16:45.472 xcodebuild[3336:15471] [MT] IDETestOperationsObserverDebug: 140.578 elapsed -- Testing started completed.
+2026-12-30 07:16:45.472 xcodebuild[3336:15471] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 07:16:45.472 xcodebuild[3336:15471] [MT] IDETestOperationsObserverDebug: 140.578 sec, +140.578 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/Franja-bquyepvnxfsmnthjfxbflketvswi/Logs/Test/Test-UI-2026.12.30_07-13-32-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
+== Devices ==
+-- iOS 27.0 --
+-- iOS 27.1 --
+-- iOS 27.2 --
+    iPhone 18 Pro (F852F897-E237-4900-A00E-504F5C61EED1) (Booted) 
+-- iOS 27.2 --
+-- tvOS 27.0 --
+-- tvOS 27.2 --
+-- watchOS 27.0 --
+-- watchOS 27.2 --
+-- visionOS 27.0 --
+-- visionOS 27.2 --

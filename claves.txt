@@ -1,0 +1,62 @@
+raiz /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.z9WsHI/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot 
+cont /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Containers/Data/Application/476BAC0F-B038-430B-AA3A-71D37FF934D9
+MobileSafariSettings.bundle TabBar.strings {'Bottom': 'Abajo', 'Allow Website Tinting': 'Teñir interfaz según el sitio', 'iPhone Tab Bar Title': 'Barra de pestañas panorámica', 'Top': 'Arriba', 'Show Color in Tab Bar': 'Mostrar color en barra
+MobileSafariSettings.bundle TabBar.strings {'Bottom': 'Abajo', 'Allow Website Tinting': 'Extender el color de los sitios web a la interfaz', 'iPhone Tab Bar Title': 'Barra de pestañas en orientación horizontal', 'Top': 'Arriba', 'Show Color i
+MobileSafariSettings.bundle TabBar.strings {'Bottom': 'Abajo', 'Allow Website Tinting': 'Teñir interfaz según el sitio', 'iPhone Tab Bar Title': 'Barra de pestañas panorámica', 'Top': 'Arriba', 'Show Color in Tab Bar': 'Mostrar color en barra
+SafariCore.framework WBSPasswordWarningTopFraudTargets.plist irstharvestcu.com', 'firsthomebank.com', 'firsthope.bank', 'firsthorizon.com', 'firstib.com', 'firstierbanks.com', 'firstinterstatebank.com', 'firstintlbank.com', 'firstipswich.com', 'firstkentucky.com', 'firstlightfcu.org', 'firstmac.com.au', 'firstmarkcu.org', 'firstmemphis.com
+SafariCore.framework WBSPasswordWarningTopFraudTargets.plist ', 'nationalpenn.com', 'nationalpolicefcu.com', 'nationalsalarypackaging.com.au', 'nationet.com', 'natwest.com', 'natwestinternational.com', 'natwestoffshore.com', 'nautzero.com', 'navan.com', 'naveo.org', 'navigantcu.org', 'navigatorcu.org', 'navyarmyccu.com', 'navyfederal.org',
+MobileSafariUI.framework Localizable.strings , 'There were no results for “%@”. Try a new search.': 'No se encontraron resultados sobre “%@”. Intenta buscar algo distinto.', 'Lock All Private Windows (Menu)': 'Bloquear todas las ventanas privadas', 'Add to Reading List (Long press)': 'Agregar a lecturas', 'This Evening': 'E
+MobileSafariUI.framework Localizable.strings , 'There were no results for “%@”. Try a new search.': 'No se encontraron resultados sobre “%@”. Intenta buscar algo distinto.', 'Lock All Private Windows (Menu)': 'Bloquear todas las ventanas privadas', 'Add to Reading List (Long press)': 'Agregar a lecturas', 'This Evening': 'E
+SafariSharedUI.framework Localizable.strings .', 'Every time I open a new tab, draw me a different flower': 'Cada vez que abra una pestaña nueva, dibuja una flor distinta.', 'No App Store Results': 'Ningún resultado en App\xa0Store', '5th': '5', 'product is back in stock': 'producto disponible de nuevo', '18th': '18', 'Erro
+PREFS {
+  "AutoTabClusteringImmediateModeMigrated" => 4
+  "BiometricAuthenticationIsAvailable" => true
+  "BiometricAuthenticationTypeIfAvailable" => 0
+  "BrowserControllersSavedState" => {
+    "D030FCB6-8634-470E-A09F-98CA61515A11" => {
+      "NormalBlankSnapshotGroupIdentifier-bookmarks" => "F1E3353B-C774-4D67-9028-3DA1F04D59B6"
+      "NormalBlankSnapshotGroupIdentifier-history" => "18F93BFB-0CBA-48BB-A952-D9F54FFA999C"
+      "NormalBlankSnapshotGroupIdentifier-reading-list" => "B5288482-ED8B-4B63-8E3C-26FF9BAC0195"
+      "NormalBlankSnapshotGroupIdentifier-start-page" => "30720990-E1F3-4CC2-ADE6-263FF2F71B4A"
+      "PrivateBlankSnapshotGroupIdentifier" => "9E4E795E-DC20-47D5-BB9F-A632AB138FC9"
+      "PrivateBlankSnapshotGroupIdentifier-bookmarks" => "B9B733FE-346C-4442-8E12-CD574D160738"
+      "PrivateBlankSnapshotGroupIdentifier-history" => "03021098-21D0-45E1-AA7C-6070EC94A711"
+      "PrivateBlankSnapshotGroupIdentifier-reading-list" => "AEC47F4F-9CA5-48AA-B87C-6D6123371781"
+      "PrivateBlankSnapshotGroupIdentifier-start-page" => "0A5D61A1-7E35-40DB-99D5-754FC101DA96"
+      "PrivateBrowsing" => false
+    }
+  }
+  "BrowsingAssistantConsentState" => 1
+  "cloudTabsDeviceUUIDForRestoration" => "646A0555-3648-4379-9DBC-A380EE1ADBD7"
+  "CloudTabsEnabled" => false
+  "com.apple.WebPrivacy.ResourceMonitorURLsVersion" => "qrsAAAGf8zU7oGVPeIw="
+  "DefaultSearchEngineOnboardingCardIsDeferred" => false
+  "didClearOldCertificateBypasses" => true
+  "DidGrantSearchProviderAccessToWebNavigationExtensions" => true
+  "DidMigrateDeviceIdentifier com.apple.Safari.WBSDeviceIdentifierManager.com.apple.mobilesafari.DeviceUtilitiesUUID" => true
+  "DidMigrateDeviceIdentifier com.apple.Safari.WBSDeviceIdentifierManager.com.apple.mobilesafari.TabGroups" => true
+  "DidMigrateWebExtensionSQLiteStorageToWebKit" => true
+  "DidPromptSearchEngineAlertUDID" => "ffffffffffffffffffffffffffffffffffffffff"
+  "HasExtensionsInstalled" => false
+  "HasMigratedToSolariumCapsuleLayoutStyle" => true
+  "LastActiveProfile" => "DefaultProfile"
+  "LastOSVersionSafariWasLaunchedOn" => "27.2"
+  "LastPeriodicExtensionsReportTimePreferenceKey" => 820307814.54522
+  "LiverpoolTCCFixDone" => true
+  "LocalTabGroupUUIDsBySceneID" => {
+    "39475F39-9DAC-4067-ACCC-94D599D1337D" => "1316AA86-C7AB-4D9F-99FB-6F9892467B1A"
+  }
+  "migrationLevel" => 105
+  "NewTabBehaviorIsStartPage" => true
+  "numberOfHistoryDonationAttempts" => 1
+  "PasscodeIsAvailable" => true
+  "SafariVersionForExperimentalFeatures" => "27.2"
+  "SkipLoadingEnabledExtensionsAtLaunch" => true
+  "StartPageSections" => {length = 861, bytes = 0x62706c6973743030d401020304050607 ... 000000000000029f}
+  "WBSBookmarksWhichAreReadingListCleanupKey" => true
+  "WBSOfflineSearchDisablementKey" => 2026-12-30 07:15:29 +0000
+  "WBSOfflineSearchSuggestionsModelGoogleWasDefaultSearchEngineKey" => true
+  "WBSOfflineSearchSuggestionsModelLastUsedLocaleIdentifierKey" => "en_US"
+  "WBSOnboardingStatesDefaultsKeyV0.2" => {
+    "CustomizeStartPage" => 1
+    "Enable
