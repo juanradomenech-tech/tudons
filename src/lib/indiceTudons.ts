@@ -11,7 +11,7 @@ export type Parte = (typeof PARTES)[number];
 /** Cuánto pesa cada parte y cuánto mueve la nota cada margen. No está en el código, que es público: se lee de `ajustes/indice`. */
 export interface Receta { p: Record<Parte, number>; /** Dentro de la carga. */ e: { forma: number; fatiga: number; frescura: number; pasos: number; esfuerzo: number }; sube: number; baja: number; resta: number; tope: number }
 export const recetaBuena = (x: unknown): x is Receta => { const r = x as Receta | null; return !!r?.p && !!r.e && PARTES.every((k) => r.p[k] >= 0) && [r.e.forma, r.e.fatiga, r.e.frescura, r.e.pasos, r.e.esfuerzo].every((v) => v >= 0) && [r.sube, r.baja, r.resta, r.tope].every((v) => typeof v === 'number' && v >= 0); };
-export type Aviso = Exclude<Clave, 'deuda' | 'fresc' | 'rec'>;
+export type Aviso = Exclude<Clave, 'deuda' | 'fresc' | 'rec' | 'suave'>;
 export interface Medido { k: 'vfc' | 'rep' | 'rec' | 'resp' | 'piel' | 'o2' | 'dur' | 'repara' | 'rend' | 'ef' | 'forma' | 'fatiga' | 'frescura' | 'pasos' | 'esfuerzo'; v: number; suele: number | null }
 export interface IndiceDia { dia: string; v: number; partes: Partial<Record<Parte, { v: number; datos: Medido[] }>>; avisos: Aviso[]; /** Ya cuenta la salida de ese día. */ rodado: boolean }
 export type Banda = 'alto' | 'habitual' | 'bajo' | 'muyBajo';
@@ -62,7 +62,7 @@ export function indices(cs: Carga[], w: DatosWhoop | null | undefined, hoy: stri
     const ps = Object.keys(partes) as Parte[]; if (!partes.corazon && !partes.sueno) continue; if (ps.length < 2) continue;
     // Las mismas señales que dan el consejo de la portada, para que los dos digan lo mismo. La carga y la frescura ya puntúan.
     const wd: DatosWhoop = { dias: Object.fromEntries(l.filter((x) => x.n <= n).map((x) => [String(x.n), x.d])) }, fo = forma(cs.filter((c) => c.t <= corte), wd, corte, fr);
-    for (const s of fo?.senales ?? []) if (s.mal && s.k !== 'deuda' && s.k !== 'fresc' && s.k !== 'rec') avisos.unshift(s.k);
+    for (const s of fo?.senales ?? []) if (s.mal && s.k !== 'deuda' && s.k !== 'suave' && s.k !== 'fresc' && s.k !== 'rec') avisos.unshift(s.k);
     const base = ps.reduce((a, p) => a + partes[p]!.v * q.p[p], 0) / (ps.reduce((a, p) => a + q.p[p], 0) || 1);
     r.push({ dia, v: Math.round(lim(base - Math.min(q.tope, q.resta * avisos.length), 0, 100)), partes, avisos, rodado });
   }

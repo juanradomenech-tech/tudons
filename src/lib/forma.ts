@@ -41,11 +41,25 @@ export function costo(ss: Salida[], cs: Carga[], id: string): 'mas' | 'menos' | 
 }
 /** Las últimas 5 salidas frente a las 5 anteriores, en tanto por ciento. */
 export function cambioLatidos(l: { v: number }[]) { if (l.length < 10) return null; const v = l.map((x) => x.v), a = mediana(v.slice(-5)), b = mediana(v.slice(-10, -5)); return { ahora: a, antes: b, dif: Math.round((a / b - 1) * 100) }; }
-export type Clave = 'rec' | 'vfc' | 'rep' | 'sueno' | 'carga' | 'fresc' | 'racha' | 'deuda' | 'piernas';
-export interface Senal { k: Clave; mal: boolean; ahora: number; normal: number | null }
+export type Clave = 'rec' | 'vfc' | 'rep' | 'sueno' | 'carga' | 'fresc' | 'racha' | 'deuda' | 'piernas' | 'suave';
+export interface Senal { k: Clave; mal: boolean; ahora: number; normal: number | null; /** deuda: minutos de sueño que arrastra, según WHOOP. */ debe?: number; /** suave: además lleva carga acumulada. */ acum?: boolean }
+/** A partir de aquí WHOOP llama importante a la deuda de sueño. */
+const DEBE = 90;
 const DE_BICI: Clave[] = ['carga', 'fresc', 'racha'];
 export type Nivel = 'afloja' | 'calma' | 'normal' | 'aprieta';
 export interface Forma { nivel: Nivel; senales: Senal[] }
+
+/**
+ * El cuerpo amanece peor después de un día suave: la bici de ayer no lo explica. Pide las dos cosas claras, porque una noche floja la tiene cualquiera:
+ * recuperación 15 puntos por debajo de lo suyo y, además, el pulso en reposo o la variabilidad fuera de su margen; y ayer, menos esfuerzo que en un día medio y casi sin carga en bici.
+ */
+export function trasSuave(l: DiaWhoop[], cs: Carga[], ahora: number): { p: number; normal: number } | null {
+  const h = l[0], ay = l[1]; if (!h?.r?.p || !h.s?.fin || ahora - h.s.fin > 1.5 * DIA || !ay?.c?.ini || ay.c.esf === undefined || (h.c?.ini ?? h.s.fin) - ay.c.ini > 1.6 * DIA) return null;
+  const x = l.slice(1, 31), de = (f: (d: DiaWhoop) => number | undefined) => x.map(f).filter((q): q is number => typeof q === 'number' && q > 0), p = de((d) => d.r?.p), e = de((d) => d.c?.esf), rep = de((d) => d.r?.rep), vfc = de((d) => d.r?.vfc).map(Math.log); if (p.length < 10 || e.length < 10) return null;
+  const normal = mediana(p), pulso = rep.length >= 10 && !!h.r.rep && h.r.rep - mediana(rep) > Math.max(2, margen(rep)), var_ = vfc.length >= 10 && !!h.r.vfc && mediana(vfc) - Math.log(h.r.vfc) > Math.max(0.1, margen(vfc));
+  const bici = cs.filter((c) => c.t >= ay.c!.ini! && c.t < h.s!.fin!).reduce((q, c) => q + c.v, 0);
+  return h.r.p <= normal - 15 && (pulso || var_) && ay.c.esf <= 0.8 * mediana(e) && bici < 30 ? { p: h.r.p, normal } : null;
+}
 
 /**
  * Señales de los últimos 7 días frente a los 30 anteriores. Se separan de lo normal si pasan de tres cuartos de su margen,
@@ -65,9 +79,10 @@ export function forma(cs: Carga[], w: DatosWhoop | null | undefined, ahora: numb
   const seguidos = racha(cs, diaLocal(ahora / 1000)); if (seguidos >= SEGUIDOS) s.push({ k: 'racha', mal: true, ahora: seguidos, normal: null });
   const malas = cs.filter((c) => c.t > ahora - 4 * DIA && c.t <= ahora && c.nota?.p === 'mal').length; if (malas >= 2) s.push({ k: 'piernas', mal: true, ahora: malas, normal: null });
   // El sueño que falta es informativo: suele faltar siempre, así que no recorta el plan, pero tampoco se anima a apretar.
-  const nec = entre(7, 0, (d) => d.s?.nec), falta = a.length >= 4 && nec.length >= 4 && media(a) < 0.8 * media(nec); if (falta) { const k = s.findIndex((x) => x.k === 'sueno' && !x.mal); if (k >= 0) s.splice(k, 1); s.push({ k: 'deuda', mal: true, ahora: media(a), normal: media(nec) }); }
-  const mal = s.filter((x) => x.mal && x.k !== 'deuda'), cuerpo = mal.filter((x) => !DE_BICI.includes(x.k)).length, roja = mal.some((x) => x.k === 'rec');
-  const nivel: Nivel = roja || cuerpo >= 2 || (cuerpo >= 1 && mal.some((x) => DE_BICI.includes(x.k))) ? 'afloja' : mal.length ? 'calma' : ult && s[0].k === 'rec' && s[0].ahora >= 67 && !falta && !(frescura !== null && frescura < -10) ? 'aprieta' : 'normal';
+  const nec = entre(7, 0, (d) => d.s?.nec), sabe = a.length >= 4 && nec.length >= 4, falta = sabe && media(a) < 0.8 * media(nec), debe = l[0] && ahora - t(l[0]) < 1.5 * DIA ? l[0].s?.deu : undefined; if (falta || (sabe && (debe ?? 0) >= DEBE)) { const k = s.findIndex((x) => x.k === 'sueno' && !x.mal); if (k >= 0) s.splice(k, 1); s.push({ k: 'deuda', mal: true, ahora: media(a), normal: media(nec), ...(debe && debe >= 15 ? { debe } : {}) }); }
+  const sv = trasSuave(l, cs, ahora); if (sv) s.push({ k: 'suave', mal: true, ahora: sv.p, normal: sv.normal, ...(frescura !== null && frescura < -10 ? { acum: true } : {}) });
+  const mal = s.filter((x) => x.mal && x.k !== 'deuda' && x.k !== 'suave'), cuerpo = mal.filter((x) => !DE_BICI.includes(x.k)).length, roja = mal.some((x) => x.k === 'rec');
+  const nivel: Nivel = roja || cuerpo >= 2 || (cuerpo >= 1 && mal.some((x) => DE_BICI.includes(x.k))) ? 'afloja' : mal.length || sv ? 'calma' : ult && s[0].k === 'rec' && s[0].ahora >= 67 && !falta && !(frescura !== null && frescura < -10) ? 'aprieta' : 'normal';
   return { nivel, senales: s };
 }
 
