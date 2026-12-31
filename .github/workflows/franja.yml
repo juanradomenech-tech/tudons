@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)" && xcodebuild -version && xcrun simctl list runtimes | grep iOS
-      - run: npm ci && npm run build && python3 pruebas/franja/variantes.py
+      - run: npm ci && npx vite-node pruebas/generar-fit.ts && npm run build && cp src/componentes/Dialogo.tsx /tmp/nuevo.tsx && cp pruebas/franja/DialogoViejo.txt src/componentes/Dialogo.tsx && npx vite build --outDir /tmp/viejo && cp -r /tmp/viejo dist/viejo && cp /tmp/nuevo.tsx src/componentes/Dialogo.tsx && python3 pruebas/franja/variantes.py
       - run: which xcodegen || brew install -q xcodegen
       - name: Probar
         run: |
