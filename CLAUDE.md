@@ -4,7 +4,7 @@
 - Vale para cualquier evento: ningún evento real va fijo en el código. Los ejemplos son inventados y se rotulan así.
 - Prompt y arquitectura aprobada (27-12-2026) en la carpeta del Mac `Apps/Tudons`: `PROMPT.md` y `ARQUITECTURA.md`.
 - Repo público: ni claves, ni datos personales, ni GPX reales de Juanra.
-- **Diseño (decisión de Juanra, 27-12-2026): el de juanradomenech.com/ciclista.** Oscuro de fábrica (desde el 29-12-2026 hay también modo día): negro, tarjetas #151515, naranja #FF671F; Barlow Condensed (300/700/800) en mayúsculas espaciadas y Figtree (400/700); tarjetas rectas separadas 6 px con rejilla y trazado de la ruta; botones de píldora; bola 8 junto a «TUDONS». Fuente de los valores: `css/estilos.css` del repo `juanradomenech`.
+- **Diseño (decisión de Juanra, 27-12-2026): el de juanradomenech.com/ciclista.** Oscuro de fábrica (desde el 29-12-2026 hay también modo día): negro, tarjetas #151515, naranja #FF671F; Barlow Condensed (300/700/800) en mayúsculas espaciadas y Figtree (400/700); tarjetas con esquinas redondeadas de 14 px (`--radio`, decisión de Juanra del 31-12-2026) separadas 6 px con rejilla y trazado de la ruta; botones de píldora; bola 8 junto a «TUDONS». Fuente de los valores: `css/estilos.css` del repo `juanradomenech`.
 - Diferencias a propósito, para que se lea al sol: texto negro sobre botón naranja y grises más claros que en la web. Sin nieve ni adornos de temporada.
 - La rampa naranja de pendientes está validada sobre #0b0b0b (un solo tono, contraste ≥ 2:1). Si se cambia, volver a validarla.
 
