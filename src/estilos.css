@@ -280,3 +280,4 @@ dialog:not(.trazar) { border-radius: var(--radio); }
 @media (max-width: 599px) { dialog:not(.trazar) { border-radius: var(--radio) var(--radio) 0 0; } }
 /* Por debajo de 960 px las bandas no dan margen a lo de dentro: cada una pone el suyo. */
 @media (max-width: 959px) { .nota.banda { padding-inline: var(--pad); } }
+.para-hoy { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--b10); } .para-hoy h3 { margin: 0 0 6px; font: 700 1.4rem var(--cond); letter-spacing: .5px; } .para-hoy p { margin: 0; font-size: 1.12rem; } .para-hoy .ayuda { margin-top: 6px; font-size: 1rem; }

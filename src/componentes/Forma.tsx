@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { Ciclista } from '@tudons/core';
+import { aUtc, type Ciclista } from '@tudons/core';
 import { t } from '../i18n/es';
 import { alLlegar } from '../lib/cambios';
-import { conSigno, diaLocal, ent, horaLocal, horasMin, hoyIso } from '../lib/formato';
+import { conSigno, diaLocal, diasHasta, ent, horaLocal, horasMin, hoyIso, km1 } from '../lib/formato';
 import { curva, frescor } from '../lib/forma42';
 import { deCarga } from '../lib/frases';
-import { cargas, diaDespues, forma, periodos, type Semana, type Senal } from '../lib/forma';
+import { cargas, diaDespues, forma, periodos, type Nivel, type Semana, type Senal } from '../lib/forma';
+import { noche as deNoche, recomienda, type Noche, type Recomienda } from '../lib/hoy';
+import type { Hoy } from '../lib/pico';
 import { deducir, leerCiclista, leerSalidas, type Salida } from '../lib/salidas';
 import { diasOrdenados, useWhoop, type DatosWhoop } from '../lib/whoop';
 import { useEventoCerca } from './Curva';
@@ -25,12 +27,23 @@ const Q: Partial<Record<Senal['k'], string>> = { rec: 'rec', vfc: 'vfc', rep: 'r
 const texto = (s: Senal) => { const n = s.normal ?? 0; return s.k === 'rec' ? T.s.rec(ent(s.ahora)) : s.k === 'vfc' ? T.s.vfc(ent(s.ahora), ent(n)) : s.k === 'rep' ? T.s.rep(ent(s.ahora), ent(n)) : s.k === 'sueno' ? T.s.sueno(h(s.ahora), h(n)) : s.k === 'racha' ? T.s.racha(s.ahora) : s.k === 'piernas' ? T.s.piernas(s.ahora) : s.k === 'deuda' ? T.s.deuda(h(s.ahora), h(n), s.debe ? h(s.debe) : '') : s.k === 'suave' ? T.s.suave(ent(s.ahora), ent(n), !!s.acum) : s.k === 'fresc' ? T.s.fresc(conSigno(s.ahora), s.mal ? 'muy' : frescor(s.ahora)) : T.s.carga(ent(s.ahora), ent(n), Math.round((s.ahora / n - 1) * 100)); };
 
 export type Cargas = ReturnType<typeof useCargas>;
+/** Cambia cada 5 minutos y al volver a la pestaña: de noche, el consejo es otro. */
+function useReloj() { const [v, setV] = useState(0); useEffect(() => { const f = () => { if (!document.hidden) setV((x) => x + 1); }, h = setInterval(f, 300_000); document.addEventListener('visibilitychange', f); return () => { clearInterval(h); document.removeEventListener('visibilitychange', f); }; }, []); return v; }
+function EstaNoche({ n }: { n: Noche }) {
+  const H = T.noche, hora = (x: number) => horaLocal(x / 1000); return <div className="para-hoy"><h3>{H.t}</h3><p>{n.quedan === null ? H.cama(hora(n.cama), h(n.necesita)) : H.ya(hora(n.cama), h(n.necesita), h(Math.round(n.quedan / 5) * 5))} {n.evento ? H.evento(hora(n.arriba)) : H.siempre(hora(n.arriba))}</p><p className="ayuda">{H.luz}</p></div>;
+}
+function ParaHoy({ toca, ss, yo, nivel, hecho }: { toca: Recomienda; ss: Salida[]; yo: Ciclista | null; nivel: Nivel; hecho: number }) {
+  const H = T.hoy, ftp = useMemo(() => { const d = deducir([...ss]); return yo?.ftp || d.aparato.ftp || d.ftp; }, [ss, yo]), P = t.pico;
+  if (toca.tipo === 'evento') return <div className="para-hoy"><h3>{H.t}</h3><p>{H.evento}</p></div>;
+  const ya = hecho >= Math.max(20, toca.carga * 0.8); if (ya) return <div className="para-hoy"><h3>{H.t}</h3><p>{H.ya(ent(hecho))}</p></div>;
+  return <div className="para-hoy"><h3>{H.t}</h3><p>{toca.min ? <>{nivel === 'afloja' && `${H.descansa} `}<b>{P.tipo[toca.tipo]}{', '}{H.entre(horasMin(toca.min[0] * 60), horasMin(toca.min[1] * 60))}</b> {P.como[toca.tipo](ftp ? (q) => ent(ftp * q) : null, false, true)}</> : <><b>{P.tipo.descanso}.</b> {P.como.descanso(null, false, true)}</>}</p>{hecho > 0 ? <p className="ayuda">{H.llevas(ent(hecho), ent(toca.carga - hecho))}</p> : toca.esf && <p className="ayuda">{H.esf(km1(toca.esf[0]), km1(toca.esf[1]))}</p>}</div>;
+}
 /** Cómo salir hoy: el consejo de la portada. */
 /** El evento más cercano y con qué frescura se llega, dentro del mismo mensaje. */
-export function Consejo({ w, c: { ss, cs } }: { w: DatosWhoop; c: Cargas }) {
-  const ahora = useMemo(() => Date.now(), [cs, w]), hoy = hoyIso(), ev = useEventoCerca(), dias = useMemo(() => curva(cs, hoy, ev?.fecha), [cs, hoy, ev]), real = dias.filter((d) => !d.previsto), fr = real.length >= 14 ? real[real.length - 1].frescura : null, f = useMemo(() => forma(cs, w, ahora, fr), [cs, w, ahora, fr]); if (!ss || !f) return null;
+export function Consejo({ w, c: { ss, cs, yo }, hoyPlan }: { w: DatosWhoop; c: Cargas; hoyPlan: Hoy | null }) {
+  const reloj = useReloj(), ahora = useMemo(() => Date.now(), [cs, w, reloj]), hoy = hoyIso(), ev = useEventoCerca(), dias = useMemo(() => curva(cs, hoy, ev?.fecha), [cs, hoy, ev]), real = dias.filter((d) => !d.previsto), fr = real.length >= 14 ? real[real.length - 1].frescura : null, f = useMemo(() => forma(cs, w, ahora, fr), [cs, w, ahora, fr]), faltan = ev ? diasHasta(ev.fecha) : null, duerme = useMemo(() => deNoche(w, ahora, ev && ev.fecha === diaLocal((ahora + 12 * 36e5) / 1000) ? aUtc(ev.fecha, ev.salida, ev.zona) : null), [w, ahora, ev]), toca = useMemo(() => (f && !duerme ? recomienda({ cs, w, nivel: f.nivel, plan: hoyPlan, faltan, ahora }) : null), [cs, w, f, duerme, hoyPlan, faltan, ahora]); if (!ss || !f) return null;
   const noche = diasOrdenados(w).find((d) => d.s?.fin)?.s?.fin, sal = Math.max(0, ...cs.filter((x) => x.t <= ahora).map((x) => x.t)), dia = (x: number) => new Intl.DateTimeFormat(t.local, { weekday: 'long', day: 'numeric' }).format(x), cierre = ev && dias.length ? dias[dias.length - 1] : null;
-  return <section className="bloque consejo hoy-b" data-nivel={f.nivel}><h2>{T.t[f.nivel]}</h2><p>{T.txt[f.nivel]}</p>{cierre?.previsto && <p>{t.curva.evento(new Intl.DateTimeFormat(t.local, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${ev!.fecha}T12:00Z`)), ent(cierre.forma), conSigno(cierre.frescura))} <Link to={`/evento/${ev!.id}`}>{ev!.nombre}</Link></p>}<ul>{[...f.senales].sort((a, b) => Number(b.mal) - Number(a.mal)).map((s) => <li key={s.k} className={s.mal ? 'mal' : ''}><b>{s.mal ? T.ojo : T.bien}</b><span>{texto(s)}{Q[s.k] && <Que k={Q[s.k]!} />}</span></li>)}</ul>{w.estado?.ultima && <p className="ayuda">{T.actual(horaLocal(w.estado.ultima / 1000), diaLocal(w.estado.ultima / 1000) === hoy ? '' : dia(w.estado.ultima), noche ? dia(noche) : '', sal ? dia(sal) : '')}</p>}<p className="ayuda">{T.nota}</p></section>;
+  return <section className="bloque consejo hoy-b" data-nivel={f.nivel}><h2>{T.t[f.nivel]}</h2>{!duerme && <p>{T.txt[f.nivel]}</p>}{duerme ? <EstaNoche n={duerme} /> : toca && <ParaHoy {...{ toca, ss, yo, nivel: f.nivel }} hecho={cs.filter((x) => diaLocal(x.t / 1000) === hoy).reduce((q, x) => q + x.v, 0)} />}{cierre?.previsto && <p>{t.curva.evento(new Intl.DateTimeFormat(t.local, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${ev!.fecha}T12:00Z`)), ent(cierre.forma), conSigno(cierre.frescura))} <Link to={`/evento/${ev!.id}`}>{ev!.nombre}</Link></p>}<ul>{[...f.senales].sort((a, b) => Number(b.mal) - Number(a.mal)).map((s) => <li key={s.k} className={s.mal ? 'mal' : ''}><b>{s.mal ? T.ojo : T.bien}</b><span>{texto(s)}{Q[s.k] && <Que k={Q[s.k]!} />}</span></li>)}</ul>{w.estado?.ultima && <p className="ayuda">{T.actual(horaLocal(w.estado.ultima / 1000), diaLocal(w.estado.ultima / 1000) === hoy ? '' : dia(w.estado.ultima), noche ? dia(noche) : '', sal ? dia(sal) : '')}</p>}<p className="ayuda">{T.nota}</p></section>;
 }
 /** Carga, recuperación y sueño por días, semanas o meses. */
 export function Carga({ w, c }: { w: DatosWhoop; c: Cargas }) {
