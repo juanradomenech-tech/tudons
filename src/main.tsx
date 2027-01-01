@@ -13,6 +13,7 @@ import { arrancarApp } from './lib/nativo';
 import { recogerVuelta, vueltaApp } from './lib/whoop';
 import { vigilarVersion } from './lib/alDia';
 import { arrancarVelo } from './lib/velo';
+import { Arriba } from './componentes/Arriba';
 import { Sincronia } from './componentes/Sincronia';
 import { Estirar } from './componentes/Estirar';
 import { ConSesion } from './lib/sesion';
@@ -38,7 +39,7 @@ function Menu() {
 }
 arrancarTema(); recogerVuelta(); arrancarApp(vueltaApp); oirAviso();
 arrancarVelo(); vigilarVersion();
-createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><ConSesion><Sincronia /><Estirar />
+createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><ConSesion><Arriba /><Sincronia /><Estirar />
   <nav className="barra"><Link to="/" className="logo" aria-label={t.portada}><Marca /><span>Tudons</span></Link><span className="menu"><Menu /></span></nav>
   <Routes><Route path="/" element={HAY_NUBE ? <Cuerpo /> : <Inicio />} /><Route path="/eventos" element={<Inicio />} /><Route path="/nuevo" element={<ConPlan que="crear"><Formulario key="nuevo" /></ConPlan>} /><Route path="/evento/:id" element={<Detalle />} /><Route path="/evento/:id/editar" element={<Formulario />} />{HAY_NUBE && <Route path="/conectores" element={<Conectores />} />}<Route path="/salidas" element={<Salidas />} /><Route path="/salida/:id" element={<Analisis />} /><Route path="/evento/:id/directo" element={<Publicar />} /><Route path="/directo/:id" element={<Directo />} /><Route path="/seguir/:id/:codigo" element={<Seguir />} /><Route path="/entrar" element={<Entrar />} /><Route path="/legal" element={<Legal />} /><Route path="/cuerpo" element={<Navigate to="/" replace />} /><Route path="/informe" element={<Informe />} /><Route path="/informe/:id" element={<Informe />} /><Route path="/perfil" element={<Perfil />} /><Route path="*" element={<Inicio />} /></Routes>
 </ConSesion></HashRouter></StrictMode>);
