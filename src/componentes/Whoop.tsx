@@ -19,7 +19,7 @@ export function ConexionWhoop() {
   if (!n || !uid || w === undefined) return null;
   const est = w?.estado, cierra = () => setAbre(null);
   const haz = async (f: () => Promise<unknown>, falla: string) => { cierra(); setE(''); setDice(''); setOcupa(true); try { await f(); } catch (x) { setE((x as Error)?.message === 'lleno' ? T.lleno : falla); setDice(''); } setOcupa(false); };
-  return <><Conector r={ref} nombre={T.titulo} bien={!!est && !est.error} estado={est ? (est.error ? T.e[est.error] : est.completo ? T.alDia(horaLocal(est.ultima / 1000)) : T.preparando) : ''} txt={T.ofrece}>
+  return <><Conector id="whoop" r={ref} nombre={T.titulo} bien={!!est && !est.error} estado={est ? (est.error ? T.e[est.error] : est.completo ? T.alDia(horaLocal(est.ultima / 1000)) : T.preparando) : ''} txt={T.ofrece}>
     {(!est || est.error === 'permiso') && <button className="b" disabled={ocupa} onClick={() => setAbre('conectar')}>{est ? T.otraVez : T.conectar}</button>}{est && <><Link className="b sec" to="/">{t.conectores.verCuerpo}</Link><button className="b texto" disabled={ocupa} onClick={() => setAbre('quitar')}>{T.desconectar}</button></>}
     {e && <p className="error" role="alert">{e}</p>}{dice && <p role="status">{dice}</p>}</Conector>
     {abre === 'conectar' && <Dialogo titulo={T.aceptoT} onCerrar={cierra}><p>{T.acepto}</p><div className="acciones"><button className="b sec" onClick={cierra}>{t.comun.cancelar}</button><button className="b" onClick={() => haz(async () => { setDice(T.yendo); await empezar(n); }, T.fallo)}>{T.aceptoB}</button></div></Dialogo>}

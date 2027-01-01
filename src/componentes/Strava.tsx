@@ -12,7 +12,7 @@ export function ConectorStrava() {
   useEffect(() => { sigue.current = true; return () => { sigue.current = false; }; }, []);
   useEffect(() => { if (!lee) return; const f = (e: BeforeUnloadEvent) => e.preventDefault(); addEventListener('beforeunload', f); return () => removeEventListener('beforeunload', f); }, [lee]);
   const elegir = async (f?: File) => { if (!f || lee) return; sigue.current = true; setLee(true); setMal(''); setC(null); try { await importarStrava(f, setC, () => sigue.current); } catch (e) { setMal(e instanceof ErrorSalida ? T.noVale : T.sitio); } setLee(false); };
-  return <Conector nombre="Strava" txt={T.txt}>
+  return <Conector id="strava" nombre="Strava" txt={T.txt}>
     {!plan.puede ? <Link className="b" to={plan.tipo === 'sinCuenta' ? '/entrar' : '/perfil'}>{t.suscripcion.importar[plan.tipo === 'sinCuenta' ? 'entrar' : 'plan']}</Link> : <div className="strava">
       <ol><li><a href={PIDE} target="_blank" rel="noreferrer">{T.pide}</a>{T.pide2}</li><li>{T.baja}</li><li>{T.elige}</li></ol>
       {c && <div role="status"><p className="c-bien">{lee ? T.va(c.hechas, c.total) : c.hechas < c.total ? T.parada(c.hechas, c.total) : T.fin}</p>{lee && <progress value={c.hechas} max={c.total || 1} aria-label={T.barra} />}<p>{T.cuenta(c)}</p>{lee && <p>{T.noCierres}</p>}</div>}

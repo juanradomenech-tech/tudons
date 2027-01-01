@@ -36,7 +36,7 @@ export function Seguir() {
   const { id, codigo } = useParams();
   return <Puerta motivo="seguir">{(n, uid, yo) => <Paso hacer={async () => { await unirse(n, id!, codigo!, uid, yo); return id!; }} />}</Puerta>;
 }
-export function Entrar() { const ir = useNavigate(); return <Puerta motivo="cuenta">{() => <Volver ir={() => ir('/perfil', { replace: true })} />}</Puerta>; }
+export function Entrar() { const ir = useNavigate(); return <Puerta motivo="cuenta">{(_n, _uid, yo) => <Volver ir={() => ir(Date.now() - yo.condiciones < 12e4 ? '/' : '/perfil', { replace: true })} />}</Puerta>; }
 function Volver({ ir }: { ir: () => void }) { useEffect(ir, []); return null; }
 export function Directo() { const { id } = useParams(); return <Puerta motivo="seguir">{(n, uid, yo) => <Carga key={id} n={n} uid={uid} yo={yo} id={id!} />}</Puerta>; }
 

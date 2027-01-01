@@ -17,10 +17,12 @@ with sync_playwright() as pw:
         ir(p, "entrar")
         if crear: p.get_by_role("button", name="Crear una cuenta").click()
         p.get_by_label("Correo electrónico").fill(c); p.locator("input[type=password]").fill(k); p.get_by_role("button", name="Crear cuenta" if crear else "Entrar", exact=True).click()
+    def cierra(p): p.get_by_role("button", name="Ahora no").click(); ir(p, "perfil")  # recién registrado: la bienvenida sale también en su otro aparato
     def nombre(p, n, datos=True):
         p.get_by_label("Nombre").fill(n); p.get_by_role("checkbox").nth(0).check()
         if datos: p.get_by_role("checkbox").nth(1).check()
-        p.get_by_role("button", name="Continuar").click(); expect(p.get_by_text(f"Has entrado como {n}")).to_be_visible()
+        p.get_by_role("button", name="Continuar").click(); d = p.get_by_role("dialog", name="Primer paso: conecta tus aparatos"); expect(d).to_contain_text(n); expect(d.get_by_role("link")).to_have_count(4); foto(p, "bienvenida"); p.wait_for_timeout(300); p.screenshot(path=str(CAP / "bienvenida.png"))
+        d.get_by_role("link", name="WHOOP").click(); w = p.locator(".conector[data-ver]"); expect(w).to_contain_text("WHOOP"); expect(w).to_be_in_viewport(); p.wait_for_timeout(500); p.screenshot(path=str(CAP / "bienvenida-2.png")); ir(p, ""); expect(d).to_be_visible(); d.get_by_role("button", name="Ahora no").click(); expect(d).to_have_count(0); p.reload(); expect(p.get_by_role("heading", name="Tu estado")).to_be_visible(); p.wait_for_timeout(1200); expect(d).to_have_count(0); ir(p, "perfil"); expect(p.get_by_text(f"Has entrado como {n}")).to_be_visible()
     def importar(p, *f): ir(p, "salidas"); p.locator("input[type=file]").first.set_input_files([F / x for x in f]); expect(p.locator(".resultados li")).to_have_count(len(f))
     try:
         # Dispositivo A: datos antes de registrarse
@@ -30,7 +32,7 @@ with sync_playwright() as pw:
         correo(a, "mal", CLAVE, True); expect(a.get_by_text("Escribe un correo válido.")).to_be_visible(); correo(a, "ana@example.com", "corta", True); expect(a.get_by_text("La contraseña debe tener")).to_be_visible(); foto(a, "1-registro")
         correo(a, "ana@example.com", CLAVE, True); foto(a, "2-nombre"); nombre(a, "Ana"); guardado(a); foto(a, "3-perfil")
         # Dispositivo B: entra y lo ve todo
-        c = disp(); pasar(a, c); correo(c, "ana@example.com", "otra-clave-mala"); expect(c.get_by_text("El correo o la contraseña no son correctos.")).to_be_visible(); correo(c, "ana@example.com", CLAVE); expect(c.get_by_text("Has entrado como Ana")).to_be_visible()
+        c = disp(); pasar(a, c); correo(c, "ana@example.com", "otra-clave-mala"); expect(c.get_by_text("El correo o la contraseña no son correctos.")).to_be_visible(); correo(c, "ana@example.com", CLAVE); expect(c.get_by_role("dialog", name="Primer paso")).to_be_visible(); cierra(c); expect(c.get_by_text("Has entrado como Ana")).to_be_visible()
         expect(c.get_by_label("Peso")).to_have_value("70,5"); ir(c, "eventos"); expect(c.locator(".tarjeta")).to_contain_text("Mi marcha"); ir(c, "salidas"); expect(c.locator(".tarjeta")).to_have_count(1); c.locator(".tarjeta").click(); expect(c.locator(".cab")).to_contain_text("Vatios medios")
         # Con el evento abierto en B, un punto añadido en A aparece sin recargar
         ir(c, "eventos"); c.locator(".tarjeta a, a.tarjeta").first.click(); expect(c.locator("h1")).to_have_text("Mi marcha"); ir(a, "eventos"); a.locator(".tarjeta a, a.tarjeta").first.click(); a.get_by_role("button", name="Añadir punto").click(); d0 = a.get_by_role("dialog"); d0.get_by_label("Nombre").fill("Fuente nueva"); d0.get_by_label("Kilómetro").fill("1"); d0.get_by_role("button", name="Guardar").click(); expect(a.locator(".col-listas .ruta")).to_contain_text("Fuente nueva"); a.wait_for_timeout(2500); pasar(a, c)
@@ -41,7 +43,7 @@ with sync_playwright() as pw:
         ir(c, "eventos"); c.locator(".tarjeta").click(); c.get_by_role("button", name="Borrar", exact=True).click(); c.get_by_role("dialog").get_by_role("button", name="Borrar").click(); expect(c.get_by_text("Todavía no tienes eventos")).to_be_visible(); importar(c, "reloj.fit"); guardado(c)
         pasar(c, a); a.reload(); guardado(a); ir(a, "eventos"); expect(a.locator(".tarjeta")).to_have_count(0); ir(a, "salidas"); expect(a.locator(".tarjeta")).to_have_count(1); expect(a.locator(".tarjeta")).to_contain_text("Con Marta"); a.locator(".tarjeta").click(); expect(a.locator(".fuentes li")).to_have_count(2); expect(a.locator(".nota").get_by_role("button", name="8", exact=True)).to_have_attribute("aria-pressed", "true"); expect(a.locator(".nota").get_by_role("button", name="Muy bien")).to_have_attribute("aria-pressed", "true")
         # Dispositivo C: ya tenía la misma salida y otra más. Se unen sin duplicar.
-        d = disp(); importar(d, "reloj.fit", "rodillo.fit"); pasar(a, d); correo(d, "ana@example.com", CLAVE); expect(d.get_by_text("Has entrado como Ana")).to_be_visible(); guardado(d); ir(d, "salidas"); expect(d.locator(".tarjeta")).to_have_count(2); pasar(d, a); a.reload(); guardado(a); ir(a, "salidas"); expect(a.locator(".tarjeta")).to_have_count(2)
+        d = disp(); importar(d, "reloj.fit", "rodillo.fit"); pasar(a, d); correo(d, "ana@example.com", CLAVE); cierra(d); expect(d.get_by_text("Has entrado como Ana")).to_be_visible(); guardado(d); ir(d, "salidas"); expect(d.locator(".tarjeta")).to_have_count(2); pasar(d, a); a.reload(); guardado(a); ir(a, "salidas"); expect(a.locator(".tarjeta")).to_have_count(2)
         # Otra forma de entrar en la misma cuenta
         ir(d, "perfil"); d.get_by_role("button", name="Añadir Móvil").click(); g = d.get_by_role("dialog"); g.get_by_label("Número de móvil").fill("600000077"); g.get_by_role("button", name="Enviar código").click(); g.get_by_label("Código de 6 cifras").wait_for()
         cod = "123456" if not EMU else [x["code"] for x in json.load(urllib.request.urlopen("http://127.0.0.1:9099/emulator/v1/projects/demo-tudons/verificationCodes"))["verificationCodes"] if x["phoneNumber"] == "+34600000077"][-1]
