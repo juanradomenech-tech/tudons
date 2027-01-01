@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright, expect
 R = pathlib.Path(__file__).parent.parent / "fit-web"; URL = "http://localhost:" + (sys.argv[2] if len(sys.argv) > 2 else "4173") + "/"; expect.set_options(timeout=20000)
 METE = """async () => { for (const { name } of await indexedDB.databases()) { if (name !== 'tudons-salidas') continue; const d = await new Promise((r) => { const q = indexedDB.open(name); q.onsuccess = () => r(q.result); }), o = d.transaction('salidas', 'readwrite').objectStore('salidas'), l = await new Promise((r) => { const q = o.getAll(); q.onsuccess = () => r(q.result); }), x = l.find((y) => y?.resumen); for (let m = 1; m < 200; m++) { if (m % 7 === 3) continue; const z = structuredClone(x); z.id = 'u' + m; z.inicio = Date.now() / 1000 - m * 86400; z.resumen.wNorm = 170 + (m % 5) * 5; z.resumen.marcha = 3600 * (1 + (m % 3) * 0.4); z.resumen.mejores = { ...z.resumen.mejores, 1200: m === 2 ? 300 : 170 + (m % 5) * 3 }; o.put(z, z.id); } await new Promise((r) => (o.transaction.oncomplete = r)); } }"""
 with sync_playwright() as pw:
-    b = pw.chromium.launch(); fallos = []; c = b.new_context(locale="es-ES", timezone_id="Europe/Madrid", viewport={"width": 390, "height": 844}, device_scale_factor=2); p = c.new_page()
+    b = pw.chromium.launch(); fallos = []; c = b.new_context(locale="es-ES", timezone_id="Europe/Madrid", viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True); p = c.new_page()
     p.on("pageerror", lambda e: fallos.append(str(e))); p.route(re.compile("openfreemap"), lambda r: r.abort())
     ancho = lambda: p.evaluate("document.documentElement.scrollWidth > innerWidth")
     p.goto(URL); p.evaluate("([n]) => { localStorage.setItem('tudons-nube', n); sessionStorage.setItem('tudons-sesion', 'u1'); }", [json.dumps({"ajustes": {"indice": {"p": {"corazon": 1, "recuperacion": 1, "constantes": 1, "sueno": 1, "carga": 1}, "e": {"forma": 1, "fatiga": 1, "frescura": 1, "pasos": 1, "esfuerzo": 1}, "sube": 10, "baja": 25, "resta": 4, "tope": 12}}, "usuarios": {"u1": {"nombre": "Ana", "condiciones": 1}}})])
@@ -25,5 +25,13 @@ with sync_playwright() as pw:
     for n, ruta, d, w in (("2026", "#/informe", None, 393), ("2026x", "#/informe/2026", None, 1280), ("ene", "#/informe/2027-01", dt.datetime(2027, 1, 20, 10), 393), ("t1", "#/informe/2027-T1", dt.datetime(2027, 4, 2, 10), 393), ("porta", "#/", None, 393)):
         p.goto(URL + ruta); pon(d); p.set_viewport_size({"width": w, "height": 900}); p.reload(); p.wait_for_timeout(3000); print(n, ancho(), p.locator("h1").inner_text()); assert "NaN" not in p.locator("main").inner_text() and "undefined" not in p.locator("main").inner_text()
         if n == "porta": p.locator(".itu").first.screenshot(path=sys.argv[1] + "/inf-porta.png"); continue
+        if n == "2026":
+            # El dedo recorre los meses y los días
+            cdp = c.new_cdp_session(p)
+            for sel, pide in ((".inf-g .inf-b", "Noviembre"), (".itu .inf-b", None)):
+                o = p.locator(sel); o.scroll_into_view_if_needed(); p.evaluate("(s) => scrollBy(0, document.querySelector(s).getBoundingClientRect().top - 300)", sel); q = o.bounding_box(); txt = p.locator(sel.split(" ")[0] + " .inf-sel").last; antes = txt.inner_text(); yy = q["y"] + 60
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": q["x"] + 20, "y": yy}]})
+                for k in range(1, 11): cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": q["x"] + 20 + (q["width"] * 10.5 / 12 - 20) * k / 10, "y": yy}]})
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); p.wait_for_timeout(200); print(antes, "->", txt.inner_text()); assert txt.inner_text() != antes and (not pide or pide in txt.inner_text())
         p.screenshot(path=f"{sys.argv[1]}/inf-{n}.png", full_page=True)
     print("ok", fallos)

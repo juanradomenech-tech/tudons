@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type PointerEvent, type ReactNode } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Dato } from '../componentes/Dato';
 import { useCargas } from '../componentes/Forma';
@@ -40,20 +40,25 @@ function Hoja({ x }: { x: Datos }) {
     {!p.curso && <section className="bloque"><h2>{T.sigue}</h2><div className="inf-t"><p>{p.tipo === 'anio' ? T.sigueT.anio(String(y + 1)) : T.sigueT.otro}</p></div></section>}
     <p className="ayuda inf-nota">{T.nota}</p></>;
 }
+/** El dedo recorre las barras y deja elegida la última; el ratón enseña la que pisa y, al salir, vuelve a la elegida. */
+function useRecorre(claves: string[], inicial: string) {
+  const [sel, setSel] = useState(inicial), [sobre, setSobre] = useState<string | null>(null), cual = (e: PointerEvent<HTMLElement>) => { const q = e.currentTarget.getBoundingClientRect(); return claves[Math.max(0, Math.min(claves.length - 1, Math.floor(((e.clientX - q.left) / q.width) * claves.length)))]; };
+  return { es: sobre ?? sel, setSel, toca: { onPointerDown: (e: PointerEvent<HTMLElement>) => setSel(cual(e)), onPointerMove: (e: PointerEvent<HTMLElement>) => { if (e.pointerType === 'mouse') setSobre(cual(e)); else if (e.buttons) setSel(cual(e)); }, onPointerLeave: () => setSobre(null) } };
+}
 /** La media del periodo en la bola, y debajo sus días (o sus semanas, si son muchos). */
 function Indice({ i, p }: { i: NonNullable<Datos['indice']>; p: Datos['p'] }) {
   const v = i.partes, cu = (['corazon', 'recuperacion', 'constantes'] as const).flatMap((k) => (v[k] ? [v[k]!] : [])), sem = i.dias.length > 45, g = new Map<string, number[]>(); for (const d of i.dias) { const n = num(d.dia), k = sem ? new Date((n - ((new Date(n * 864e5).getUTCDay() + 6) % 7)) * 864e5).toISOString().slice(0, 10) : d.dia; g.set(k, [...(g.get(k) ?? []), d.v]); }
-  const l = [...g].map(([dia, q]) => ({ dia, v: Math.round(q.reduce((a, b) => a + b, 0) / q.length) })), or = PARTES.filter((k) => v[k] !== undefined).sort((a, b) => v[b]! - v[a]!), a = or[0], z = or[or.length - 1], [sel, setSel] = useState<string | null>(null), s = l.find((d) => d.dia === sel);
+  const l = [...g].map(([dia, q]) => ({ dia, v: Math.round(q.reduce((a, b) => a + b, 0) / q.length) })), or = PARTES.filter((k) => v[k] !== undefined).sort((a, b) => v[b]! - v[a]!), a = or[0], z = or[or.length - 1], { es, setSel, toca } = useRecorre(l.map((d) => d.dia), l[l.length - 1].dia), s = l.find((d) => d.dia === es) ?? l[l.length - 1];
   return <section className="itu"><h2>{T.indice}</h2><div className="itu-c inf-i"><Bola v={i.media} capas={{ carga: v.carga, sueno: v.sueno, ...(cu.length ? { cuerpo: cu.reduce((q, b) => q + b, 0) / cu.length } : {}) }} />
     <div className="itu-n"><span className="fecha">{T.media}</span><strong className="oculto">{i.media}<small>/100</small></strong><b>{t.indiceT.b[banda(i.media)]}</b><p>{num(i.desde) - num(p.a) > 3 ? T.desde(dm(i.desde), i.n) : T.dias(i.n)}</p>{i.antes !== null && <p>{T.antes(i.media - i.antes)}</p>}</div>
     <dl className="inf-dos"><div><dt>{T.mejor}</dt><dd>{i.mejor.v}</dd><dd className="d">{mayus(f(i.mejor.dia, { weekday: 'long', day: 'numeric', month: 'long' }))}</dd></div><div><dt>{T.peor}</dt><dd>{i.peor.v}</dd><dd className="d">{mayus(f(i.peor.dia, { weekday: 'long', day: 'numeric', month: 'long' }))}</dd></div></dl></div>
-    <p className="inf-sel" aria-live="polite">{s ? <>{sem ? T.sem(dm(s.dia)) : mayus(f(s.dia, { weekday: 'long', day: 'numeric', month: 'long' }))}: <b>{s.v}</b></> : T.sobre(i.sobre, i.n)}</p>
-    <ol className="inf-b" style={{ ['--raya' as string]: `${HABITUAL}%` }} data-raya="">{l.map((d) => <li key={d.dia}><button type="button" aria-pressed={d.dia === sel} aria-label={`${dm(d.dia)}: ${d.v}`} onClick={() => setSel(d.dia === sel ? null : d.dia)}><i style={{ height: `${d.v}%` }} /></button></li>)}</ol><p className="inf-ejes"><span>{f(l[0].dia, { day: 'numeric', month: 'short' })}</span><span>{f(i.dias[i.dias.length - 1].dia, { day: 'numeric', month: 'short' })}</span></p>
+    <p className="inf-sel">{T.sobre(i.sobre, i.n)}</p><p className="inf-sel" aria-live="polite">{sem ? T.sem(dm(s.dia)) : mayus(f(s.dia, { weekday: 'long', day: 'numeric', month: 'long' }))}: <b>{s.v}</b></p>
+    <ol className="inf-b" style={{ ['--raya' as string]: `${HABITUAL}%` }} data-raya="" {...toca}>{l.map((d) => <li key={d.dia}><button type="button" aria-pressed={d === s} aria-label={`${dm(d.dia)}: ${d.v}`} onClick={() => setSel(d.dia)}><i style={{ height: `${d.v}%` }} /></button></li>)}</ol><p className="inf-ejes"><span>{f(l[0].dia, { day: 'numeric', month: 'short' })}</span><span>{f(i.dias[i.dias.length - 1].dia, { day: 'numeric', month: 'short' })}</span></p>
     <p className="ayuda">{sem ? T.porSemana : T.porDia}</p>{or.length > 1 && v[a]! - v[z]! >= 3 && <p className="inf-f">{T.fuerte(t.indiceT.p[a].toLowerCase(), v[a]!, t.indiceT.p[z].toLowerCase(), v[z]!)}</p>}</section>;
 }
 function Barras({ x }: { x: Datos }) {
-  const l = x.barras, may = l.reduce((a, b) => (b.km > a.km ? b : a), l[0]), [sel, setSel] = useState<string | null>(null), s = l.find((b) => b.a === sel) ?? may, k = x.p.tipo; if (!may?.km) return null; const n = (d: string) => (k === 'anio' ? mayus(f(d, { month: 'long' })) : k === 'trimestre' ? T.sem(dm(d)) : mayus(f(d, { weekday: 'long', day: 'numeric', month: 'long' })));
-  return <div className="inf-g"><h3>{T.barras[k]}</h3><p className="inf-sel" aria-live="polite">{n(s.a)}: <b>{ent(s.km)} km</b>, {T.subida(ent(s.m))}</p><ol className="inf-b">{l.map((b) => <li key={b.a}><button type="button" aria-pressed={b === s} aria-label={`${n(b.a)}: ${ent(b.km)} km`} onClick={() => setSel(b.a)}><i style={{ height: `${(b.km / may.km) * 100}%` }} /></button>{k === 'anio' && <small>{f(b.a, { month: 'narrow' })}</small>}</li>)}</ol>{k !== 'anio' && <p className="inf-ejes"><span>{f(l[0].a, { day: 'numeric', month: 'short' })}</span><span>{f(x.p.b, { day: 'numeric', month: 'short' })}</span></p>}</div>;
+  const l = x.barras, may = l.reduce((a, b) => (b.km > a.km ? b : a), l[0]), { es, setSel, toca } = useRecorre(l.map((b) => b.a), may?.a ?? ''), s = l.find((b) => b.a === es) ?? may, k = x.p.tipo; if (!may?.km) return null; const n = (d: string) => (k === 'anio' ? mayus(f(d, { month: 'long' })) : k === 'trimestre' ? T.sem(dm(d)) : mayus(f(d, { weekday: 'long', day: 'numeric', month: 'long' })));
+  return <div className="inf-g"><h3>{T.barras[k]}</h3><p className="inf-sel" aria-live="polite">{n(s.a)}: <b>{ent(s.km)} km</b>, {T.subida(ent(s.m))}</p><ol className="inf-b" {...toca}>{l.map((b) => <li key={b.a}><button type="button" aria-pressed={b === s} aria-label={`${n(b.a)}: ${ent(b.km)} km`} onClick={() => setSel(b.a)}><i style={{ height: `${(b.km / may.km) * 100}%` }} /></button>{k === 'anio' && <small>{f(b.a, { month: 'narrow' })}</small>}</li>)}</ol>{k !== 'anio' && <p className="inf-ejes"><span>{f(l[0].a, { day: 'numeric', month: 'short' })}</span><span>{f(x.p.b, { day: 'numeric', month: 'short' })}</span></p>}</div>;
 }
 /** Una hazaña: la cifra, qué es y cuándo. Si sale de una salida, lleva a ella. */
 function Una({ z }: { z: Hazana }) {
