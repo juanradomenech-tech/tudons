@@ -18,7 +18,7 @@ import { cuenta, hayIA, lee, type Hay } from '../lib/ia';
 import { indices } from '../lib/indiceTudons';
 import type { Simula } from '../lib/planes';
 import { comentarSalida, guardarPico, leerCiclista, quitarComentarioSalida } from '../lib/salidas';
-import { guardarTension } from '../lib/tension';
+import { guardarTension, tramo } from '../lib/tension';
 import { useSesion } from '../lib/sesion';
 import type { DatosWhoop } from '../lib/whoop';
 const T = t.pregunta;
@@ -64,7 +64,7 @@ function Charla({ w, c, modo, mano, onCerrar: quita }: { w: DatosWhoop | null | 
   const olvida = async (x: Turno) => { const { a, t: k } = x.g!; try { await (a.tipo === 'salida' ? quitarComentarioSalida(a.id, k) : quitarComentarioEvento(a.id, k)); hanLlegado(); pon(charla.map((z) => (z.id === x.id ? { ...z, g: { ...z.g!, como: 'quitado' } } : z))); } catch { /* sigue guardado */ } };
   const apunta = async (x: Turno, de: 'whoop' | 'brazo' | null) => {
     const v = x.r!.tension!, y = `${v.s}/${v.d}`, dice = (parrafos: string[]) => pon([...charla.map((z) => (z.id === x.id ? { ...z, cerrada: true } : z)), { id: ++n, q: de ? t.tension.de[de] : t.tension.no, r: { tema: 'tension', parrafos, plan: [], sim: null, contexto: '' }, ia: '' }]);
-    if (!de) return dice([T.mover.nada]); try { await guardarTension({ dia: hoyIso(), ...v, de }); c.cargar(); dice([t.tension.hecho(y), t.tension.repite]); } catch { dice([t.tension.fallo]); }
+    if (!de) return dice([T.mover.nada]); try { await guardarTension({ dia: hoyIso(), ...v, de }); c.cargar(); const q = t.tension.que[tramo(v)]; dice([t.tension.hecho(y), `${q[0]}. ${q[1]}`, t.tension.fuente]); } catch { dice([t.tension.fallo]); }
   };
   /** Solo aquí se cambia un evento, y solo porque la persona ha pulsado. */
   const resuelve = async (x: Turno, si: boolean) => {

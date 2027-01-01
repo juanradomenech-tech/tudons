@@ -3,9 +3,16 @@ import { guardarCiclista, leerCiclista } from './salidas';
 export type Toma = NonNullable<Ciclista['tension']>[number];
 /** Un número o un intervalo, como lo enseña WHOOP: «115-121» vale 118. null si no puede ser. */
 export function leeTension(x: string): number | null { const m = /^\s*(\d{2,3})(?:\s*[-–a]\s*(\d{2,3}))?\s*$/.exec(x); if (!m) return null; const a = Number(m[1]), b = m[2] ? Number(m[2]) : a, v = Math.round((a + b) / 2); return b >= a && v >= 30 && v <= 260 ? v : null; }
-/** Extremos del semicírculo. Son solo los límites del dibujo: no dicen qué es bueno o malo. */
+/** Extremos del semicírculo. */
 export const ESCALA = { s: [80, 200], d: [40, 120] } as const;
 export const enEscala = (k: 's' | 'd', v: number) => Math.max(0.03, Math.min(1, (v - ESCALA[k][0]) / (ESCALA[k][1] - ESCALA[k][0])));
+export type Tramo = 'urgente' | 'hta' | 'elevada' | 'buena' | 'baja';
+/** Cortes fuera de la consulta (guía ESC 2024): 120/70 y 135/85. El de 180/110 pide repetir y consultar ya. Por debajo de 90/60 se suele llamar baja. */
+export const CORTES = { s: { baja: 90, elevada: 120, hta: 135, urgente: 180 }, d: { baja: 60, elevada: 70, hta: 85, urgente: 110 } } as const;
+/** Manda la cifra que caiga en el tramo más alto. Dice dónde cae una lectura, no si alguien tiene hipertensión. */
+export function tramo({ s, d }: { s: number; d: number }): Tramo { for (const k of ['urgente', 'hta', 'elevada'] as const) if (s >= CORTES.s[k] || d >= CORTES.d[k]) return k; return s < CORTES.s.baja || d < CORTES.d.baja ? 'baja' : 'buena'; }
+/** Dónde va cada color en el arco, de 0 a 1 en horizontal. */
+export function degradado(k: 's' | 'd'): { x: number; c: 'verde' | 'ambar' | 'rojo' }[] { const C = CORTES[k], x = (v: number) => (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, (v - ESCALA[k][0]) / (ESCALA[k][1] - ESCALA[k][0]))))) / 2; return [{ x: x(C.baja), c: 'verde' }, { x: x(C.elevada), c: 'verde' }, { x: x(C.hta), c: 'ambar' }, { x: x((C.hta + C.urgente) / 2), c: 'rojo' }]; }
 /** «Mi tensión es 135/85», «presión de 13,5 y 8,5» o «135 de alta y 85 de baja». null si no la dice. */
 export function diceTension(q: string): { s: number; d: number } | null {
   if (!/\b(tension|presion)\b/.test(q)) return null; const m = /(\d{1,3}(?:[.,]\d)?)(?: de (?:alta|maxima|sistolica))?\s*(?:\/|-| y | sobre | con | por )\s*(?:de )?(\d{1,3}(?:[.,]\d)?)/.exec(q); if (!m) return null; const n = (x: string) => { const v = Number(x.replace(',', '.')); return Math.round(v < 30 ? v * 10 : v); }, s = n(m[1]), d = n(m[2]); return s >= 60 && s <= 260 && d >= 30 && d < s ? { s, d } : null;

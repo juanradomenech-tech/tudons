@@ -312,3 +312,5 @@ dialog.charla, dialog.charla:focus-visible { outline: 0; } dialog.charla { posit
 @media (min-width: 960px) { .rutas .mapa { height: 560px; } }
 .itu-t > .arcos { width: 100%; max-width: 480px; margin: 10px auto 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 359px) { .ch h2 .bola { display: none; } }
+.itu-t { --t-verde: #4cc384; --t-ambar: #ffb840; --t-rojo: #f0503f; } .arcos [data-k^=ten-] .td-p { stroke-width: 3.5; } .arcos [data-k^=ten-] .td-m p { margin: 4px 0 0; font-size: .88rem; color: var(--b70); } .itu-t > .ten-q { flex: 1 1 100%; gap: 6px; margin-top: 8px; } .ten-q h3 { margin: 0; font-size: 1.35rem; } .ten-q p { margin: 0; line-height: 1.5; } .ten-q small { color: var(--b70); font-size: .88rem; }
+[data-tema=dia] .arcos .td-g { filter: url(#sv); }

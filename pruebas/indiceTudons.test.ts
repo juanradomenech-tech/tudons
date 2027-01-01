@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { banda, indices, recetaBuena, type Receta } from '../src/lib/indiceTudons';
-import { diceTension, enEscala, leeTension, sueleTension, type Toma } from '../src/lib/tension';
+import { degradado, diceTension, enEscala, leeTension, sueleTension, tramo, type Toma } from '../src/lib/tension';
 import type { Carga } from '../src/lib/forma';
 import type { DatosWhoop, DiaWhoop } from '../src/lib/whoop';
 /** Inventada: la de verdad no está en el código. */
@@ -24,6 +24,7 @@ describe('Índice Tudons', () => {
 });
 describe('tensión', () => {
   it('entiende la tensión dicha en la charla', () => { for (const x of ['mi tension es 135/85', 'actualiza con esta presion: 135 / 85', 'tension 13,5 y 8,5', 'tengo la tension a 135 de alta y 85 de baja']) expect(diceTension(x)).toEqual({ s: 135, d: 85 }); for (const x of ['como tengo la tension', 'manana 135/85', 'tension 85/135', 'presion de las ruedas 7 y 8']) expect(diceTension(x)).toBeNull(); expect(enEscala('s', 140)).toBe(0.5); expect(enEscala('d', 300)).toBe(1); });
+  it('dice en qué tramo cae: manda la cifra peor', () => { const q = (s: number, d: number) => tramo({ s, d }); expect([q(115, 65), q(119, 70), q(134, 84), q(135, 60), q(110, 85), q(180, 80), q(120, 110), q(85, 65), q(100, 55), q(125, 55)]).toEqual(['buena', 'elevada', 'elevada', 'hta', 'hta', 'urgente', 'urgente', 'baja', 'baja', 'elevada']); for (const k of ['s', 'd'] as const) { const x = degradado(k).map((z) => z.x); expect(x).toEqual([...x].sort((a, b) => a - b)); expect(x[0] > 0 && x[3] < 1).toBe(true); } });
   it('lee números e intervalos', () => { expect(leeTension('118')).toBe(118); expect(leeTension('115-121')).toBe(118); expect(leeTension(' 70 – 76 ')).toBe(73); for (const x of ['', 'abc', '121-115', '999', '12']) expect(leeTension(x)).toBeNull(); });
   it('lo habitual no mezcla aparatos ni cuenta la última', () => { const l: Toma[] = Array.from({ length: 9 }, (_, k) => ({ dia: `d${k}`, s: k ? 120 : 150, d: 80, de: 'whoop' })); expect(sueleTension(l)).toEqual({ s: 120, d: 80 }); expect(sueleTension([{ ...l[0], de: 'brazo' }, ...l.slice(1)])).toBeNull(); });
 });
