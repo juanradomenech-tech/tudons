@@ -18,10 +18,12 @@ def ola(y): return f"M0 {y}C90 {y - 26} 170 {y - 26} {C} {y}S422 {y + 26} 512 {y
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="n" cx=".34" cy=".24" r=".85"><stop offset="0" stop-color="#7d7d7d"/><stop offset=".32" stop-color="#333"/><stop offset="1" stop-color="#121212"/></radialGradient><radialGradient id="s" cx=".34" cy=".22" r=".95"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient><radialGradient id="d" cx=".3" cy=".25" r=".95"><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#cfcfcf"/></radialGradient><clipPath id="c"><circle cx="{C}" cy="{C}" r="{S}"/></clipPath></defs><circle cx="{C}" cy="{C}" r="{S}" fill="url(#n)"/><g clip-path="url(#c)" stroke="#0b0b0b" stroke-width="8"><path d="{ola(178)}" fill="#f4f4f4"/><path d="{ola(272)}" fill="#6cc5ff"/><path d="{ola(366)}" fill="#ff671f"/></g><circle cx="{C}" cy="{C}" r="{S}" fill="url(#s)"/><g transform="{giro}"><circle cx="{C}" cy="{C}" r="125" fill="url(#d)" stroke="#0b0b0b" stroke-width="16"/></g><g transform="{gira8}">{ocho}</g><ellipse cx="143" cy="89" rx="37" ry="15" fill="#fff" opacity=".5" transform="rotate(-42 143 89)"/></svg>'''
 # En la web, la bola sola: sin borde ni fondo y hasta el filo. Apple no admite iconos transparentes, así que en el iPhone va sobre gris, para que la bola contraste (Juanra, 1-1-2027).
 suelta = svg.replace('viewBox="0 0 512 512"', f'viewBox="{C - S} {C - S} {2 * S} {2 * S}"'); (R / "public/icono.svg").write_text(suelta)
+# En el iPhone, la bola un 10 % más pequeña, con más aire alrededor (Juanra, 1-1-2027).
+L = 512 / .9; chica = svg.replace('viewBox="0 0 512 512"', f'viewBox="{C - L / 2:.2f} {C - L / 2:.2f} {L:.2f} {L:.2f}"')
 with sync_playwright() as pw:
     n = pw.chromium.launch(); q = n.new_page(viewport={"width": 1024, "height": 1024})
     def foto(x, fondo): q.set_content(f"<style>*{{margin:0}}body{{background:{fondo}}}svg{{display:block;width:1024px}}</style>{x}"); return Image.open(io.BytesIO(q.screenshot(omit_background=True)))
-    im, sola = foto(svg, GRIS).convert("RGB"), foto(suelta, "transparent").convert("RGBA")
+    im, sola = foto(chica, GRIS).convert("RGB"), foto(suelta, "transparent").convert("RGBA")
 for s in (192, 512): sola.resize((s, s), Image.LANCZOS).save(R / f"public/icono-{s}.png", optimize=True)
 im.resize((180, 180), Image.LANCZOS).save(R / "public/icono-180.png", optimize=True)
 im.save(R / "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png", optimize=True)
