@@ -2,6 +2,7 @@ import { desempaquetarRecorrido, empaquetar, ErrorSalida, type Ciclista } from '
 import { borrados, hanLlegado, olvidarBorrados } from './cambios';
 import { desdeBase64, enBase64 } from './base64';
 import { borrarEvento, guardarEvento, leerEventos, vaciarEventos, type Evento } from './eventos';
+import { iguales, unir } from './comentarios';
 import type { Nube, Rutas } from './nube';
 import { aplicarSalida, borrarSalida, fijarNota, guardarCiclista, leerCiclista, leerOriginal, leerSalidas, vaciarSalidas, type FichaSalida } from './salidas';
 
@@ -32,7 +33,8 @@ async function sinc(n: Nube, uid: string) {
   for (const [id, r] of Object.entries(re)) {
     const l = evs.get(id);
     if (r.borrado) { if (l && (l.mod ?? 1) <= r.t) { await borrarEvento(id, true); evs.delete(id); llegan = true; } }
-    else if (!l || (l.mod ?? 1) < r.t) { const e = JSON.parse(r.d!); await guardarEvento({ ...e, recorrido: desempaquetarRecorrido(e.recorrido) } as Evento, r.t); evs.delete(id); llegan = true; }
+    else if (!l || (l.mod ?? 1) < r.t) { const e = JSON.parse(r.d!), c = unir(e.comentarios, l?.comentarios), mas = !iguales(c, e.comentarios), v = { ...e, ...(c ? { comentarios: c } : {}), recorrido: desempaquetarRecorrido(e.recorrido) } as Evento; await guardarEvento(v, mas ? r.t + 1 : r.t); if (mas) evs.set(id, { ...v, mod: r.t + 1 }); else evs.delete(id); llegan = true; }
+    else if (r.d && l.mod !== r.t) { const c = unir(l.comentarios, JSON.parse(r.d).comentarios); if (!iguales(c, l.comentarios)) { const v = { ...l, comentarios: c }; await guardarEvento(v, l.mod ?? 1); evs.set(id, v); llegan = true; } }
   }
   for (const [id, e] of evs) { const m = e.mod ?? 1; if (!re[id] || re[id].t < m) sube[`${base}/eventos/${id}`] = { t: m, d: JSON.stringify({ ...e, mod: undefined, recorrido: empaquetar(e.recorrido) }) }; }
 
@@ -64,6 +66,8 @@ async function sinc(n: Nube, uid: string) {
     // La nota nunca se pierde: un dispositivo que importa la salida de Garmin después de ponerla en otro la tiene más nueva, pero sin nota.
     if (rf?.nota && !s.nota) { s.nota = rf.nota; await fijarNota(s.id, rf.nota, m); hanLlegado(); }
     else if (rf && s.nota && !rf.nota) { m = Math.max(m, r!.t + 1); await fijarNota(s.id, s.nota, m); }
+    // Los comentarios se suman: lo dicho en un aparato no borra lo dicho en otro.
+    else if (rf?.nota && s.nota) { const c = unir(s.nota.c, rf.nota.c), aqui2 = !iguales(c, s.nota.c), alli = !iguales(c, rf.nota.c); if (alli) m = Math.max(m, r!.t + 1); if (aqui2 || alli) { s.nota = { ...s.nota, c }; await fijarNota(s.id, s.nota, m); hanLlegado(); } }
     if (r && r.t >= m) continue;
     const hay = new Set<string>(rf?.grabaciones.map((g) => g.id) ?? []);
     for (const g of s.grabaciones) if (!hay.has(g.id) && !g.garmin) { const o = await leerOriginal(g.id); if (o && !(await n.leer<string>(`cuentaArchivos/${uid}/${g.id}`))) await n.poner({ [`cuentaArchivos/${uid}/${g.id}`]: enBase64(o) }); }

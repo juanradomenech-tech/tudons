@@ -2,11 +2,13 @@ import { comparteArchivo, enviarArchivo } from '../lib/nativo';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { buscarPuertos, crearGpx, enKm, horaDePaso, META, repartirTiempo, segundosHastaCorte, type PuntoRecorrido } from '@tudons/core';
+import { Comentarios } from '../componentes/Comentarios';
+import { vivos } from '../lib/comentarios';
 import { HAY_NUBE } from '../lib/nube';
 import { alLlegar } from '../lib/cambios';
 import { t } from '../i18n/es';
 import { crono, duracion, ent, fechaLarga, horasMin, horaZona, hoyIso, km1, pct } from '../lib/formato';
-import { borrarEvento, cuentaDesde, guardarEvento, leerEvento, nuevoId, type Evento } from '../lib/eventos';
+import { borrarEvento, cuentaDesde, guardarEvento, leerEvento, nuevoId, type Evento, quitarComentarioEvento } from '../lib/eventos';
 import { useSimulacion } from '../lib/useSimulacion';
 import { Perfil } from '../componentes/Perfil';
 import { FormPunto } from '../componentes/FormPunto';
@@ -51,9 +53,9 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
   const franja = mt && <Franja z={mt} dist={r.distanciaKm} zona={ev.zona} km={km} onKm={setKm} />;
   const marcha = simula && d ? { km: d.km, viejo: d.estado === 'sinSenal' } : null;
 
-  const guardar = async (n: Evento) => { try { const u = await leerEvento(n.id); await guardarEvento({ ...n, nube: u ? u.nube : n.nube }); setEv((await leerEvento(n.id)) ?? n); setFallo(false); } catch { setFallo(true); } };
+  const guardar = async (n: Evento) => { try { const u = await leerEvento(n.id); await guardarEvento({ ...n, nube: u ? u.nube : n.nube, comentarios: u ? u.comentarios : n.comentarios }); setEv((await leerEvento(n.id)) ?? n); setFallo(false); } catch { setFallo(true); } };
   const ponPuntos = (puntos: PuntoRecorrido[]) => { setPunto(null); guardar({ ...ev, puntos: puntos.sort((a, b) => a.km - b.km) }); };
-  const duplicar = async () => { const c = { ...ev, nube: undefined, id: nuevoId(), nombre: t.evento.copia(ev.nombre) }; try { await guardarEvento(c); ir(`/evento/${c.id}/editar`); } catch { setFallo(true); } };
+  const duplicar = async () => { const c = { ...ev, nube: undefined, comentarios: undefined, id: nuevoId(), nombre: t.evento.copia(ev.nombre) }; try { await guardarEvento(c); ir(`/evento/${c.id}/editar`); } catch { setFallo(true); } };
   const exportar = () => {
     enviarArchivo(new File([crearGpx(ev.nombre, r, ev.puntos, (k) => enKm(r, k))], `${ev.nombre.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'recorrido'}.gpx`, { type: 'application/gpx+xml' })).catch(() => setFallo(true));
   };
@@ -89,6 +91,7 @@ function Vista({ ev, setEv }: { ev: Evento; setEv: (e: Evento) => void }) {
       {!hecho && !ev.ejemplo && <Meteo ev={ev} />}
       {come && <Comida ev={ev} m={come} onBuscar={() => setLug(true)} onKm={(k) => { setKm(k); document.querySelector('.perfil')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }} />}
       {HAY_NUBE && <section className="banda compartir"><h2>{t.directo.titulo}</h2><p>{t.directo.ofrece}</p><Link className="b" to={ev.nube ? `/directo/${ev.nube}` : `/evento/${ev.id}/directo`}>{ev.nube ? t.directo.abrir : t.directo.compartir}</Link></section>}
+      {!!vivos(ev.comentarios).length && <section className="banda"><h2>{t.comentarios.titulo}</h2><Comentarios l={ev.comentarios} onQuita={async (k) => { await quitarComentarioEvento(ev.id, k); setEv((await leerEvento(ev.id)) ?? ev); }} /></section>}
       {fallo && <p className="error hueco" role="alert">{t.form.e.guardar}</p>}
 
       <section className="banda" aria-label={t.evento.perfil}>

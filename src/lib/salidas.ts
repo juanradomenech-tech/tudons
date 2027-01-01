@@ -1,3 +1,4 @@
+import { conComentario, sinComentario, unir, type Comentario } from './comentarios';
 import { clear, createStore, del, get, set, values } from 'idb-keyval';
 import { desempaquetar, ErrorSalida, ftpEstimado, leerSalida, mismaSalida, ponerPulso, recorridoDe, resumir, valorGrabacion, VERSION_CALCULO, type Actividad, type Ciclista, type CodigoErrorSalida, type Grabacion, type Resumen, type Series } from '@tudons/core';
 import { t } from '../i18n/es';
@@ -8,7 +9,7 @@ import { hoyIso } from './formato';
 import { cambiaPico } from './preparacion';
 
 /** Cómo se sintió: esfuerzo de 1 a 10 y piernas. */
-export interface Nota { e?: number; p?: 'mal' | 'normal' | 'bien' }
+export interface Nota { e?: number; p?: 'mal' | 'normal' | 'bien'; /** Lo que ha salido de un comentario y no se ha puesto a mano. */ a?: ('e' | 'p')[]; /** Lo que ha contado de ella. */ c?: Comentario[] }
 export interface Salida {
   id: string; inicio: number; nombre: string; grabaciones: Grabacion[];
   /** Grabación que manda y grabación de la que sale el pulso. */
@@ -50,7 +51,11 @@ export async function guardarSalida(s: Salida, mod?: number): Promise<Salida> {
 /** Pone una nota que llega de la cuenta, con la hora de cambio que toca, sin avisar de un cambio nuevo. */
 export async function fijarNota(id: string, nota: Nota, mod: number) { const s = await get<Salida>(id, salidas); if (s) await set(id, { ...s, nota, mod }, salidas); }
 /** No toca los archivos: solo la ficha. */
-export async function guardarNota(id: string, nota: Nota) { const s = await get<Salida>(id, salidas); if (!s) throw new Error('sin-salida'); await set(id, { ...s, nota, mod: Date.now() }, salidas); if (!s.ejemplo) haCambiado(); }
+export async function guardarNota(id: string, x: Pick<Nota, 'e' | 'p'>) { await cambiaNota(id, (n) => ({ ...n, ...x, ...(n.a ? { a: n.a.filter((k) => x[k] === undefined) } : {}) })); }
+/** Siempre sobre lo último guardado: la pantalla puede tener una copia vieja. */
+async function cambiaNota(id: string, f: (n: Nota) => Nota) { const s = await get<Salida>(id, salidas); if (!s) throw new Error('sin-salida'); await set(id, { ...s, nota: f(s.nota ?? {}), mod: Date.now() }, salidas); if (!s.ejemplo) haCambiado(); }
+export const comentarSalida = (id: string, c: Comentario) => cambiaNota(id, (n) => conComentario(n, c));
+export const quitarComentarioSalida = (id: string, cuando: number) => cambiaNota(id, (n) => sinComentario(n, cuando));
 /** Tras mejorar un cálculo, vuelve a leer los archivos originales y rehace la salida. */
 async function rehacer(s: Salida): Promise<Salida> {
   const gs = await Promise.all(s.grabaciones.map(async (g) => {
@@ -85,6 +90,8 @@ function componer(s: Salida, gs: Grabacion[]): Salida {
   const p = (s.elegida && gs.find((x) => x.id === s.principal)) || gs.reduce((x, y) => (valorGrabacion(y) > valorGrabacion(x) ? y : x));
   return { ...s, grabaciones: gs, principal: p.id, pulso: s.elegida && gs.some((x) => x.id === s.pulso) ? s.pulso : pulsoAuto(p, gs) };
 }
+/** Manda la primera, con los comentarios de las dos. */
+export const unirNota = (a: Nota, b: Nota | undefined): Nota => { const c = unir(a.c, b?.c); return c?.length ? { ...a, c } : a; };
 /** Pone en el dispositivo una salida de la cuenta. Si ya estaba con otro identificador, las une y devuelve el que sobra. */
 export async function aplicarSalida(f: FichaSalida, mod: number, original: (g: FichaSalida['grabaciones'][number]) => Promise<Uint8Array | null>): Promise<string | null> {
   const todas = (await leerSalidas()).filter((s) => !s.ejemplo), igual = todas.find((s) => s.id === f.id), otra = igual ? undefined : todas.find((s) => s.grabaciones.some((g) => f.grabaciones.some((x) => x.id === g.id || mismaSalida(x, g)))), l = igual ?? otra;
@@ -97,7 +104,7 @@ export async function aplicarSalida(f: FichaSalida, mod: number, original: (g: F
     await set(g.id, a.series, series); await set(g.id, new Blob([x.bytes as BlobPart]), originales);
     nuevas.push({ ...a.grabacion, id: g.id, importado: g.importado, ...(g.garmin ? { garmin: g.garmin } : {}) });
   }
-  const suyo = { id: f.id, nombre: f.nombre, principal: f.principal, pulso: f.pulso, elegida: f.elegida, garmin: [...new Set([...(l?.garmin ?? []), ...(f.garmin ?? [])])], ...(f.nota ? { nota: f.nota } : {}) };
+  const suyo = { id: f.id, nombre: f.nombre, principal: f.principal, pulso: f.pulso, elegida: f.elegida, garmin: [...new Set([...(l?.garmin ?? []), ...(f.garmin ?? [])])], ...(f.nota ? { nota: unirNota(f.nota, l?.nota) } : {}) };
   if (!l) { await guardarSalida({ ...suyo, inicio: f.inicio, grabaciones: nuevas, resumen: null as unknown as Resumen, trazo: null }, mod); return null; }
   const gs = [...l.grabaciones, ...nuevas], manda = mod > (l.mod ?? 1);
   // Mismo criterio en todos los dispositivos: se queda el identificador menor.

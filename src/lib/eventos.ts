@@ -1,3 +1,4 @@
+import type { Comentario } from './comentarios';
 import { clear, createStore, del, get, set, values } from 'idb-keyval';
 import { apuntarBorrado, haCambiado } from './cambios';
 import { tipoDeNombre, type Desde, type MarcaGpx, type PuntoRecorrido, type Recorrido } from '@tudons/core';
@@ -10,6 +11,8 @@ export interface Evento {
   desde?: Desde;
   /** Identificador del directo, si se ha compartido. */
   nube?: string;
+  /** Lo que ha contado de él. */
+  comentarios?: Comentario[];
   /** Hora del último cambio, para saber qué versión es la buena. */
   mod?: number;
 }
@@ -32,6 +35,8 @@ export function repartir<E extends Pick<Evento, 'id' | 'fecha' | 'salida'>>(evs:
 export const leerEvento = async (id: string) => { const e = await get<Evento>(id, almacen); return e && alDia(e); };
 /** `mod` solo se indica al traerlo de la cuenta. */
 export const guardarEvento = async (e: Evento, mod?: number) => { await set(e.id, { ...e, mod: mod ?? Date.now() }, almacen); if (!mod && !e.ejemplo) haCambiado(); };
+export async function comentarEvento(id: string, c: Comentario) { const e = await leerEvento(id); if (!e) throw new Error('sin-evento'); await guardarEvento({ ...e, comentarios: [...(e.comentarios ?? []), c] }); }
+export async function quitarComentarioEvento(id: string, cuando: number) { const e = await leerEvento(id); if (e) await guardarEvento({ ...e, comentarios: (e.comentarios ?? []).map((c) => (c.t === cuando ? { t: cuando, x: '', b: true as const } : c)) }); }
 export const borrarEvento = async (id: string, deCuenta = false) => { await del(id, almacen); if (!deCuenta) apuntarBorrado('eventos', id); };
 export const vaciarEventos = () => clear(almacen);
 export const zonaLocal = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';

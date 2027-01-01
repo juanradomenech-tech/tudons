@@ -25,7 +25,7 @@ export function usePlan(c: Cargas, w?: DatosWhoop | null) {
   const sabe = useMemo(() => aprende(cs, yo?.tests ?? [], hoy), [cs, yo, hoy]);
   const plan = useMemo(() => (pico && evs && pico.fecha > hoy ? planear({ cs, porHora, usual: horasSem(c), hoy, pico, fijos, modelo: sabe.modelo, ultimoTest: yo?.tests?.at(-1)?.dia, meta: metaDe(evs, pico, ss) }) : null), [cs, ss, porHora, hoy, pico, fijos, evs, sabe, yo]);
   const hoyPlan = useMemo(() => { if (!plan) return null; const d = plan.dias[0]; return hoyToca(d, forma(cs, w, Date.now(), d.forma - d.fatiga)?.nivel ?? null); }, [plan, cs, w]);
-  return { evs, pico, plan, sabe, hoy, hoyPlan };
+  return { evs, todos, pico, plan, sabe, hoy, hoyPlan };
 }
 export type PlanHoy = Hoy;
 /** El plan de carga hasta el día elegido, y lo que toca hoy. */

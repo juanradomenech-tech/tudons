@@ -1,5 +1,6 @@
 import type { Carga, Nivel } from './forma';
 import { curva } from './forma42';
+import { llano } from './llano';
 import { cargaDia } from './pico';
 import { ritmo } from './preparacion';
 import type { Evento } from './eventos';
@@ -13,7 +14,7 @@ const DIA = 864e5, num = (d: string) => Math.round(Date.parse(`${d}T00:00Z`) / D
 export type Ritmo = 'suave' | 'normal' | 'fuerte';
 export type Deporte = 'bici' | 'andar' | 'monte' | 'correr' | 'fuerza' | 'raqueta' | 'nadar';
 export interface Idea { dia: string; deporte: Deporte; km?: number; m?: number; min?: number; ritmo: Ritmo; descanso?: boolean; /** Horas que va a dormir la noche que acaba ese día. */ duerme?: number }
-export const llano = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+export { llano };
 const SEM = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'], MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], N: Record<string, string> = { una: '1', un: '1', dos: '2', tres: '3', cuatro: '4', cinco: '5', seis: '6', siete: '7', ocho: '8' };
 const DEP: [Deporte, RegExp][] = [['monte', /senderis|trekking|monte\b|montana a pie|excursion/], ['andar', /\b(andar|caminar|caminata|pasear?|paseo a pie)/], ['correr', /\b(correr|corro|carrera a pie|trote)/], ['fuerza', /gimnasio|\bgym\b|pesas|\bfuerza\b/], ['raqueta', /padel|tenis|futbol|baloncesto/], ['nadar', /\bnad(ar|o)|piscina/]];
 const SALE = /\b(salgo|salir|salida|bici|ruta|entren\w*|rodar|ruedo|rodaje|marcha|puertos?|series|hacer|hago|hare|grupeta|etapa|rodillo|evento|competicion)\b/;
@@ -76,9 +77,9 @@ export function suRitmo(ss: Salida[], ahora: number): { km: number; m: number } 
   let a = 0, b = 0, c = 0, d = 0, e = 0, k = 0; for (const s of ss) { const r = s.resumen; if (s.ejemplo || s.inicio * 1000 < ahora - 365 * DIA || s.inicio * 1000 > ahora || r.distanciaKm < 15 || !r.marcha) continue; const h = r.marcha / 3600, x = r.distanciaKm, y = r.desnivel ?? 0; a += x * x; b += x * y; c += y * y; d += x * h; e += y * h; k++; }
   if (k < 5) return { km: 1 / 27, m: 1 / 2000 }; const det = a * c - b * b, p = (d * c - e * b) / det, q = (a * e - b * d) / det; return det > 0 && p > 1 / 45 && p < 1 / 12 && q >= 0 && q < 1 / 400 ? { km: p, m: q } : { km: d / a, m: 0 };
 }
-export interface Base { ss: Salida[]; cs: Carga[]; evs: Evento[]; nivel: Nivel | null; hoy: string; ahora: number }
+export interface Base { ss: Salida[]; cs: Carga[]; evs: Evento[]; nivel: Nivel | null; /** Días desde que contó una molestia que sigue. */ molestia?: number | null; hoy: string; ahora: number }
 export type Veredicto = 'adelante' | 'suave' | 'cambia' | 'descanso' | 'evento';
-export type Motivo = 'cuerpo' | 'cansado' | 'grande' | 'racha' | 'evento' | 'sueno' | 'tiempo' | 'fresco' | 'bien';
+export type Motivo = 'cuerpo' | 'cansado' | 'grande' | 'racha' | 'evento' | 'sueno' | 'tiempo' | 'molestia' | 'fresco' | 'bien';
 export interface Hace { deporte: Deporte; min: number; km?: number; m?: number; ritmo: Ritmo; carga: number; evento?: { id: string; nombre: string } }
 export interface DiaSim { dia: string; hace: Hace[]; /** Lo ya hecho hoy. */ hecho: number; carga: number; /** Frescura al levantarse ese día y el siguiente. */ amanece: number; manana: number; forma: number; v: Veredicto; motivos: Motivo[]; /** Si conviene bajar: minutos en bici, suave. */ tope?: number; mejor?: string; duerme?: number; /** El tiempo a la hora de salir. */ tiempo?: TiempoDia }
 export interface Simula { dias: DiaSim[]; /** Carga de un día suyo normal en bici, y la mayor de las últimas seis semanas. */ normal: number; maxima: number; /** Primer día en el que vuelve a amanecer con frescura de −10 o más. */ vuelve: string | null }
@@ -106,6 +107,8 @@ export function simula(plan: Idea[], b: Base): Simula | null {
     if (bici > maxima * 1.3) { mot.push('grande'); tope = Math.min(tope, maxima * 1.1); }
     if (seguidos > 6 && bici >= 20) { mot.push('racha'); tope = Math.min(tope, normal * 0.35); if (bici > normal * 0.6) grave = true; }
     if (duerme !== undefined && duerme < 6 && bici > normal * 0.6) { mot.push('sueno'); tope = Math.min(tope, normal * 0.6); }
+    // Una molestia reciente pide ir suave unos días: no se diagnostica, solo se tiene en cuenta.
+    if (b.molestia !== undefined && b.molestia !== null && b.molestia + i <= 4 && bici > normal * 0.6) { mot.push('molestia'); tope = Math.min(tope, normal * 0.5); }
     const ev = [...evs.values()].find((q) => num(q.fecha) > k && num(q.fecha) <= k + 2 && !plan.some((y) => y.dia === q.fecha && y.descanso)); if (ev && !e && bici > normal * 0.5) { mot.push('evento'); tope = Math.min(tope, normal * 0.4); grave = true; }
     const v: Veredicto = !l.length ? 'descanso' : e ? 'evento' : !mot.length ? 'adelante' : grave ? 'cambia' : 'suave'; if (v === 'adelante') mot.push(x.a > 5 ? 'fresco' : 'bien');
     const y: DiaSim = { dia: d, hace: l, hecho, carga, amanece: x.a, manana: cu[i + 1].a, forma: x.f, v, motivos: mot, ...(duerme !== undefined ? { duerme } : {}) }; if (k > h) y.hecho = 0; if (v === 'suave' || v === 'cambia') y.tope = Math.max(20, Math.round(((tope / 42) * 60) / 5) * 5);

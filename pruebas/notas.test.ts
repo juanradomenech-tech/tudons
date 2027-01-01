@@ -20,3 +20,15 @@ test('si la cuenta ya se quedó sin nota, el dispositivo que la tiene la repone 
   expect(JSON.parse(nube.s1.d).nota).toEqual(nota); expect(nube.s1.t).toBe(201); expect((await leerSalidas())[0].mod).toBe(201);
   const antes = JSON.stringify(nube); await sincronizar(n, 'u'); expect(JSON.stringify(nube)).toBe(antes);
 });
+test('lo contado en dos aparatos se suma, y lo quitado en uno no vuelve', async () => {
+  const c = (t: number, b = false) => (b ? { t, x: '', b: true } : { t, x: `c${t}` }), con = (...l: unknown[]) => ({ ...ficha(false), nota: { e: 5, c: l } });
+  nube = { s1: { t: 300, d: JSON.stringify(con(c(1), c(2, true))) } }; bd.set('tudons-salidas/salidas|s1', { ...con(c(2), c(3)), mod: 400, resumen: { marcha: 60, version: VERSION_CALCULO }, trazo: null }); await sincronizar(n, 'u');
+  const q = [c(1), c(2, true), c(3)]; expect((await leerSalidas())[0].nota!.c).toEqual(q); expect(JSON.parse(nube.s1.d).nota.c).toEqual(q); const t = nube.s1.t; await sincronizar(n, 'u'); expect(nube.s1.t).toBe(t);
+  // Si la de la cuenta es la más nueva, manda su nota pero no se pierden los comentarios de aquí.
+  const { unirNota } = await import('../src/lib/salidas'); expect(unirNota({ e: 7, c: [c(1)] } as never, { e: 2, c: [c(3)] } as never)).toEqual({ e: 7, c: [c(1), c(3)] });
+});
+test('lo mismo con los eventos', async () => {
+  const { guardarEvento, leerEventos } = await import('../src/lib/eventos'), { crearRecorrido, empaquetar } = await import('@tudons/core'), r = crearRecorrido(Array.from({ length: 30 }, (_, i) => ({ lat: 38 + i * 0.01, lon: -0.5, ele: 100 }))), e = (l: unknown[]) => ({ id: 'e1', nombre: 'Marcha', fecha: '2027-01-06', salida: '10:30', zona: 'Europe/Madrid', modalidad: 'marcha', objetivoMin: null, puntos: [], comentarios: l }), a = { t: 1, x: 'a' }, b = { t: 2, x: 'b' }; let re: Record<string, any>;
+  const m = { leer: async (p: string) => (p === 'cuenta/u' ? structuredClone({ eventos: re }) : null), poner: async (c: Record<string, any>) => { for (const [k, v] of Object.entries(c)) re[k.split('/').pop()!] = v; } } as never, lee = () => JSON.parse(re.e1.d).comentarios;
+  for (const [aqui, alli] of [[200, 300], [300, 200]]) { bd.clear(); re = { e1: { t: alli, d: JSON.stringify({ ...e([a]), recorrido: empaquetar(r) }) } }; await guardarEvento({ ...e([b]), recorrido: r } as never, aqui); await sincronizar(m, 'u'); expect((await leerEventos())[0].comentarios).toEqual([a, b]); expect(lee()).toEqual([a, b]); const t = re.e1.t; await sincronizar(m, 'u'); expect(re.e1.t).toBe(t); }
+});

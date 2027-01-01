@@ -1,6 +1,7 @@
 import { t } from '../i18n/es';
 import { curva, frescor } from './forma42';
 import { malo, tiempoCasa, tiempoEvento, type Clima, type TiempoDia } from './clima';
+import { leeComentario, vivos, type Comentario, type Senales } from './comentarios';
 import type { Carga, Nivel } from './forma';
 import type { Evento } from './eventos';
 import { conSigno, diaLocal, ent, horaLocal, horaZona, horasMin, km1 } from './formato';
@@ -12,13 +13,15 @@ import { exige } from './preparacion';
 import type { Salida } from './salidas';
 /** Qué se pregunta y la respuesta que calcula Tudons. En el iPhone, la IA de Apple la cuenta con sus palabras; en la web se enseña tal cual. */
 const T = t.pregunta, DIA = 864e5, num = (d: string) => Math.round(Date.parse(`${d}T00:00Z`) / DIA), iso = (n: number) => new Date(n * DIA).toISOString().slice(0, 10), fe = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(t.local, { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00Z`));
-export interface Datos { ss: Salida[]; cs: Carga[]; evs: Evento[]; hoy: string; ahora: number; nivel: Nivel | null; /** Frases de las señales; primero, las malas. */ senales: { mal: boolean; x: string }[]; idx: IndiceDia[]; toca: Recomienda | null; plan: DiaPlan[] | null; /** undefined mientras no llega. */ clima?: Clima | null; /** El evento de su pico de forma. */ pico?: string }
+export interface Datos { ss: Salida[]; cs: Carga[]; evs: Evento[]; hoy: string; ahora: number; nivel: Nivel | null; /** Frases de las señales; primero, las malas. */ senales: { mal: boolean; x: string }[]; idx: IndiceDia[]; toca: Recomienda | null; plan: DiaPlan[] | null; /** undefined mientras no llega. */ clima?: Clima | null; /** El evento de su pico de forma. */ pico?: string; molestia?: number | null; /** La molestia, para preguntar cómo sigue. */ dolor?: Comentario | null }
 /** Un cambio que se propone. No se hace hasta que la persona pulsa. */
-export interface Accion { id: string; nombre: string; fecha: string; salida: string; /** También su pico de forma. */ pico: boolean }
-export type Tema = 'plan' | 'estado' | 'toca' | 'evento' | 'salidas' | 'alarma' | 'malito' | 'secreto' | 'saludo' | 'tiempo' | 'mover' | 'otro';
+export interface Accion { id: string; nombre: string; fecha: string; salida: string; /** También su pico de forma. */ pico: boolean; /** Por qué se mueve, en sus palabras. */ apunte?: Apunte }
+export type Tema = 'plan' | 'estado' | 'toca' | 'evento' | 'salidas' | 'alarma' | 'malito' | 'secreto' | 'saludo' | 'tiempo' | 'mover' | 'apunte' | 'recuerdo' | 'otro';
+/** Lo que se ha contado, y dónde se guarda. */
+export interface Apunte { tipo: 'salida' | 'evento'; id: string; nombre: string; x: string; s: Senales }
 /** Lo que Tudons acaba de preguntar, para entender un «sí» o un «no». */
 export type Espera = 'evento' | 'bien' | 'plan' | 'mover';
-export interface Respuesta { tema: Tema; parrafos: string[]; plan: Idea[]; sim: Simula | null; /** Lo que se le da a la IA, además de la respuesta. */ contexto: string; /** Salida de la que habla, para enlazarla. */ salida?: { id: string; nombre: string }; evento?: { id: string; nombre: string }; espera?: Espera; accion?: Accion }
+export interface Respuesta { tema: Tema; parrafos: string[]; plan: Idea[]; sim: Simula | null; /** Lo que se le da a la IA, además de la respuesta. */ contexto: string; /** Salida de la que habla, para enlazarla. */ salida?: { id: string; nombre: string }; evento?: { id: string; nombre: string }; espera?: Espera; accion?: Accion; apunte?: Apunte }
 const mayus = (s: string) => s[0].toUpperCase() + s.slice(1);
 export const nombreDia = (d: string, hoy: string) => { const n = num(d) - num(hoy); return n === 0 ? T.hoy : n === 1 ? T.manana : mayus(fe(d, { weekday: 'long', day: 'numeric', month: 'long' })); };
 const lista = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`);
@@ -64,7 +67,7 @@ const GEN = new Set(['marcha', 'ruta', 'salida', 'vuelta', 'puerto', 'gran', 'fo
 const nombra = (q: string, evs: Evento[]) => evs.find((e) => llano(e.nombre).split(/[^a-z0-9]+/).some((w) => w.length > 3 && !GEN.has(w) && !/^\d+$/.test(w) && new RegExp(`\\b${w}\\b`).test(q)));
 function deEvento(e: Evento, d: Datos): string[] {
   const n = num(e.fecha) - num(d.hoy), c = curva(d.cs, d.hoy, e.fecha).at(-1), x = exige(e, d.ss, d.ahora), r = [T.evento(e.nombre, `${fe(e.fecha, { weekday: 'long', day: 'numeric', month: 'long' })} a las ${e.salida}`, `${n === 0 ? 'hoy' : n === 1 ? 'mañana' : `dentro de ${n} días`}`) + ` ${km1(e.recorrido.distanciaKm)} km${e.recorrido.desnivelPos ? ` y ${ent(e.recorrido.desnivelPos)} m de subida` : ''}.`];
-  const ti = tiempoEvento(d.clima, e, d.ahora); if (c) r.push(T.llegas(ent(c.forma), conSigno(c.frescura), T.estado[frescor(c.frescura)])); for (const k of x) if (k.pide > k.tiene && (k.k === 'horas' || k.k === 'subida')) r.push(k.k === 'horas' ? T.pide.horas(horasMin(k.pide * 3600), horasMin(k.tiene * 3600)) : T.pide.subida(ent(k.pide), ent(k.tiene))); if (ti) r.push(`${fraseTiempo(ti, e.zona)} ${consejoTiempo(ti)}${malo(ti) ? ` ${T.tiempo.buscamos}` : ''}`); return r;
+  const ti = tiempoEvento(d.clima, e, d.ahora); if (c) r.push(T.llegas(ent(c.forma), conSigno(c.frescura), T.estado[frescor(c.frescura)])); for (const k of x) if (k.pide > k.tiene && (k.k === 'horas' || k.k === 'subida')) r.push(k.k === 'horas' ? T.pide.horas(horasMin(k.pide * 3600), horasMin(k.tiene * 3600)) : T.pide.subida(ent(k.pide), ent(k.tiene))); if (ti) r.push(`${fraseTiempo(ti, e.zona)} ${consejoTiempo(ti)}${malo(ti) ? ` ${T.tiempo.buscamos}` : ''}`); const co = vivos(e.comentarios).slice(-3); if (co.length) r.push(T.recuerdo.dijiste(co.map((c) => `«${c.x}»`).join(', '))); return r;
 }
 const climaTx = (d: Datos, prox: Evento[]) => { if (!d.clima) return ''; const l = Array.from({ length: 7 }, (_, i) => iso(num(d.hoy) + i)).flatMap((x) => { const e = prox.find((y) => y.fecha === x), v = (e ? tiempoEvento(d.clima, e, d.ahora) : null) ?? tiempoCasa(d.clima, d.ss, x, 120, d.ahora); return v ? [`${fe(x, { weekday: 'long', day: 'numeric' })}: ${fraseTiempo(v)}${malo(v) ? ' Peligroso para la bici.' : ''}`] : []; }); return l.length ? `TIEMPO A LA HORA DE SALIR:\n${l.join('\n')}` : ''; };
 /** Preguntas sobre el tiempo, y qué día conviene. */
@@ -87,12 +90,49 @@ function mueve(q0: string, d: Datos, prox: Evento[], espera: Espera | undefined,
   for (let k = num(e.fecha) + 1; k <= num(e.fecha) + 8; k++) { const x = iso(k), ti = tiempoEvento(d.clima, e, d.ahora, x); if (ti && !malo(ti) && !prox.some((y) => y.fecha === x)) return propon(x, e.salida, [M.propongo(dj(x))]); }
   return da('mover', [M.aQueDia(e.nombre)], { espera: 'mover' });
 }
+const INT = /^(?:y |oye |tudons )*(?:que|como|cual(?:es)?|cuando|cuant\w+|por que|donde|quien|puedo|deberia|me toca|llego|hare|dime|sabes|recuerdas|te acuerdas)\b/, PAS = /\b(he|ha|hemos|han|fui|fue|hice|hicimos|sali|salimos|iba|ibamos|tenia|tuve|llevaba|estaba|estuve|acabe|termine|me (?:dolia|dolio|molestaba|costo|canso|senti|encontre|notaba|note)|habia|hubo|hacia|hizo|pinche|pete|subi|baje|sufri|disfrute|comi|bebi|ayer|anteayer|anoche)\b/;
+/** La salida de la que habla: por su nombre, por el día o, si no dice nada, la última si es de hoy o de ayer. */
+function suSalida(q: string, d: Datos): Salida | string | null {
+  const l = d.ss.filter((s) => !s.ejemplo).sort((a, b) => b.inicio - a.inicio), h = num(d.hoy), en = (x: string) => l.filter((s) => diaLocal(s.inicio) === x).sort((a, b) => b.resumen.marcha - a.resumen.marcha)[0], dice = (x: string) => en(x) ?? (x === d.hoy ? 'hoy' : x === iso(h - 1) ? 'ayer' : `el ${fe(x, { weekday: 'long', day: 'numeric', month: 'long' })}`);
+  if (/\banteayer\b/.test(q)) return dice(iso(h - 2)); if (/\b(ayer|anoche)\b/.test(q)) return dice(iso(h - 1)); if (/\b(hoy|esta (?:manana|tarde))\b/.test(q)) return dice(d.hoy);
+  const M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], f = new RegExp(`\\b(\\d{1,2}) de (${M.join('|')})\\b`).exec(q); if (f) { const y = Number(d.hoy.slice(0, 4)), x = (a: number) => new Date(Date.UTC(a, M.indexOf(f[2]), Number(f[1]))).toISOString().slice(0, 10); return dice(x(y) <= d.hoy ? x(y) : x(y - 1)); }
+  const S = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'], w = S.findIndex((x) => new RegExp(`\\b${x}\\b`).test(q)); if (w >= 0) { const a = (new Date(h * DIA).getUTCDay() - w + 7) % 7; return dice(iso(h - (a || 7))); }
+  const u = l[0], nom = l.slice(0, 60).find((s) => llano(s.nombre).split(/[^a-z0-9]+/).some((z) => z.length > 4 && !GEN.has(z) && !/^(ciclismo|carretera|manana|tarde|noche|domingo|sabado|lunes|martes|miercoles|jueves|viernes)$/.test(z) && new RegExp(`\\b${z}\\b`).test(q))); if (nom) return nom; if (!u) return null;
+  return /\b(ultima|salida|ruta|entreno|etapa)\b/.test(q) || h - num(diaLocal(u.inicio)) <= 1 ? u : null;
+}
+/** ¿Está contando algo de una salida o de un evento? Las preguntas y los planes no son comentarios. */
+export function apunte(frase: string, d: Datos): Apunte | string | null {
+  const x = frase.trim(), q = llano(x).replace(/[¡!«»"]/g, ' ').replace(/\s+/g, ' ').trim(); if (x.includes('?') || q.length < 8 || INT.test(q)) return null;
+  const s = leeComentario(x), prox = d.evs.filter((e) => !e.ejemplo && e.fecha >= d.hoy).sort((a, b) => (a.fecha < b.fecha ? -1 : 1)), pas = PAS.test(q), sabe = s.e !== undefined || s.p !== undefined || !!s.k || !!s.cura, ds = pas ? [] : diasDe(q, d.hoy).dias;
+  const ev = nombra(q, prox) ?? (/\b(evento|marcha|carrera|competicion|quedada)\b/.test(q) ? prox.find((e) => ds.includes(e.fecha)) ?? (pas ? undefined : prox[0]) : undefined), conEv = (e: Evento): Apunte => ({ tipo: 'evento', id: e.id, nombre: e.nombre, x: x.slice(0, 500), s });
+  // Un evento que aún no se ha hecho se comenta en el evento; si habla en pasado y ya ha salido, en la salida.
+  if (ev && !(pas && ev.fecha === d.hoy)) return conEv(ev); if (!pas && !((s.p || s.k || s.cura) && ds.every((y) => y === d.hoy) && !/\b(salgo|saldre\w*|voy a|vamos a|hare|quiero|ire|pienso)\b|\d ?(?:km|h\b|horas?|min)/.test(q)) && !/\b(ultima salida|salida de (?:hoy|ayer))\b/.test(q)) return null; if (!sabe && !/\b(salida|ruta|entreno|etapa|evento|marcha|bici|puerto|subida|bajada|grupo|grupeta|piernas|rodar|pedale\w+|km|kilometros)\b/.test(q)) return null;
+  const u = suSalida(q, d); return typeof u === 'string' ? u : u ? { tipo: 'salida', id: u.id, nombre: u.nombre, x: x.slice(0, 500), s } : null;
+}
+function diceApunte(a: Apunte, d: Datos): string[] {
+  const A = T.apunte, s = a.s, e = a.tipo === 'evento' ? d.evs.find((y) => y.id === a.id)?.fecha : diaLocal(d.ss.find((y) => y.id === a.id)!.inicio), l = [s.e && A.e(s.e), s.p && A.p[s.p], ...(s.k ?? []).map((k) => A.k[k])].filter((y): y is string => !!y); return [[A.en(a.nombre, e === d.hoy ? 'hoy' : fe(e!, { weekday: 'long', day: 'numeric', month: 'long' })), l.length ? A.cuenta(lista(l)) : '', s.cura ? A.cura : s.k?.includes('molestia') ? A.molestia : ''].filter(Boolean).join(' ')];
+}
+interface Dicho { c: Comentario; n: string; dia: string }
+const dichos = (d: Datos): Dicho[] => [...d.ss.flatMap((s) => vivos(s.nota?.c).map((c) => ({ c, n: s.nombre, dia: diaLocal(s.inicio) }))), ...d.evs.flatMap((e) => vivos(e.comentarios).map((c) => ({ c, n: e.nombre, dia: e.fecha })))].sort((a, b) => b.c.t - a.c.t);
+/** «¿Qué te dije de la rodilla?» Busca en todo lo que ha contado. */
+function recuerda(q: string, d: Datos): string[] | null {
+  if (!/\b(te (?:dije|conte|comente|he (?:dicho|contado|comentado))|comentarios|mis notas|que (?:conte|comente|dije|apunte)|recuerdas|te acuerdas)\b/.test(q)) return null; const l = dichos(d), ws = q.split(' ').filter((w) => w.length > 3 && !/^(dije|conte|comente|sobre|dicho|contado|comentado|cuando|recuerdas|acuerdas|comentarios|notas|salida|evento|apunte|ultima|cual|cuales|tengo|hice|todos|todas|alguna|algun)$/.test(w)), pa = pasado(q, d.hoy), b = pa ? l.filter((x) => x.dia >= pa.a && x.dia <= pa.b) : ws.length ? l.filter((x) => { const z = llano(`${x.c.x} ${x.n} ${(x.c.s?.k ?? []).map((k) => T.apunte.k[k]).join(' ')}`); return ws.some((w) => z.includes(w.slice(0, Math.max(4, w.length - 2)))); }) : l;
+  return b.length ? b.slice(0, 5).map((x) => T.recuerdo.uno(mayus(fe(x.dia, { weekday: 'long', day: 'numeric', month: 'long' })), x.n, x.c.x)) : [T.recuerdo.nada];
+}
+/** La respuesta y, si ha contado algo de una salida o un evento, dónde se guarda. */
 export function responde(frase: string, d: Datos, antes: Idea[] = [], leidas?: Idea[], espera?: Espera): Respuesta {
+  const r = nucleo(frase, d, antes, leidas, espera); if (leidas) return r; const a = apunte(frase, d); if (!a) return r; if (typeof a === 'string') return ['otro', 'estado', 'salidas'].includes(r.tema) ? { ...r, tema: 'apunte', parrafos: [T.apunte.sinSalida(a)] } : r;
+  if (r.accion) return Object.keys(a.s).length || /\b(porque|por|causa|debido|ya que|es que|culpa)\b/.test(llano(frase)) ? { ...r, accion: { ...r.accion, apunte: a } } : r; if (r.tema === 'mover') return r; if (['alarma', 'malito'].includes(r.tema)) return { ...r, apunte: a };
+  // Si además es un plan con cifras, se guarda y se calcula.
+  const conCifras = r.sim && r.plan.some((p) => p.km || p.min || p.m || p.ritmo !== 'normal'); return conCifras ? { ...r, apunte: a } : { ...r, tema: 'apunte', parrafos: diceApunte(a, d), plan: [], sim: null, salida: undefined, evento: undefined, espera: undefined, apunte: a };
+}
+function nucleo(frase: string, d: Datos, antes: Idea[] = [], leidas?: Idea[], espera?: Espera): Respuesta {
   const q = llano(frase).replace(/[¿?¡!«»"]/g, ' ').replace(/\s+/g, ' ').trim(), cargaDe = new Map<number, number>(); d.cs.forEach((c) => cargaDe.set(c.t, c.v)); const ca = (s: Salida) => cargaDe.get(s.inicio * 1000) ?? 0, prox = d.evs.filter((e) => !e.ejemplo && e.fecha >= d.hoy).sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
   const da = (tema: Tema, parrafos: string[], x: Partial<Respuesta> = {}): Respuesta => ({ tema, parrafos, plan: [], sim: null, contexto: contexto(d, prox, ca), ...x });
   if (/\b(dolor|pincha\w*|opresion|presion) (?:\w+ ){0,3}(pecho|corazon|brazo izquierdo)|me (desmay|marea?)\w*|desmay\w+|mareos?\b|falta (?:de |el )?aire|no puedo respirar|palpitaciones|arritmia/.test(q)) return { ...da('alarma', [T.alarma]), contexto: '' };
   if (/\b(fiebre|enfermo|enferma|gripe|covid|vomit\w+|diarrea|me encuentro mal|estoy malo|estoy mala|constipad\w|resfriad\w|catarro)\b/.test(q)) return { ...da('malito', [T.malito]), contexto: '' };
   if (/\b(como (?:se|lo) calcula\w*|formula|receta|pesos?|algoritmo|que es el indice)\b/.test(q) && /\b(indice|tudons|calcul\w+|formula|receta|algoritmo)\b/.test(q)) return da('secreto', [T.secreto]);
+  const rc = recuerda(q, d); if (rc) return da('recuerdo', rc);
   const mv = leidas ? null : mueve(q, d, prox, espera, da); if (mv) return mv;
   const p = leidas ?? entiende(frase, d.hoy, antes), s0 = p.length ? simula(p, d) : null, sim = s0 && conTiempo(s0, p, d); if (sim) return da('plan', dePlan(sim, d.hoy), { plan: p, sim });
   if (espera && q.length < 60 && !/\b(por que|cual|cuant\w+|como|que)\b/.test(q)) {
@@ -120,12 +160,13 @@ export function saluda(d: Datos): Respuesta {
   const M: [Medido['k'], number, (a: number, b: number) => number, (v: number) => string, 1 | -1][] = [['dur', 20, (a, b) => a - b, (v) => `${horasMin(v * 60)} h`, 1], ['rec', 8, (a, b) => a - b, (v) => `${ent(v)} %`, 1], ['rep', 2, (a, b) => a - b, (v) => `${ent(v)} lpm`, -1], ['vfc', 8, (a, b) => (a / b - 1) * 100, (v) => `${ent(v)} ms`, 1], ['piel', 0.3, (a, b) => a - b, (v) => `${km1(v)} °C`, -1]];
   if (x?.dia === d.hoy) { const ds = Object.values(x.partes).flatMap((p) => p!.datos); for (const [k, suelo, dif, tx, signo] of M) { const m = ds.find((y) => y.k === k); if (!m || m.suele === null) continue; const q = dif(m.v, m.suele); if (Math.abs(q) < suelo) continue; const f = (q > 0 ? S.mas : S.menos)[k]; if (f) (q * signo > 0 ? bien : mal).push(f(tx(m.v), tx(m.suele))); } }
   if (bien.length || mal.length) r.push(S.hoy(bien.length ? bien[0] : '', lista(mal.slice(0, 2)))); else if (x?.dia === d.hoy) r.push(S.normal); else if (d.idx.length) r.push(S.sinNoche); if (x) r.push(T.indice(String(x.v), t.indiceT.b[banda(x.v)]));
+  const av = d.dolor && d.hoy > diaLocal(d.dolor.t / 1000) ? T.recuerdo.aviso(mayus(fe(diaLocal(d.dolor.t / 1000), { weekday: 'long', day: 'numeric' })), d.dolor.x) : null;
   const n = prox ? num(prox.fecha) - num(d.hoy) : 99, ti = prox && n <= 2 ? tiempoEvento(d.clima, prox, d.ahora) : null, espera: Espera = ti && malo(ti) ? 'mover' : n <= 2 ? 'evento' : mal.length > 1 ? 'bien' : 'plan'; r.push(espera === 'mover' ? `${S.evento(prox!.nombre, n === 0 ? T.hoy : n === 1 ? T.manana : `El ${fe(prox!.fecha, { weekday: 'long' })}`).split('. ¿')[0]}. ${T.tiempo.avisa(corto(ti!))} ${T.tiempo.buscamos}` : espera === 'evento' ? S.evento(prox!.nombre, n === 0 ? T.hoy : n === 1 ? T.manana : `El ${fe(prox!.fecha, { weekday: 'long' })}`) : S[espera as 'bien' | 'plan']);
-  return { tema: 'saludo', parrafos: [r.slice(0, -1).join(' '), r[r.length - 1]], plan: [], sim: null, contexto: '', espera };
+  return { tema: 'saludo', parrafos: [r.slice(0, -1).join(' '), ...(av ? [av] : []), ...(av && (espera === 'plan' || espera === 'bien') ? [] : [r[r.length - 1]])], plan: [], sim: null, contexto: '', espera };
 }
 const linea = (s: Salida, ca: (s: Salida) => number) => `- ${diaLocal(s.inicio)} ${s.nombre}: ${km1(s.resumen.distanciaKm)} km, ${ent(s.resumen.desnivel ?? 0)} m, ${horasMin(s.resumen.marcha)} h, ${ent(ca(s))} puntos${s.nota?.p ? `, piernas: ${s.nota.p}` : ''}`;
 /** Ficha corta de la persona, en texto. Sin la receta del índice ni identificadores. */
 function contexto(d: Datos, prox: Evento[], ca: (s: Salida) => number): string {
   const l = d.ss.filter((s) => !s.ejemplo).sort((a, b) => b.inicio - a.inicio), y = d.hoy.slice(0, 4), an = l.filter((s) => diaLocal(s.inicio).startsWith(y)), u = [...d.idx].slice(-7).map((x) => `${fe(x.dia, { weekday: 'short', day: 'numeric' })} ${x.v}`).join(', ');
-  return [`Hoy es ${fe(d.hoy, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`, 'ESTADO:', ...deEstado(d), ...d.senales.filter((s) => !s.mal).slice(0, 4).map((s) => s.x), u && `Índice de los últimos días: ${u}. 70 es su día habitual.`, tocaHoy(d) ?? '', d.plan?.length ? `PLAN DE ENTRENO: ${d.plan.slice(0, 7).map((x) => `${fe(x.dia, { weekday: 'long', day: 'numeric' })}: ${t.pico.tipo[x.tipo].toLowerCase()}${x.min ? ` ${horasMin(x.min * 60)} h` : ''}`).join('; ')}.` : '', prox.length ? `PRÓXIMOS EVENTOS: ${prox.slice(0, 4).map((e) => `${e.nombre}, ${fe(e.fecha, { day: 'numeric', month: 'long' })}, ${km1(e.recorrido.distanciaKm)} km${e.recorrido.desnivelPos ? ` y ${ent(e.recorrido.desnivelPos)} m` : ''}`).join('; ')}.` : 'Sin eventos próximos.', climaTx(d, prox), an.length ? `Este año: ${an.length} salidas y ${ent(an.reduce((a, s) => a + s.resumen.distanciaKm, 0))} km.` : '', `ÚLTIMAS SALIDAS:\n${l.slice(0, 6).map((s) => linea(s, ca)).join('\n')}`].filter(Boolean).join('\n');
+  return [`Hoy es ${fe(d.hoy, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`, 'ESTADO:', ...deEstado(d), ...d.senales.filter((s) => !s.mal).slice(0, 4).map((s) => s.x), u && `Índice de los últimos días: ${u}. 70 es su día habitual.`, tocaHoy(d) ?? '', d.plan?.length ? `PLAN DE ENTRENO: ${d.plan.slice(0, 7).map((x) => `${fe(x.dia, { weekday: 'long', day: 'numeric' })}: ${t.pico.tipo[x.tipo].toLowerCase()}${x.min ? ` ${horasMin(x.min * 60)} h` : ''}`).join('; ')}.` : '', prox.length ? `PRÓXIMOS EVENTOS: ${prox.slice(0, 4).map((e) => `${e.nombre}, ${fe(e.fecha, { day: 'numeric', month: 'long' })}, ${km1(e.recorrido.distanciaKm)} km${e.recorrido.desnivelPos ? ` y ${ent(e.recorrido.desnivelPos)} m` : ''}`).join('; ')}.` : 'Sin eventos próximos.', climaTx(d, prox), dichos(d).length ? `LO QUE HA CONTADO:\n${dichos(d).slice(0, 8).map((x) => `- ${x.dia}, ${x.n}: ${x.c.x.slice(0, 160)}`).join('\n')}` : '', an.length ? `Este año: ${an.length} salidas y ${ent(an.reduce((a, s) => a + s.resumen.distanciaKm, 0))} km.` : '', `ÚLTIMAS SALIDAS:\n${l.slice(0, 6).map((s) => linea(s, ca)).join('\n')}`].filter(Boolean).join('\n');
 }
