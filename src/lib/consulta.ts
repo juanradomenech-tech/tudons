@@ -11,17 +11,18 @@ import type { DiaPlan } from './pico';
 import { diasDe, enCifras, entiende, llano, simula, type Idea, type Simula } from './planes';
 import { exige } from './preparacion';
 import type { Salida } from './salidas';
+import { diceTension } from './tension';
 /** Qué se pregunta y la respuesta que calcula Tudons. En el iPhone, la IA de Apple la cuenta con sus palabras; en la web se enseña tal cual. */
 const T = t.pregunta, DIA = 864e5, num = (d: string) => Math.round(Date.parse(`${d}T00:00Z`) / DIA), iso = (n: number) => new Date(n * DIA).toISOString().slice(0, 10), fe = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(t.local, { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00Z`));
 export interface Datos { ss: Salida[]; cs: Carga[]; evs: Evento[]; hoy: string; ahora: number; nivel: Nivel | null; /** Frases de las señales; primero, las malas. */ senales: { mal: boolean; x: string }[]; idx: IndiceDia[]; toca: Recomienda | null; plan: DiaPlan[] | null; /** undefined mientras no llega. */ clima?: Clima | null; /** El evento de su pico de forma. */ pico?: string; molestia?: number | null; /** La molestia, para preguntar cómo sigue. */ dolor?: Comentario | null }
 /** Un cambio que se propone. No se hace hasta que la persona pulsa. */
 export interface Accion { id: string; nombre: string; fecha: string; salida: string; /** También su pico de forma. */ pico: boolean; /** Por qué se mueve, en sus palabras. */ apunte?: Apunte }
-export type Tema = 'plan' | 'estado' | 'toca' | 'evento' | 'salidas' | 'alarma' | 'malito' | 'secreto' | 'saludo' | 'tiempo' | 'mover' | 'apunte' | 'recuerdo' | 'otro';
+export type Tema = 'plan' | 'estado' | 'toca' | 'evento' | 'salidas' | 'alarma' | 'malito' | 'secreto' | 'saludo' | 'tiempo' | 'mover' | 'apunte' | 'recuerdo' | 'tension' | 'otro';
 /** Lo que se ha contado, y dónde se guarda. */
 export interface Apunte { tipo: 'salida' | 'evento'; id: string; nombre: string; x: string; s: Senales }
 /** Lo que Tudons acaba de preguntar, para entender un «sí» o un «no». */
 export type Espera = 'evento' | 'bien' | 'plan' | 'mover';
-export interface Respuesta { tema: Tema; parrafos: string[]; plan: Idea[]; sim: Simula | null; /** Lo que se le da a la IA, además de la respuesta. */ contexto: string; /** Salida de la que habla, para enlazarla. */ salida?: { id: string; nombre: string }; evento?: { id: string; nombre: string }; espera?: Espera; accion?: Accion; apunte?: Apunte }
+export interface Respuesta { tema: Tema; parrafos: string[]; plan: Idea[]; sim: Simula | null; /** Lo que se le da a la IA, además de la respuesta. */ contexto: string; /** Salida de la que habla, para enlazarla. */ salida?: { id: string; nombre: string }; evento?: { id: string; nombre: string }; espera?: Espera; accion?: Accion; apunte?: Apunte; /** La tensión que propone apuntar. */ tension?: { s: number; d: number } }
 const mayus = (s: string) => s[0].toUpperCase() + s.slice(1);
 export const nombreDia = (d: string, hoy: string) => { const n = num(d) - num(hoy); return n === 0 ? T.hoy : n === 1 ? T.manana : mayus(fe(d, { weekday: 'long', day: 'numeric', month: 'long' })); };
 const lista = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`);
@@ -122,7 +123,7 @@ function recuerda(q: string, d: Datos): string[] | null {
 /** La respuesta y, si ha contado algo de una salida o un evento, dónde se guarda. */
 export function responde(frase: string, d: Datos, antes: Idea[] = [], leidas?: Idea[], espera?: Espera): Respuesta {
   const r = nucleo(frase, d, antes, leidas, espera); if (leidas) return r; const a = apunte(frase, d); if (!a) return r; if (typeof a === 'string') return ['otro', 'estado', 'salidas'].includes(r.tema) ? { ...r, tema: 'apunte', parrafos: [T.apunte.sinSalida(a)] } : r;
-  if (r.accion) return Object.keys(a.s).length || /\b(porque|por|causa|debido|ya que|es que|culpa)\b/.test(llano(frase)) ? { ...r, accion: { ...r.accion, apunte: a } } : r; if (r.tema === 'mover') return r; if (['alarma', 'malito'].includes(r.tema)) return { ...r, apunte: a };
+  if (r.accion) return Object.keys(a.s).length || /\b(porque|por|causa|debido|ya que|es que|culpa)\b/.test(llano(frase)) ? { ...r, accion: { ...r.accion, apunte: a } } : r; if (r.tema === 'mover') return r; if (r.tema === 'tension') return r; if (['alarma', 'malito'].includes(r.tema)) return { ...r, apunte: a };
   // Si además es un plan con cifras, se guarda y se calcula.
   const conCifras = r.sim && r.plan.some((p) => p.km || p.min || p.m || p.ritmo !== 'normal'); return conCifras ? { ...r, apunte: a } : { ...r, tema: 'apunte', parrafos: diceApunte(a, d), plan: [], sim: null, salida: undefined, evento: undefined, espera: undefined, apunte: a };
 }
@@ -132,6 +133,7 @@ function nucleo(frase: string, d: Datos, antes: Idea[] = [], leidas?: Idea[], es
   if (/\b(dolor|pincha\w*|opresion|presion) (?:\w+ ){0,3}(pecho|corazon|brazo izquierdo)|me (desmay|marea?)\w*|desmay\w+|mareos?\b|falta (?:de |el )?aire|no puedo respirar|palpitaciones|arritmia/.test(q)) return { ...da('alarma', [T.alarma]), contexto: '' };
   if (/\b(fiebre|enfermo|enferma|gripe|covid|vomit\w+|diarrea|me encuentro mal|estoy malo|estoy mala|constipad\w|resfriad\w|catarro)\b/.test(q)) return { ...da('malito', [T.malito]), contexto: '' };
   if (/\b(como (?:se|lo) calcula\w*|formula|receta|pesos?|algoritmo|que es el indice)\b/.test(q) && /\b(indice|tudons|calcul\w+|formula|receta|algoritmo)\b/.test(q)) return da('secreto', [T.secreto]);
+  const te = diceTension(llano(frase)); if (te) return da('tension', [t.tension.pregunto(`${te.s}/${te.d}`)], { tension: te });
   const rc = recuerda(q, d); if (rc) return da('recuerdo', rc);
   const mv = leidas ? null : mueve(q, d, prox, espera, da); if (mv) return mv;
   const p = leidas ?? entiende(frase, d.hoy, antes), s0 = p.length ? simula(p, d) : null, sim = s0 && conTiempo(s0, p, d); if (sim) return da('plan', dePlan(sim, d.hoy), { plan: p, sim });
