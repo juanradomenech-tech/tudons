@@ -12,6 +12,7 @@ import { Garmin } from '../componentes/Garmin';
 import { Periodos } from '../componentes/Periodos';
 import { guardado, nombre, rango, recordar, valido, type Periodo } from '../lib/periodo';
 import { ResumenSalidas } from '../componentes/ResumenSalidas';
+import { RutasSalidas } from '../componentes/Rutas';
 import { Trazo } from '../componentes/Trazo';
 import { ElegirVista, Fila, useVista } from '../componentes/Vista';
 
@@ -35,6 +36,7 @@ export function Salidas() {
       {ss.length === 0 && <section className="vacio"><h2>{t.salidas.vacioTitulo}</h2><p>{t.salidas.vacio}</p><p>{t.salidas.donde}</p><div className="acciones izq">{boton}<button className="b sec" disabled={lee} onClick={async () => { setLee(true); await ponerSalidasEjemplo(); await cargar(); setLee(false); }}>{t.salidas.ejemplo}</button></div></section>}
       {ss.length > 0 && <Periodos p={p} onP={cambia} ss={ss} primera={primera} />}
       {ss.length > 0 && r && (vistas.length ? <ResumenSalidas ss={vistas} titulo={p.tipo === 'todo' ? undefined : nombre(p, primera)} /> : <p className="sin-salidas">{t.periodo.vacio}</p>)}
+      {vistas.length > 0 && <RutasSalidas ss={vistas} />}
       {vistas.length > 0 && <ElegirVista v={vista} onV={setVista} />}
       {vista === 'lista' ? <ul className="filas">{vistas.slice(0, ver).map((s) => { const r = s.resumen, km = r.distanciaKm >= 0.1; return <Fila key={s.id} a={`/salida/${s.id}`} r={s.trazo} fecha={fechaCorta(diaLocal(s.inicio))} nota={s.ejemplo ? t.inicio.ejemplo : undefined} nombre={s.nombre} v={km ? km1(r.distanciaKm) : horasMin(r.marcha)} u={km ? 'km' : 'h'}
         cifras={[km ? `${horasMin(r.marcha)} h` : '', s.trazo && r.desnivel !== null ? t.subida(ent(r.desnivel)) : '', Number.isNaN(r.wMedia) ? '' : `${ent(r.wMedia)} W`, Number.isNaN(r.fcMedia) ? '' : `${ent(r.fcMedia)} lpm`]} />; })}</ul>

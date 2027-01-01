@@ -29,7 +29,7 @@ export default function Mapa({ r, puntos, km, marcha }: Props) {
       };
       let m: MapaGL;
       try { m = new MapaGL({ container: caja.current, style: completo, bounds: limites, fitBoundsOptions: { padding: 36 }, cooperativeGestures: true, attributionControl: { compact: true },
-        locale: { 'CooperativeGesturesHandler.WindowsHelpText': 'Usa Ctrl + rueda para acercar el mapa', 'CooperativeGesturesHandler.MacHelpText': 'Usa ⌘ + rueda para acercar el mapa', 'CooperativeGesturesHandler.MobileHelpText': 'Usa dos dedos para mover el mapa', 'NavigationControl.ZoomIn': 'Acercar', 'NavigationControl.ZoomOut': 'Alejar' } }); }
+        locale: t.mapaTextos }); }
       catch { setFalla(true); return; }
       mapa.current = m;
       m.addControl(new NavigationControl({ showCompass: false }), 'top-right');
