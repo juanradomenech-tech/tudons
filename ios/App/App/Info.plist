@@ -53,7 +53,7 @@
 	<key>UIRequiresFullScreen</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Para que las personas que invites te sigan en directo durante la marcha. Solo mientras compartes tu posición, también con la pantalla apagada.</string>
+	<string>Para que las personas que invites te sigan en directo durante la marcha, solo mientras compartes tu posición y también con la pantalla apagada. Y, si lo pides, para enseñarte el tiempo que hará donde estás.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Tudons no escribe nada en Apple Salud: solo lee tu sueño y las medidas de tu reloj o pulsera para enseñártelas.</string>
 	<key>NSHealthShareUsageDescription</key>
