@@ -11,6 +11,8 @@ export type Tramo = 'urgente' | 'hta' | 'elevada' | 'buena' | 'baja';
 export const CORTES = { s: { baja: 90, elevada: 120, hta: 135, urgente: 180 }, d: { baja: 60, elevada: 70, hta: 85, urgente: 110 } } as const;
 /** Manda la cifra que caiga en el tramo más alto. Dice dónde cae una lectura, no si alguien tiene hipertensión. */
 export function tramo({ s, d }: { s: number; d: number }): Tramo { for (const k of ['urgente', 'hta', 'elevada'] as const) if (s >= CORTES.s[k] || d >= CORTES.d[k]) return k; return s < CORTES.s.baja || d < CORTES.d.baja ? 'baja' : 'buena'; }
+/** Un hueco por día, hasta `hoy`. Si un día hay dos, vale la del tensiómetro: mide, y la pulsera estima. */
+export function diasTension(l: Toma[], hoy: string, n: number): { dia: string; x?: Toma }[] { const h = Date.parse(`${hoy}T12:00Z`); return Array.from({ length: n }, (_, k) => { const dia = new Date(h - (n - 1 - k) * 86400000).toISOString().slice(0, 10), q = l.filter((x) => x.dia === dia); return { dia, x: q.find((x) => x.de === 'brazo') ?? q[0] }; }); }
 /** Dónde va cada color en el arco, de 0 a 1 en horizontal. */
 export function degradado(k: 's' | 'd'): { x: number; c: 'verde' | 'ambar' | 'rojo' }[] { const C = CORTES[k], x = (v: number) => (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, (v - ESCALA[k][0]) / (ESCALA[k][1] - ESCALA[k][0]))))) / 2; return [{ x: x(C.baja), c: 'verde' }, { x: x(C.elevada), c: 'verde' }, { x: x(C.hta), c: 'ambar' }, { x: x((C.hta + C.urgente) / 2), c: 'rojo' }]; }
 /** «Mi tensión es 135/85», «presión de 13,5 y 8,5» o «135 de alta y 85 de baja». null si no la dice. */

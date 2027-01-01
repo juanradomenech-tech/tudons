@@ -10,6 +10,7 @@ import { diasOrdenados, type DatosWhoop } from '../lib/whoop';
 import { Duda } from './Duda';
 import type { Cargas } from './Forma';
 import { Tension } from './Tension';
+import { TensionDias } from './TensionDias';
 const T = t.indiceT;
 /** El círculo, girado un 10 % a la izquierda y otro 10 % hacia arriba: se desplaza y se estrecha como en una esfera. */
 const GIRO = 'translate(84 84) rotate(-135) scale(.9592 1) rotate(135) translate(-100 -100)';
@@ -54,5 +55,5 @@ export function IndiceTudons({ w, c }: { w: DatosWhoop; c: Cargas }) {
       {l.length > 1 && <ol className="itu-h" onPointerDown={mueve} onPointerMove={mueve} onPointerLeave={() => setSobre(null)} aria-label={T.dias} style={{ ['--h' as string]: HABITUAL / 100 }}>{l.map((d, k) => <li key={d.dia} className={(l.length - 1 - k) % 5 || (k !== i && Math.abs(k - i) < 4) ? undefined : 'quinto'}><button type="button" aria-pressed={d === x} aria-label={T.dia(corto(d.dia, { weekday: 'long', day: 'numeric', month: 'long' }), d.v)} onClick={() => setSel(d.dia)}><b>{d.v}</b><span><i style={{ height: `${d.v}%` }} /></span><small>{d.dia.endsWith('-01') ? corto(d.dia, { day: 'numeric', month: 'short' }) : <>{corto(d.dia, { day: 'numeric' })}<em> {corto(d.dia, { month: 'short' })}</em></>}</small></button></li>)}</ol>}</div>
     {x.avisos.length > 0 && <p className="itu-a"><b>{T.resta}</b> {x.avisos.map((k) => T.a[k]).join(', ')}.</p>}
     {inf && <Link className="itu-i" to={`/informe/${inf.id}`}>{t.informe.enlace(nombreP(inf))}</Link>}
-    <Tension c={c} /><p className="ayuda">{T.nota}</p></section>;
+    <Tension c={c} /><p className="ayuda">{T.nota}</p><TensionDias tomas={c.yo?.tension ?? []} /></section>;
 }
