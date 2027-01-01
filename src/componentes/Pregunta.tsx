@@ -17,6 +17,7 @@ import { conSigno, diaLocal, diasHasta, fechaCorta, hoyIso, km1 } from '../lib/f
 import { recomienda } from '../lib/hoy';
 import { cuenta, hayIA, lee, type Hay } from '../lib/ia';
 import { indices } from '../lib/indiceTudons';
+import { escucha, HAY_OIDO } from '../lib/oido';
 import type { Simula } from '../lib/planes';
 import { comentarSalida, guardarPico, leerCiclista, quitarComentarioSalida } from '../lib/salidas';
 import { guardarTension, medidas, tramo } from '../lib/tension';
@@ -79,15 +80,21 @@ function Charla({ w, c, modo, mano, onCerrar: quita }: { w: DatosWhoop | null | 
       hanLlegado(); cierra(); dice([[M.hecho(a.nombre, new Intl.DateTimeFormat(t.local, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${a.fecha}T12:00Z`)), a.salida), conPico && M.pico, e.nube && M.directo, a.apunte && T.apunte.en(a.nombre, fechaCorta(a.fecha)), lim < 40 && T.apunte.viento(String(lim))].filter(Boolean).join(' ')], true);
     } catch { dice([M.fallo]); }
   };
-  const manda = (e: FormEvent) => { e.preventDefault(); pregunta(txt); };
+  const [oye, setOye] = useState(false), [malO, setMalO] = useState(''), para = useRef<(() => void) | null>(null); useEffect(() => () => para.current?.(), []);
+  /** Lo dicho se queda escrito, para repasarlo antes de enviarlo. */
+  const micro = () => {
+    if (oye) return para.current?.(); const antes = txt.trim(); setMalO(''); setOye(true);
+    para.current = escucha({ texto: (x) => setTxt(`${antes ? `${antes} ` : ''}${x}`.slice(0, 500)), fin: (e) => { para.current = null; setOye(false); if (e) setMalO(T.oido.mal[e]); } }, (d?.evs ?? []).map((e) => e.nombre));
+  };
+  const manda = (e: FormEvent) => { e.preventDefault(); if (!oye) pregunta(txt); };
   return <dialog ref={dlg} className="charla" tabIndex={-1} aria-labelledby="charla-t" onCancel={(e) => { e.preventDefault(); onCerrar(); }} onPointerDown={(e) => { if (e.target === e.currentTarget) onCerrar(); }}><div className="ch">
     <header onTouchStart={(e) => { tira.current = { y: e.touches[0].clientY, t: e.timeStamp }; }} onTouchMove={(e) => { if (tira.current) { const b = e.touches[0].clientY - tira.current.y; if (b > 4) lleva(b); } }} onTouchEnd={(e) => { const q = tira.current; tira.current = null; if (!q) return; const b = e.changedTouches[0].clientY - q.y; if (b > 4) deja(!(b > dlg.current!.offsetHeight * 0.25 || (b > 24 && b / Math.max(1, e.timeStamp - q.t) > 0.25))); }}><i aria-hidden="true" /><h2 id="charla-t"><Marca />{T.titulo}</h2>{ts.length > 1 && <button type="button" className="ch-n" onClick={() => pon(d ? [{ id: ++n, q: '', r: empieza(d), ia: '' }] : [])}>{T.borra}</button>}<button type="button" className="ch-x" aria-label={T.cerrar} onClick={onCerrar}><Icono d="M6 6l12 12M18 6L6 18" /></button></header>
     <div className="ch-c" ref={caja}>{!d ? <p className="ayuda" role="status">{T.cargando}</p> : !d.ss.length ? <p>{T.vacia}</p> : <>
       <ol className="pre-l" aria-live="polite">{ts.map((x, i) => <li key={x.id} ref={i === ts.length - 1 ? fin : undefined}>{x.q && <p className="pre-q"><span className="oculto">{T.tu}: </span>{x.q}</p>}<Dice x={x} hoy={d.hoy} nuevo={x.id > ya.current} onElige={(si) => resuelve(x, si)} onQuita={() => olvida(x)} onTension={(de) => apunta(x, de)} /></li>)}</ol>
       {ts.length < 2 && <ul className="pre-i">{T.ideas.map((x) => <li key={x}><button type="button" onClick={() => pregunta(x)}>{x}</button></li>)}</ul>}
-      {hay && <p className="ayuda ch-p">{hay === 'si' ? T.conIA : hay === 'web' ? T.sinIA : T.por[hay]} {T.nota}</p>}</>}</div>
-    {!!d?.ss.length && <form className="ch-f" onSubmit={manda}><textarea ref={campo} rows={1} maxLength={500} value={txt} placeholder={T.pista} aria-label={T.escribe} enterKeyHint="send" onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); pregunta(txt); } }} />
-      <button className="ch-e" aria-label={T.enviar} disabled={ocupa || !txt.trim()} onTouchEnd={(e) => { if (txt.trim() && e.cancelable) { e.preventDefault(); pregunta(txt); } }}><Icono d="M12 19V5M5 12l7-7 7 7" /></button></form>}</div></dialog>;
+      {hay && <p className="ayuda ch-p">{hay === 'si' ? T.conIA : hay === 'web' ? T.sinIA : T.por[hay]} {T.nota}{HAY_OIDO && ` ${hay === 'web' ? T.oido.web : T.oido.app}`}</p>}</>}</div>
+    {!!d?.ss.length && <form className="ch-f" onSubmit={manda}>{malO && <p className="error" role="alert">{malO}</p>}<div className="ch-t" data-oye={oye || undefined}><textarea ref={campo} readOnly={oye} rows={1} maxLength={500} value={txt} placeholder={oye ? T.oido.oigo : T.pista} aria-label={T.escribe} enterKeyHint="send" onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!oye) pregunta(txt); } }} />{HAY_OIDO && <button type="button" className="ch-m" aria-label={oye ? T.oido.para : T.oido.habla} aria-pressed={oye} disabled={ocupa} onClick={micro} onTouchEnd={(e) => { if (!ocupa && e.cancelable) { e.preventDefault(); micro(); } }}><Icono d={oye ? 'M8 8h8v8H8z' : 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6'} /></button>}</div>
+      <button className="ch-e" aria-label={T.enviar} disabled={ocupa || oye || !txt.trim()} onTouchEnd={(e) => { if (txt.trim() && !oye && e.cancelable) { e.preventDefault(); pregunta(txt); } }}><Icono d="M12 19V5M5 12l7-7 7 7" /></button></form>}</div></dialog>;
 }
 /** El texto sale palabra a palabra, solo la primera vez. Está entero desde el principio, para VoiceOver. */
 function Sale({ x, desde, nuevo, cifras }: { x: string; desde: number; nuevo: boolean; /** Las cifras, en negrita. */ cifras?: boolean }) { const f = (w: string) => (cifras && /\d/.test(w) ? <b>{w}</b> : w); return <p>{nuevo ? x.split(' ').map((w, i) => <span key={i} className="sale" style={{ animationDelay: `${(desde + i) * 38}ms` }}>{f(w)} </span>) : cifras ? x.split(' ').map((w, i) => <span key={i}>{f(w)} </span>) : x}</p>; }

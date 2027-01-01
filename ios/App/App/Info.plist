@@ -58,6 +58,10 @@
 	<string>Tudons no escribe nada en Apple Salud: solo lee tu sueño y las medidas de tu reloj o pulsera para enseñártelas.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Para enseñarte tu sueño, tu pulso mientras duermes y las medidas de tu reloj o pulsera, como el VO₂ máx o el pulso en reposo. Tudons solo las lee y no salen de este iPhone.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Para que le hables a Tudons en vez de escribir. Solo escucha cuando pulsas el micrófono.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Para pasar a texto lo que le dices a Tudons. Se hace dentro de tu iPhone y la voz no se guarda.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Solo si eliges hacer una foto al importar un archivo.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

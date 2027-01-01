@@ -25,6 +25,7 @@ describe('entiende un plan en español', () => {
     ['hoy andar 10 km', ['01-01 andar 10km']],
     ['Esta noche voy a dormir 5 horas y mañana 100 km', ['01-02 duerme 5', '01-02 100km']],
     ['mañana no salgo', ['01-02 descanso']],
+    ['mañana no haré nada', ['01-02 descanso']],
     ['Mañana y el domingo 50 km', ['01-02 50km', '01-03 50km']],
     ['mañana salgo a las 9:30, 60 km', ['01-02 60km']],
   ])('%s', (f, x) => expect(e(f)).toEqual(x));
@@ -37,6 +38,7 @@ const ks = Array.from({ length: 120 }, (_, k) => k + 1).filter((k) => k % 2 === 
 const base: Base = { ss, cs: ss.map((s) => ({ t: s.inicio * 1000, v: (s.resumen.marcha / 3600) * 50, estimada: false })), evs: [], nivel: 'normal', hoy: HOY, ahora };
 const sim = (f: string, b: Partial<Base> = {}) => simula(entiende(f, HOY), { ...base, ...b })!, ev = (fecha: string) => ({ id: 'e1', nombre: 'Gran Fondo Inventada', fecha, salida: '09:00', objetivoMin: 240, recorrido: { distanciaKm: 90, desnivelPos: 1500, ele: [], km: [], lat: [], lon: [] }, puntos: [] }) as unknown as Evento;
 describe('simula cómo quedaría', () => {
+  it('«no haré mucho» es salir, pero corto', () => { for (const x of ['Mañana no haré mucho, por el viento', 'mañana haré poco', 'mañana una salida corta', 'mañana no voy a hacer muchos km']) { const i = entiende(x, HOY)[0]; expect(i, x).toMatchObject({ dia: '2027-01-02', poco: true }); expect(i.descanso, x).toBeUndefined(); } const s = sim('Mañana no haré mucho, por el viento').dias.find((x) => x.dia === '2027-01-02')!, t = sim('mañana salgo un rato largo con la grupeta').dias; expect(s.v).not.toBe('descanso'); expect(s.hace[0].min).toBeGreaterThan(30); expect(s.hace[0].min).toBeLessThan(100); expect(entiende('mañana salgo un rato largo', HOY).every((x) => !x.poco)).toBe(true); expect(t.length).toBeGreaterThan(0); expect(sim('mañana no haré mucho', { evs: [ev('2027-01-02')] }).dias.find((x) => x.dia === '2027-01-02')!.hace[0].evento).toBeUndefined(); });
   it('aprende su ritmo de sus salidas', () => { const r = suRitmo(ss, ahora); expect(50 * r.km + 800 * r.m).toBeCloseTo(2, 1); expect(80 * r.km + 1000 * r.m).toBeCloseTo(3, 1); expect(estima(entiende('mañana 80 km con 1000 m', HOY)[0], base, 50, 100).min).toBe(180); });
   it('un día normal encaja; cansa más uno fuerte', () => { const a = sim('mañana 50 km con 800 m'); expect(a.dias).toHaveLength(2); expect(a.dias[0].v).toBe('descanso'); expect(a.dias[1].v).toBe('adelante'); expect(sim('mañana 50 km con 800 m fuerte').dias[1].manana).toBeLessThan(a.dias[1].manana); });
   it('con el cuerpo pidiendo calma, hoy se baja o se cambia', () => { expect(sim('hoy 2 horas', { nivel: 'calma' }).dias[0]).toMatchObject({ v: 'suave', motivos: ['cuerpo'] }); const x = sim('hoy 3 horas', { nivel: 'afloja' }).dias[0]; expect(x.v).toBe('cambia'); expect(x.mejor! > HOY).toBe(true); });

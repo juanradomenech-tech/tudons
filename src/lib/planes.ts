@@ -13,7 +13,7 @@ import type { Salida } from './salidas';
 const DIA = 864e5, num = (d: string) => Math.round(Date.parse(`${d}T00:00Z`) / DIA), iso = (n: number) => new Date(n * DIA).toISOString().slice(0, 10), sem = (d: string) => new Date(`${d}T12:00Z`).getUTCDay();
 export type Ritmo = 'suave' | 'normal' | 'fuerte';
 export type Deporte = 'bici' | 'andar' | 'monte' | 'correr' | 'fuerza' | 'raqueta' | 'nadar';
-export interface Idea { dia: string; deporte: Deporte; km?: number; m?: number; min?: number; ritmo: Ritmo; descanso?: boolean; /** Horas que va a dormir la noche que acaba ese día. */ duerme?: number }
+export interface Idea { dia: string; deporte: Deporte; km?: number; m?: number; min?: number; ritmo: Ritmo; descanso?: boolean; /** «No haré mucho»: sale, pero corto. Sin cifras, la mitad de lo suyo. */ poco?: boolean; /** Horas que va a dormir la noche que acaba ese día. */ duerme?: number }
 export { llano };
 const SEM = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'], MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], N: Record<string, string> = { una: '1', un: '1', dos: '2', tres: '3', cuatro: '4', cinco: '5', seis: '6', siete: '7', ocho: '8' };
 const DEP: [Deporte, RegExp][] = [['monte', /senderis|trekking|monte\b|montana a pie|excursion/], ['andar', /\b(andar|caminar|caminata|pasear?|paseo a pie)/], ['correr', /\b(correr|corro|carrera a pie|trote)/], ['fuerza', /gimnasio|\bgym\b|pesas|\bfuerza\b/], ['raqueta', /padel|tenis|futbol|baloncesto/], ['nadar', /\bnad(ar|o)|piscina/]];
@@ -36,6 +36,7 @@ export function diasDe(t: string, hoy: string): { dias: string[]; resto: string 
   quita(/\b(?:el dia|al dia|del dia|dia|el|al|del) (\d{1,2})\b(?! ?(?:km|kilometros|k|m|metros|h|horas?|min|%))/, (m) => { const d = Number(m[1]); for (let k = h; k < h + 32; k++) if (Number(iso(k).slice(8)) === d) return [k]; return []; });
   return { dias: [...new Set(ds)].sort((a, b) => a - b).map(iso), resto: r.replace(/\s+/g, ' ').trim() };
 }
+const POCO = /\bno (?:voy a |creo que )?(?:hacer|hare|haga|hago|salir|saldre|rodar|rodare) (?:much[oa]s?|demasiad\w+|gran cosa)\b|\b(?:hare|hacer|hago|saldre|salir|rodar|rodare) (?:muy )?poc[oa]s?\b|\b(?:poca cosa|poquit[oa]|algo cort[oa]|un rat(?:o|ito)\b(?! largo)|salidita|vueltecita|(?:salida|vuelta|ruta) (?:muy )?cort[ao]|pocos (?:km|kms|kilometros))\b/;
 type Trozo = Omit<Idea, 'dia' | 'ritmo' | 'deporte'> & { ritmo?: Ritmo; deporte?: Deporte; sale?: boolean; /** La noche ya dormida. */ ya?: boolean };
 function cuanto(r: string): Trozo {
   const r0 = r, o: Trozo = {}, toma = (x: RegExp, f: (m: RegExpExecArray) => void) => { const m = x.exec(r); if (m) { f(m); r = r.replace(m[0], ' '); } }, D = '(\\d+(?:[.,]\\d+)*)';
@@ -44,11 +45,11 @@ function cuanto(r: string): Trozo {
   toma(/(\d{1,2}):(\d{2})(?: ?h| horas)?\b/, (m) => { if (!/\ba las? $/.test(r.slice(0, m.index))) o.min = Number(m[1]) * 60 + Number(m[2]); }); toma(new RegExp(`${D} ?(?:h|horas?)\\b ?(?:\\+media|(\\d{1,2}) ?min\\w*)?`), (m) => { o.min = Math.round(n(m[1]) * 60 + (/media/.test(m[0]) ? 30 : Number(m[2] ?? 0))); }); toma(/\bmedia hora\b/, () => { o.min = 30; }); toma(/\bhora\+media\b/, () => { o.min = 90; }); toma(/(\d{2,3}) ?(?:min|minutos)\b/, (m) => { o.min = Number(m[1]); });
   for (const [k, x] of DEP) if (x.test(r)) { o.deporte = k; break; }
   if (/\b(suave|suavecito|tranqui\w*|recuperacion|facil|flojo|sin forzar|calma)\b/.test(r)) o.ritmo = 'suave'; else if (/\b(fuerte|series|intens\w+|a tope|dur[oa]s?|competir|competicion|umbral|a fuego|test)\b/.test(r)) o.ritmo = 'fuerte'; else if (/\b(normal|ritmo medio|fondo)\b/.test(r)) o.ritmo = 'normal';
-  if (/\bdescans|\bno (salgo|voy a salir|hago|hare|toco)|\bdia libre\b|\bsin bici\b|\bparo\b|\bparar\b/.test(r)) o.descanso = true; if (SALE.test(r)) o.sale = true;
+  if (POCO.test(r)) o.poco = true; else if (/\bdescans|\bno (salgo|saldre|voy a salir|hago|hare|toco)|\bdia libre\b|\bsin bici\b|\bparo\b|\bparar\b/.test(r)) o.descanso = true; if (SALE.test(r)) o.sale = true;
   if (o.km === undefined && o.min === undefined) { const m = /(?:^| )(\d{2,3})(?: |$)/.exec(r); if (m && Number(m[1]) >= 15) o.km = Number(m[1]); }
   return o;
 }
-const dice = (t: Trozo) => t.km !== undefined || t.m !== undefined || t.min !== undefined || !!t.ritmo || !!t.descanso || !!t.deporte || t.duerme !== undefined;
+const dice = (t: Trozo) => t.km !== undefined || t.m !== undefined || t.min !== undefined || !!t.ritmo || !!t.descanso || !!t.poco || !!t.deporte || t.duerme !== undefined;
 /** La frase, en días. `antes`: el plan de la pregunta anterior, para «¿y si lo hago el domingo?». */
 export function entiende(frase: string, hoy: string, antes: Idea[] = []): Idea[] {
   const t = enCifras(llano(frase).replace(/[¿?¡!()«»"]/g, ' ')).replace(/\b(una|un|dos|tres|cuatro|cinco|seis|siete|ocho)(?= (?:horas?|dias)\b)/g, (x) => N[x]).replace(/ y media\b/g, '+media').replace(/ y pico\b/g, '');
@@ -80,12 +81,12 @@ export function suRitmo(ss: Salida[], ahora: number): { km: number; m: number } 
 export interface Base { ss: Salida[]; cs: Carga[]; evs: Evento[]; nivel: Nivel | null; /** Días desde que contó una molestia que sigue. */ molestia?: number | null; hoy: string; ahora: number }
 export type Veredicto = 'adelante' | 'suave' | 'cambia' | 'descanso' | 'evento';
 export type Motivo = 'cuerpo' | 'cansado' | 'grande' | 'racha' | 'evento' | 'sueno' | 'tiempo' | 'molestia' | 'fresco' | 'bien';
-export interface Hace { deporte: Deporte; min: number; km?: number; m?: number; ritmo: Ritmo; carga: number; evento?: { id: string; nombre: string } }
+export interface Hace { poco?: boolean; deporte: Deporte; min: number; km?: number; m?: number; ritmo: Ritmo; carga: number; evento?: { id: string; nombre: string } }
 export interface DiaSim { dia: string; hace: Hace[]; /** Lo ya hecho hoy. */ hecho: number; carga: number; /** Frescura al levantarse ese día y el siguiente. */ amanece: number; manana: number; forma: number; v: Veredicto; motivos: Motivo[]; /** Si conviene bajar: minutos en bici, suave. */ tope?: number; mejor?: string; duerme?: number; /** El tiempo a la hora de salir. */ tiempo?: TiempoDia }
 export interface Simula { dias: DiaSim[]; /** Carga de un día suyo normal en bici, y la mayor de las últimas seis semanas. */ normal: number; maxima: number; /** Primer día en el que vuelve a amanecer con frescura de −10 o más. */ vuelve: string | null }
 export function estima(x: Idea, b: Base, porHora: number, normal: number, r = suRitmo(b.ss, b.ahora)): Hace {
-  const bici = x.deporte === 'bici'; let h = x.min !== undefined ? x.min / 60 : 0; if (!h && (x.km || x.m)) h = bici ? (x.km ?? (x.m! / 1000) * 55) * r.km + (x.m ?? 0) * r.m : (x.km ?? 0) / (VEL[x.deporte] ?? 6) + (x.m ?? 0) / 600; if (!h) h = bici ? (porHora ? normal / porHora : 1.5) : 1; if (!bici && !x.min && !x.km) h = 1;
-  return { deporte: x.deporte, min: Math.round((h * 60) / 5) * 5, km: x.km, m: x.m, ritmo: x.ritmo, carga: Math.round(h * (bici ? porHora || 50 : HORA[x.deporte as Exclude<Deporte, 'bici'>]) * F[x.ritmo]) };
+  const bici = x.deporte === 'bici'; let h = x.min !== undefined ? x.min / 60 : 0; if (!h && (x.km || x.m)) h = bici ? (x.km ?? (x.m! / 1000) * 55) * r.km + (x.m ?? 0) * r.m : (x.km ?? 0) / (VEL[x.deporte] ?? 6) + (x.m ?? 0) / 600; if (!h) h = bici ? (porHora ? normal / porHora : 1.5) * (x.poco ? 0.5 : 1) : 1; if (!bici && !x.min && !x.km) h = 1;
+  return { ...(x.poco && bici && !x.km && !x.min ? { poco: true } : {}), deporte: x.deporte, min: Math.round((h * 60) / 5) * 5, km: x.km, m: x.m, ritmo: x.ritmo, carga: Math.round(h * (bici ? porHora || 50 : HORA[x.deporte as Exclude<Deporte, 'bici'>]) * F[x.ritmo]) };
 }
 const PARTE: Record<Nivel, number> = { afloja: 0.35, calma: 0.6, normal: 1.2, aprieta: 1.5 };
 /** Simula desde hoy hasta dos días después del último del plan. Los eventos apuntados cuentan, salvo que diga otra cosa para ese día. */
@@ -93,8 +94,8 @@ export function simula(plan: Idea[], b: Base): Simula | null {
   const c = curva(b.cs, b.hoy), z = c[c.length - 1], ay = c[c.length - 2]; if (!z || !ay || !plan.length) return null;
   const h = num(b.hoy), porHora = ritmo({ ss: b.ss, cs: b.cs }, b.ahora), m = cargaDia(b.cs), ult = [...m].filter(([d, v]) => num(d) < h && num(d) >= h - 42 && v >= 15).map(([, v]) => v), normal = Math.round(med(ult) || porHora * 1.5), maxima = Math.round(Math.max(normal, ...ult)), r = suRitmo(b.ss, b.ahora), fin = Math.max(...plan.map((x) => num(x.dia)));
   const evs = new Map<string, Evento>(); for (const e of b.evs) if (!e.ejemplo && num(e.fecha) >= h && !evs.has(e.fecha)) evs.set(e.fecha, e);
-  const hace = (d: string): Hace[] => { const l = plan.filter((x) => x.dia === d && x.duerme === undefined), e = evs.get(d), suyo = l.find((x) => x.deporte === 'bici'); const q = l.filter((x) => !x.descanso && !(x === suyo && e && x.km === undefined && x.min === undefined && x.m === undefined)).map((x) => estima(x, b, porHora, normal, r)); const igual = suyo && e && suyo.km !== undefined && Math.abs(suyo.km - e.recorrido.distanciaKm) < 0.1 * e.recorrido.distanciaKm;
-    if (igual) q.find((x) => x.deporte === 'bici')!.evento = { id: e.id, nombre: e.nombre }; else if (e && !l.some((x) => x.descanso) && (!suyo || (suyo.km === undefined && suyo.min === undefined && suyo.m === undefined))) { const x = estima({ dia: d, deporte: 'bici', ritmo: suyo?.ritmo ?? 'normal', km: e.recorrido.distanciaKm, m: e.recorrido.desnivelPos ?? undefined, min: e.objetivoMin ?? undefined }, b, porHora, normal, r); q.push({ ...x, evento: { id: e.id, nombre: e.nombre } }); } return q; };
+  const hace = (d: string): Hace[] => { const l = plan.filter((x) => x.dia === d && x.duerme === undefined), e = evs.get(d), suyo = l.find((x) => x.deporte === 'bici'); const q = l.filter((x) => !x.descanso && !(x === suyo && e && !x.poco && x.km === undefined && x.min === undefined && x.m === undefined)).map((x) => estima(x, b, porHora, normal, r)); const igual = suyo && e && suyo.km !== undefined && Math.abs(suyo.km - e.recorrido.distanciaKm) < 0.1 * e.recorrido.distanciaKm;
+    if (igual) q.find((x) => x.deporte === 'bici')!.evento = { id: e.id, nombre: e.nombre }; else if (e && !l.some((x) => x.descanso) && (!suyo || (!suyo.poco && suyo.km === undefined && suyo.min === undefined && suyo.m === undefined))) { const x = estima({ dia: d, deporte: 'bici', ritmo: suyo?.ritmo ?? 'normal', km: e.recorrido.distanciaKm, m: e.recorrido.desnivelPos ?? undefined, min: e.objetivoMin ?? undefined }, b, porHora, normal, r); q.push({ ...x, evento: { id: e.id, nombre: e.nombre } }); } return q; };
   const corre = (desde: { f: number; t: number }, k0: number, k1: number, carga: (k: number) => number) => { let { f, t } = desde; const o: { a: number; f: number; t: number }[] = []; for (let k = k0; k <= k1; k++) { const a = f - t, v = carga(k); f += (v - f) / 42; t += (v - t) / 7; o.push({ a, f, t }); } return o; };
   const hecho = m.get(b.hoy) ?? 0, hs = new Map<number, Hace[]>(); for (let k = h; k <= fin + 2; k++) hs.set(k, hace(iso(k))); const cargaK = (k: number) => (k === h ? hecho : 0) + (hs.get(k) ?? []).reduce((q, x) => q + x.carga, 0), cu = corre({ f: ay.forma, t: ay.fatiga }, h, fin + 40, cargaK);
   const dias: DiaSim[] = []; let seguidos = 0; while ((m.get(iso(h - 1 - seguidos)) ?? 0) >= 20) seguidos++;
