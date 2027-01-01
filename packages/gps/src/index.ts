@@ -24,6 +24,9 @@ export const Salud = registerPlugin<Salud>('TudonsSalud');
 /** Voz del iPhone, también con la pantalla apagada. `golpes`: vibraciones. `espera`: segundos antes de hablar, para no pisar el sonido del aviso. */
 export interface Voz { decir(o: { texto: string; golpes?: number; espera?: number }): Promise<void>; callar(): Promise<void> }
 export const Voz = registerPlugin<Voz>('TudonsVoz');
+/** Dictado dentro del iPhone. Falla con código DENEGADO, NO_HAY o FALLO. «fin» llega solo, tras un silencio. */
+export interface Oido { empezar(o: { palabras: string[] }): Promise<void>; parar(): Promise<void>; addListener(suceso: 'texto', f: (x: { texto: string }) => void): Promise<PluginListenerHandle>; addListener(suceso: 'fin', f: () => void): Promise<PluginListenerHandle> }
+export const Oido = registerPlugin<Oido>('TudonsOido');
 /** La IA de Apple, dentro del iPhone. `hay`: «si», o por qué no. `entender` devuelve ceros en lo que la persona no ha dicho. */
 export interface IA { estado(): Promise<{ hay: 'si' | 'version' | 'aparato' | 'apagada' | 'descargando' | 'idioma' }>; responder(o: { instrucciones: string; pregunta: string }): Promise<{ texto: string }>; entender(o: { instrucciones: string; frase: string }): Promise<{ dias: { dia: string; deporte: string; km: number; m: number; min: number; ritmo: string; descanso: boolean }[] }> }
 export const IA = registerPlugin<IA>('TudonsIA');
