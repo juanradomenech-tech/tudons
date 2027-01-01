@@ -1,0 +1,9 @@
+2027-01-01 20:53:54.155 App[17658:58339] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Data/Application/76ADA694-AE87-43F1-BAFB-5E8B265F5586/Library/Cookies/com.juanradomenech.tudons.binarycookies
+[FirebaseAuthentication] Firebase was not configured: GoogleService-Info.plist is missing from the app bundle.
+⚡️  Loading app at capacitor://localhost...
+SplashScreen.hideSplash: SplashScreen was automatically hidden after default timeout. You should call `SplashScreen.hide()` as soon as your web app is loaded (or increase the timeout). Read more at https://capacitorjs.com/docs/apis/splash-screen#hiding-the-splash-screen
+⚡️  WebView loaded
+⚡️  To Native ->  StatusBar setStyle 57891337
+⚡️  To Native ->  App addListener 57891338
+⚡️  TO JS {}
+⚡️  To Native ->  LocalNotifications addListener 57891339
