@@ -3,21 +3,23 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { Dato } from '../componentes/Dato';
 import { useCargas } from '../componentes/Forma';
 import { Bola, useReceta } from '../componentes/IndiceTudons';
+import { TensionDias } from '../componentes/TensionDias';
 import { t } from '../i18n/es';
 import { cimas, hasta } from '../lib/comparaciones';
 import { crono, ent, horasMin, hoyIso, km1 } from '../lib/formato';
 import { banda, HABITUAL, indices, PARTES } from '../lib/indiceTudons';
 import { anterior, destacado, informe, lema, periodo, periodos, type Hazana, type Informe as Datos } from '../lib/informe';
 import { nombreP } from '../lib/nombreP';
+import { tramo } from '../lib/tension';
 import { useSesion } from '../lib/sesion';
 import { diasOrdenados, useWhoop } from '../lib/whoop';
 const T = t.informe, f = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(t.local, { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00Z`)), dm = (d: string) => f(d, { day: 'numeric', month: 'long' }), mayus = (s: string) => s[0].toUpperCase() + s.slice(1), num = (d: string) => Math.round(Date.parse(`${d}T00:00Z`) / 864e5), h = (m: number) => horasMin(m * 60);
 
 /** Cómo ha ido: el año 2026 y, desde 2027, cada mes, cada trimestre y el año. Se calcula al abrirlo, con los datos de ese momento. */
 export function Informe() {
-  const { id } = useParams(), hoy = hoyIso(), l = useMemo(() => periodos(hoy), [hoy]), p = id ? periodo(id, hoy) : destacado(hoy), { uid, cargando } = useSesion(), w = useWhoop(), { ss, cs } = useCargas(), q = useReceta();
+  const { id } = useParams(), hoy = hoyIso(), l = useMemo(() => periodos(hoy), [hoy]), p = id ? periodo(id, hoy) : destacado(hoy), { uid, cargando } = useSesion(), w = useWhoop(), { ss, cs, yo } = useCargas(), q = useReceta();
   const listo = !!ss && !cargando && (!uid || (w !== undefined && q !== undefined));
-  const x = useMemo(() => { if (!listo || !p) return null; const ini = w ? diasOrdenados(w).at(-1)?.c?.ini : undefined, desde = Math.max(num(anterior(p).a), ini ? Math.floor(ini / 864e5) : 0), idx = w && q && ini ? indices(cs, w, hoy, Date.now(), q, num(hoy) - desde + 1) : []; return informe({ p, ss: ss!, cs, w, idx, hoy }); }, [listo, p?.id, ss, cs, w, q, hoy]); // eslint-disable-line react-hooks/exhaustive-deps
+  const x = useMemo(() => { if (!listo || !p) return null; const ini = w ? diasOrdenados(w).at(-1)?.c?.ini : undefined, desde = Math.max(num(anterior(p).a), ini ? Math.floor(ini / 864e5) : 0), idx = w && q && ini ? indices(cs, w, hoy, Date.now(), q, num(hoy) - desde + 1) : []; return informe({ p, ss: ss!, cs, w, idx, hoy, tension: yo?.tension }); }, [listo, p?.id, ss, cs, w, q, hoy, yo?.tension]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { document.title = p ? `${T.titulo(nombreP(p))} | ${t.app}` : t.app; }, [p?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!p) return <Navigate to="/informe" replace />;
   return <main className="hoja informe"><Link className="volver" to="/">{T.volver}</Link><h1>{T.titulo(nombreP(p))}</h1>
@@ -37,8 +39,15 @@ function Hoja({ x }: { x: Datos }) {
     {fo && <section className="bloque"><h2>{T.forma}</h2><div className="inf-t"><p>{T.formaT(ent(fo.ini), ent(fo.fin), Math.round(fo.fin) - Math.round(fo.ini))} {T.formaM(ent(fo.max), dm(fo.dia))}</p></div></section>}
     {c && <section className="bloque"><h2>{T.cuerpo}</h2><p className="ayuda">{T.cuerpoDesde(dm(c.desde), c.noches)}</p><dl className="datos">{c.sueno !== null && <Dato n={T.sueno} v={h(c.sueno)} u="h" />}{c.larga && <Dato n={`${T.larga}, ${f(c.larga.dia, { day: 'numeric', month: 'short' })}`} v={h(c.larga.v)} u="h" />}{c.vfc && <Dato n={`${T.vfc}, ${f(c.vfc.dia, { day: 'numeric', month: 'short' })}`} v={ent(c.vfc.v)} u="ms" />}{c.pasos > 0 && <Dato n={T.pasos} v={ent(c.pasos)} />}</dl>
       <div className="inf-t">{c.conRec > 0 && <p>{T.verdesQ(c.verdes, c.conRec)}{c.racha > 1 && ` ${T.racha(c.racha)}`}</p>}{x.efecto && <p>{T.efecto(ent(x.efecto.con), ent(x.efecto.sin), x.efecto.con - x.efecto.sin)}</p>}</div></section>}
+    {x.tension && <Tension r={x.tension} />}
     {!p.curso && <section className="bloque"><h2>{T.sigue}</h2><div className="inf-t"><p>{p.tipo === 'anio' ? T.sigueT.anio(String(y + 1)) : T.sigueT.otro}</p></div></section>}
     <p className="ayuda inf-nota">{T.nota}</p></>;
+}
+/** La media de cada aparato, qué significa con siete días o más, y el gráfico. Cuenta más la del tensiómetro. */
+function Tension({ r }: { r: NonNullable<Datos['tension']> }) {
+  const E = t.tension, I = E.inf, m = r.medias.find((q) => q.n >= 7);
+  return <section className="bloque inf-ten"><h2>{I.titulo}</h2><dl className="datos">{r.medias.map((q) => <Dato key={q.de} n={I.media(E.de[q.de], q.n)} v={`${q.s}/${q.d}`} u="mmHg" />)}</dl>
+    <div className="inf-t"><p>{m ? I.que[tramo(m)] : I.pocas}{(r.medias.length > 1 || r.medias[0].n > 1) && ` ${I.alta(`${r.alta.s}/${r.alta.d}`, dm(r.alta.dia))}`}</p></div><TensionDias l={r.dias} semanas={r.semanas} titulo={r.semanas ? I.sem : I.dia} /><p className="ayuda">{E.fuente}</p></section>;
 }
 /** El dedo recorre las barras y deja elegida la última; el ratón enseña la que pisa y, al salir, vuelve a la elegida. */
 function useRecorre(claves: string[], inicial: string) {

@@ -13,6 +13,15 @@ export const CORTES = { s: { baja: 90, elevada: 120, hta: 135, urgente: 180 }, d
 export function tramo({ s, d }: { s: number; d: number }): Tramo { for (const k of ['urgente', 'hta', 'elevada'] as const) if (s >= CORTES.s[k] || d >= CORTES.d[k]) return k; return s < CORTES.s.baja || d < CORTES.d.baja ? 'baja' : 'buena'; }
 /** Un hueco por día, hasta `hoy`. Si un día hay dos, vale la del tensiómetro: mide, y la pulsera estima. */
 export function diasTension(l: Toma[], hoy: string, n: number): { dia: string; x?: Toma }[] { const h = Date.parse(`${hoy}T12:00Z`); return Array.from({ length: n }, (_, k) => { const dia = new Date(h - (n - 1 - k) * 86400000).toISOString().slice(0, 10), q = l.filter((x) => x.dia === dia); return { dia, x: q.find((x) => x.de === 'brazo') ?? q[0] }; }); }
+const red = (l: number[]) => Math.round(l.reduce((a, b) => a + b, 0) / l.length);
+export interface ResumenTension { /** Una fila por aparato: la pulsera estima y el tensiómetro mide, así que no se mezclan. */ medias: { de: Toma['de']; n: number; s: number; d: number }[]; alta: Toma; dias: { dia: string; x?: Toma }[]; semanas: boolean }
+/** La tensión de un periodo. null si no apuntó ninguna. Con más de 45 días, el gráfico va por semanas, con la media de cada una. */
+export function resumenTension(todas: Toma[], a: string, b: string): ResumenTension | null {
+  const l = todas.filter((x) => x.dia >= a && x.dia <= b); if (!l.length) return null;
+  const n = Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1, d = diasTension(l, b, n), semanas = n > 45, g = new Map<string, Toma[]>();
+  if (semanas) for (const q of d) { const f = new Date(`${q.dia}T12:00Z`), k = new Date(f.getTime() - ((f.getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10); g.set(k, [...(g.get(k) ?? []), ...(q.x ? [q.x] : [])]); }
+  return { medias: (['brazo', 'whoop'] as const).flatMap((de) => { const q = l.filter((x) => x.de === de); return q.length ? [{ de, n: q.length, s: red(q.map((x) => x.s)), d: red(q.map((x) => x.d)) }] : []; }), alta: l.reduce((p, x) => (x.s > p.s || (x.s === p.s && x.d > p.d) ? x : p)), semanas, dias: semanas ? [...g].map(([dia, q]) => ({ dia, x: q.length ? { dia, s: red(q.map((x) => x.s)), d: red(q.map((x) => x.d)), de: q[0].de } : undefined })) : d };
+}
 /** Dónde va cada color en el arco, de 0 a 1 en horizontal. */
 export function degradado(k: 's' | 'd'): { x: number; c: 'verde' | 'ambar' | 'rojo' }[] { const C = CORTES[k], x = (v: number) => (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, (v - ESCALA[k][0]) / (ESCALA[k][1] - ESCALA[k][0]))))) / 2; return [{ x: x(C.baja), c: 'verde' }, { x: x(C.elevada), c: 'verde' }, { x: x(C.hta), c: 'ambar' }, { x: x((C.hta + C.urgente) / 2), c: 'rojo' }]; }
 /** «Mi tensión es 135/85», «presión de 13,5 y 8,5» o «135 de alta y 85 de baja». null si no la dice. */

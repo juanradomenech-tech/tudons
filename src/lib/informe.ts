@@ -4,6 +4,7 @@ import { curva } from './forma42';
 import { diaLocal } from './formato';
 import { HABITUAL, type IndiceDia, type Parte, PARTES } from './indiceTudons';
 import type { Salida } from './salidas';
+import { resumenTension, type ResumenTension, type Toma } from './tension';
 import { diasOrdenados, type DatosWhoop } from './whoop';
 /**
  * El informe de un periodo: lo que ha hecho en bici, sus hazañas y cómo ha estado su Índice. De 2026, el año entero; desde 2027, cada mes, cada trimestre al cerrarse y el año al acabar.
@@ -36,6 +37,7 @@ export interface Informe {
   /** El día de la semana en que más sale (0, domingo) y qué parte de las salidas son. */ dia: { d: number; pc: number } | null; forma: { ini: number; fin: number; max: number; dia: string } | null;
   indice: { n: number; desde: string; media: number; partes: Partial<Record<Parte, number>>; mejor: IndiceDia; peor: IndiceDia; sobre: number; antes: number | null; dias: { dia: string; v: number }[] } | null;
   cuerpo: { noches: number; desde: string; sueno: number | null; larga: { dia: string; v: number } | null; verdes: number; conRec: number; racha: number; pasos: number; vfc: { dia: string; v: number } | null } | null;
+  tension: ResumenTension | null;
   /** Recuperación media la mañana después de un día con bici y de uno sin ella. */ efecto: { con: number; sin: number } | null;
 }
 const real = (l: Salida[]) => l.filter((s) => !s.ejemplo), dia = (s: Salida) => diaLocal(s.inicio);
@@ -50,7 +52,7 @@ export function fiel(l: { s: Salida; q: PuertoSubido }[]): { n: number; q: Puert
 }
 const lunes = (d: string) => { const n = num(d); return iso(n - ((new Date(n * 864e5).getUTCDay() + 6) % 7)); };
 
-export function informe({ p, ss: todas, cs, w, idx, hoy }: { p: Periodo; ss: Salida[]; cs: Carga[]; w: DatosWhoop | null | undefined; /** El Índice, día a día, al menos desde el periodo anterior. */ idx: IndiceDia[]; hoy: string }): Informe | null {
+export function informe({ p, ss: todas, cs, w, idx, hoy, tension: tt = [] }: { tension?: Toma[]; p: Periodo; ss: Salida[]; cs: Carga[]; w: DatosWhoop | null | undefined; /** El Índice, día a día, al menos desde el periodo anterior. */ idx: IndiceDia[]; hoy: string }): Informe | null {
   const ss = real(todas), b = p.b < hoy ? p.b : hoy, en = (d: string) => d >= p.a && d <= b, l = ss.filter((s) => en(dia(s))), ante = anterior(p), total = totales(ss, p.a, b), ta = totales(ss, ante.a, ante.b);
   const hazanas: Hazana[] = [], de = (s: Salida) => ({ dia: dia(s), s: { id: s.id, nombre: s.nombre } }), previas = ss.filter((s) => dia(s) <= b), mejor = (k: ClaveH, f: (s: Salida) => number | null | undefined, min: number, x?: (s: Salida) => number, vale: (s: Salida) => boolean = () => true) => { const v = (s: Salida) => (vale(s) ? f(s) ?? 0 : 0), m = l.reduce<Salida | null>((q, s) => (v(s) > (q ? v(q) : 0) ? s : q), null); if (m && v(m) >= min) hazanas.push({ k, v: v(m), ...(x ? { x: x(m) } : {}), ...de(m), ...(previas.length > l.length && previas.every((s) => v(s) <= v(m)) ? { record: true } : {}) }); };
   mejor('larga', (s) => s.resumen.distanciaKm, 20, (s) => s.resumen.marcha); mejor('alta', (s) => s.resumen.desnivel, 200, (s) => s.resumen.distanciaKm);
@@ -67,9 +69,9 @@ export function informe({ p, ss: todas, cs, w, idx, hoy }: { p: Periodo; ss: Sal
   const ix = idx.filter((x) => en(x.dia)), ia = idx.filter((x) => x.dia >= ante.a && x.dia <= ante.b), or = [...ix].sort((x, y) => x.v - y.v), partes: Partial<Record<Parte, number>> = {}; for (const k of PARTES) { const v = media(ix.flatMap((x) => (x.partes[k] ? [x.partes[k]!.v] : []))); if (v !== null) partes[k] = Math.round(v); }
   const nd = (d: { s?: { fin?: number }; c?: { ini?: number } }) => diaLocal((d.s?.fin ?? d.c!.ini!) / 1000), wd = (w ? diasOrdenados(w) : []).map((d) => ({ d, dia: nd(d) })).filter((x) => en(x.dia) && (x.d.s?.dur || x.d.r?.p)).reverse(), may = (f: (x: (typeof wd)[number]['d']) => number | undefined) => wd.reduce<{ dia: string; v: number } | null>((q, x) => { const v = f(x.d); return v && v > (q?.v ?? 0) ? { dia: x.dia, v } : q; }, null), rec = wd.filter((x) => x.d.r?.p), verde = rec.filter((x) => x.d.r!.p! >= 67);
   const bici = new Set(ss.map(dia)), tras = (si: boolean) => rec.filter((x) => bici.has(iso(num(x.dia) - 1)) === si).map((x) => x.d.r!.p!), con = tras(true), sin = tras(false);
-  if (!total.n && !ix.length && !wd.length) return null;
+  const tension = resumenTension(tt, p.a, b); if (!total.n && !ix.length && !wd.length && !tension) return null;
   return {
-    p, b, total, antes: ta.n >= 3 && !p.curso ? ta : null, barras: claves.map((a) => ({ a, km: porPaso.get(a)?.km ?? 0, m: porPaso.get(a)?.m ?? 0 })), hazanas, puertos: pu.length ? { n: pu.length, fuertes: pu.filter((x) => x.q.pendienteMedia >= 7).length } : null, dia: l.length >= 8 ? { d: d0, pc: Math.round((sem[d0] / l.length) * 100) } : null,
+    tension, p, b, total, antes: ta.n >= 3 && !p.curso ? ta : null, barras: claves.map((a) => ({ a, km: porPaso.get(a)?.km ?? 0, m: porPaso.get(a)?.m ?? 0 })), hazanas, puertos: pu.length ? { n: pu.length, fuertes: pu.filter((x) => x.q.pendienteMedia >= 7).length } : null, dia: l.length >= 8 ? { d: d0, pc: Math.round((sem[d0] / l.length) * 100) } : null,
     forma: fm && fo.length >= 7 ? { ini: fo[0].forma, fin: fo[fo.length - 1].forma, max: fm.forma, dia: fm.dia } : null,
     indice: ix.length >= 3 ? { n: ix.length, desde: ix[0].dia, media: Math.round(media(ix.map((x) => x.v))!), partes, mejor: or[or.length - 1], peor: or[0], sobre: ix.filter((x) => x.v >= HABITUAL).length, antes: ia.length >= 10 ? Math.round(media(ia.map((x) => x.v))!) : null, dias: ix.map((x) => ({ dia: x.dia, v: x.v })) } : null,
     cuerpo: wd.length >= 3 ? { noches: wd.length, desde: wd[0].dia, sueno: media(wd.flatMap((x) => (x.d.s?.dur ? [x.d.s.dur] : []))), larga: may((d) => d.s?.dur), verdes: verde.length, conRec: rec.length, racha: racha(verde.map((x) => x.dia))?.n ?? 0, pasos: suma(wd, (x) => x.d.c?.pas ?? 0), vfc: may((d) => d.r?.vfc) } : null,
