@@ -27,6 +27,7 @@ import { Directo, Entrar, Publicar, Seguir } from './pantallas/Directo';
 import { Legal } from './pantallas/Legal';
 import { Cuerpo } from './pantallas/Cuerpo';
 import { HAY_NUBE } from './lib/nube';
+import { oirAviso } from './lib/avisoNoche';
 import { Conectores } from './pantallas/Conectores';
 import { Perfil } from './pantallas/Perfil';
 import { ConPlan } from './componentes/Suscripcion';
@@ -35,7 +36,7 @@ function Menu() {
   const { pathname: p } = useLocation(), a = p.startsWith('/salida') ? 'salidas' : p === '/perfil' ? 'perfil' : p === '/conectores' ? 'conectores' : HAY_NUBE && (p === '/' || p === '/legal' || p === '/entrar' || p.startsWith('/informe')) ? '' : 'eventos';
   return <>{([['eventos', '/eventos'], ['salidas', '/salidas'], ['conectores', '/conectores'], ['perfil', '/perfil']] as const).filter(([k]) => k !== 'conectores' || HAY_NUBE).map(([k, r]) => <Link key={k} to={r} className={a === k ? 'active' : ''} aria-current={a === k ? 'page' : undefined}><IconoMenu k={k} />{t.menu[k]}</Link>)}</>;
 }
-arrancarTema(); recogerVuelta(); arrancarApp(vueltaApp);
+arrancarTema(); recogerVuelta(); arrancarApp(vueltaApp); oirAviso();
 arrancarVelo(); vigilarVersion();
 createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><ConSesion><Sincronia /><Estirar />
   <nav className="barra"><Link to="/" className="logo" aria-label={t.portada}><Marca /><span>Tudons</span></Link><span className="menu"><Menu /></span></nav>

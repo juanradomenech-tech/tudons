@@ -27,9 +27,9 @@ export function recomienda({ cs, w, nivel, plan, faltan, ahora }: { cs: Carga[];
 
 export interface Noche { /** Hora a la que despertarse, en milisegundos. */ arriba: number; /** Hora a la que acostarse para dormir lo que necesita. */ cama: number; necesita: number; /** Ya no da tiempo: minutos que dormiría acostándose ahora. */ quedan: number | null; /** Se madruga por el evento de mañana. */ evento: boolean }
 /** De 21:00 a 3:00. La hora de levantarse es la suya de siempre (aparte, los fines de semana), o dos horas y media antes de la salida si mañana hay evento. */
-export function noche(w: DatosWhoop | null | undefined, ahora: number, salida: number | null = null): Noche | null {
-  const h = new Date(ahora).getHours(); if (!w || (h >= 3 && h < 21)) return null;
-  const l = diasOrdenados(w).filter((d) => d.s?.fin && d.s.fin <= ahora && d.s.fin > ahora - 28 * DIA && d.s.dur), m = new Date(ahora); if (h >= 21) m.setDate(m.getDate() + 1); m.setHours(0, 0, 0, 0);
+export function noche(w: DatosWhoop | null | undefined, ahora: number, salida: number | null = null, desde = 21): Noche | null {
+  const h = new Date(ahora).getHours(); if (!w || (h >= 3 && h < desde)) return null;
+  const l = diasOrdenados(w).filter((d) => d.s?.fin && d.s.fin <= ahora && d.s.fin > ahora - 28 * DIA && d.s.dur), m = new Date(ahora); if (h >= desde) m.setDate(m.getDate() + 1); m.setHours(0, 0, 0, 0);
   const finde = (x: number) => [0, 6].includes(new Date(x).getDay()), hora = (x: number) => { const d = new Date(x); return d.getHours() * 60 + d.getMinutes(); }, todas = l.map((d) => d.s!.fin!).filter((x) => hora(x) >= 180 && hora(x) < 780), igual = todas.filter((x) => finde(x) === finde(m.getTime()));
   if (todas.length < 5) return null; const suya = m.getTime() + a5(mediana((igual.length >= 4 ? igual : todas).map(hora))) * MIN, antes = salida !== null && salida > m.getTime() && salida < m.getTime() + DIA ? salida - 150 * MIN : Infinity, arriba = Math.min(suya, antes);
   const u = l[0], nec = u && ahora - u.s!.fin! < 1.5 * DIA && u.s!.nec ? u.s!.nec : mediana(l.map((d) => d.s!.dur!)), ef = l.map((d) => d.s!.ef).filter((x): x is number => !!x && x > 50), rinde = Math.min(0.97, (ef.length >= 5 ? mediana(ef) : 90) / 100);

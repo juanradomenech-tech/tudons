@@ -9,6 +9,7 @@ import { Suscripcion } from '../componentes/Suscripcion';
 import { HAY_NUBE } from '../lib/nube';
 import { t } from '../i18n/es';
 import { aNumero, ent } from '../lib/formato';
+import { AvisoNoche } from '../componentes/AvisoNoche';
 import { Aspecto } from '../componentes/Aspecto';
 import { deducir, guardarCiclista, leerCiclista, leerSalidas } from '../lib/salidas';
 
@@ -37,7 +38,7 @@ export function Perfil() {
       <form onSubmit={enviar} noValidate>{campo('peso')}{campo('fcMax')}{campo('ftp', t.perfil.ayudaFtp)}
         {e.guardar && <span className="error" role="alert">{e.guardar}</span>}
         <div className="acciones"><span role="status">{ok && t.perfil.guardado}</span><button className="b">{t.comun.guardar}</button></div></form>
-      <Aspecto />
+      <Aspecto /><AvisoNoche />
       {HAY_NUBE && <><MedidasWhoop /><Suscripcion /><Cuenta /></>}
       <Copias alRecuperar={cargar} />
     </main>);
