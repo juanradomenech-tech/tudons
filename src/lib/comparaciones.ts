@@ -1,0 +1,8 @@
+/** Con qué se compara una distancia o una subida, para que se entienda de un vistazo. En línea recta, desde Madrid. */
+const MAD: [number, number] = [40.4168, -3.7038], C: [string, number, number][] = [['Valencia', 39.4699, -0.3763], ['Barcelona', 41.3874, 2.1686], ['París', 48.8566, 2.3522], ['Roma', 41.9028, 12.4964], ['Berlín', 52.52, 13.405], ['Atenas', 37.9838, 23.7275], ['Estambul', 41.0082, 28.9784], ['El Cairo', 30.0444, 31.2357], ['Dubái', 25.2048, 55.2708], ['Nueva York', 40.7128, -74.006], ['Nueva Delhi', 28.6139, 77.209], ['Ciudad de México', 19.4326, -99.1332], ['Buenos Aires', -34.6037, -58.3816], ['Tokio', 35.6762, 139.6503], ['Singapur', 1.3521, 103.8198], ['Sídney', -33.8688, 151.2093]];
+const rad = Math.PI / 180, recta = (a: number, b: number) => { const d = Math.sin(((a - MAD[0]) * rad) / 2) ** 2 + Math.cos(a * rad) * Math.cos(MAD[0] * rad) * Math.sin(((b - MAD[1]) * rad) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(d)); };
+const L = C.map(([n, a, b]) => ({ n, km: recta(a, b) })).sort((a, b) => a.km - b.km), TIERRA = 40075;
+/** La ciudad más lejana a la que da para llegar, o las vueltas al mundo. */
+export const hasta = (km: number): { ciudad: string; km: number } | { vueltas: number } | null => { if (km >= TIERRA / 2) return { vueltas: km / TIERRA }; const l = L.filter((x) => x.km <= km); return l.length ? { ciudad: l[l.length - 1].n, km: l[l.length - 1].km } : null; };
+/** Desde el nivel del mar: el Everest si da para uno; si no, el Teide. */
+export const cimas = (m: number): { k: 'everest' | 'teide'; v: number } | null => (m >= 8849 ? { k: 'everest', v: m / 8849 } : m >= 3715 ? { k: 'teide', v: m / 3715 } : null);

@@ -1,7 +1,10 @@
 import { type PointerEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { t } from '../i18n/es';
 import { conSigno, diaLocal, ent, horaLocal, horasMin, hoyIso, km1 } from '../lib/formato';
 import { banda, HABITUAL, indices, PARTES, recetaBuena, type IndiceDia, type Medido, type Receta } from '../lib/indiceTudons';
+import { destacado } from '../lib/informe';
+import { nombreP } from '../lib/nombreP';
 import { useSesion } from '../lib/sesion';
 import { diasOrdenados, type DatosWhoop } from '../lib/whoop';
 import { Duda } from './Duda';
@@ -31,10 +34,12 @@ export function Bola({ v, capas }: { v: number | null; capas?: { carga?: number;
 }
 const h = (m: number) => `${horasMin(m * 60)} h`, tx = (m: Medido) => { const f = m.k === 'vfc' ? (x: number) => `${ent(x)} ms` : m.k === 'rep' ? (x: number) => `${ent(x)} lpm` : m.k === 'rend' || m.k === 'rec' || m.k === 'ef' ? (x: number) => `${ent(x)} %` : m.k === 'o2' ? (x: number) => `${km1(x)} %` : m.k === 'piel' ? (x: number) => `${km1(x)} °C` : m.k === 'resp' || m.k === 'esfuerzo' ? km1 : m.k === 'forma' || m.k === 'fatiga' || m.k === 'pasos' ? ent : m.k === 'frescura' ? conSigno : h; return T.dato(T.d[m.k], f(m.v), m.suele === null ? '' : f(m.suele)); };
 const corto = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(t.local, { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00Z`));
+/** undefined: aún no se sabe; null: no se puede leer. */
+export function useReceta() { const { n } = useSesion(), [q, setQ] = useState<Receta | null | undefined>(); useEffect(() => (n === null ? setQ(null) : n?.oir<Receta>('ajustes/indice', (x) => setQ(recetaBuena(x) ? x : null), () => setQ(null))), [n]); return q; }
 /** El Índice Tudons, lo primero de la portada. Se toca un día para ver cómo estaba. */
 export function IndiceTudons({ w, c }: { w: DatosWhoop; c: Cargas }) {
-  const { ss, cs } = c, { n } = useSesion(), [q, setQ] = useState<Receta | null>(null); useEffect(() => n?.oir<Receta>('ajustes/indice', (x) => setQ(recetaBuena(x) ? x : null), () => setQ(null)), [n]);
-  const hoy = hoyIso(), l = useMemo(() => (ss && q ? indices(cs, w, hoy, Date.now(), q, 30) : []), [ss, cs, w, hoy, q]), [sel, setSel] = useState<string | null>(null), [sobre, setSobre] = useState<string | null>(null), lista = useRef<HTMLUListElement>(null), alto = useRef(0);
+  const { ss, cs } = c, q = useReceta();
+  const hoy = hoyIso(), inf = destacado(hoy), l = useMemo(() => (ss && q ? indices(cs, w, hoy, Date.now(), q, 30) : []), [ss, cs, w, hoy, q]), [sel, setSel] = useState<string | null>(null), [sobre, setSobre] = useState<string | null>(null), lista = useRef<HTMLUListElement>(null), alto = useRef(0);
   // Al recorrer los días cambian los textos: la lista no encoge, para que las barras no se muevan debajo del ratón.
   useLayoutEffect(() => { const e = lista.current; if (!e) return; alto.current = Math.max(alto.current, e.offsetHeight); e.style.minHeight = `${alto.current}px`; }, [sobre, sel]);
   useEffect(() => { const f = () => { alto.current = 0; if (lista.current) lista.current.style.minHeight = ''; }; addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
@@ -48,5 +53,6 @@ export function IndiceTudons({ w, c }: { w: DatosWhoop; c: Cargas }) {
       <ul className="itu-p" ref={lista}>{PARTES.map((p) => { const y = x.partes[p]; return <li key={p} data-p={p} className={y ? '' : 'falta'}><span>{T.p[p]}</span><b>{y ? y.v : '–'}</b><i style={{ ['--v' as string]: `${y?.v ?? 0}%` }}><u style={{ left: `${HABITUAL}%` }} /></i><small>{y ? y.datos.map(tx).join('. ') : T.sinDato}</small></li>; })}</ul>
       {l.length > 1 && <ol className="itu-h" onPointerDown={mueve} onPointerMove={mueve} onPointerLeave={() => setSobre(null)} aria-label={T.dias} style={{ ['--h' as string]: HABITUAL / 100 }}>{l.map((d, k) => <li key={d.dia} className={(l.length - 1 - k) % 5 || (k !== i && Math.abs(k - i) < 4) ? undefined : 'quinto'}><button type="button" aria-pressed={d === x} aria-label={T.dia(corto(d.dia, { weekday: 'long', day: 'numeric', month: 'long' }), d.v)} onClick={() => setSel(d.dia)}><b>{d.v}</b><span><i style={{ height: `${d.v}%` }} /></span><small>{d.dia.endsWith('-01') ? corto(d.dia, { day: 'numeric', month: 'short' }) : <>{corto(d.dia, { day: 'numeric' })}<em> {corto(d.dia, { month: 'short' })}</em></>}</small></button></li>)}</ol>}</div>
     {x.avisos.length > 0 && <p className="itu-a"><b>{T.resta}</b> {x.avisos.map((k) => T.a[k]).join(', ')}.</p>}
+    {inf && <Link className="itu-i" to={`/informe/${inf.id}`}>{t.informe.enlace(nombreP(inf))}</Link>}
     <Tension c={c} /><p className="ayuda">{T.nota}</p></section>;
 }
