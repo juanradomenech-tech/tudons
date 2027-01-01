@@ -3,6 +3,7 @@ import { curva } from './forma42';
 import { cargaDia } from './pico';
 import { ritmo } from './preparacion';
 import type { Evento } from './eventos';
+import type { TiempoDia } from './clima';
 import type { Salida } from './salidas';
 /**
  * Lo que alguien dice que va a hacer, en español y sin IA, y cómo quedaría su cuerpo: se entiende la frase, se estima la carga con sus propias salidas y se simula día a día.
@@ -18,6 +19,9 @@ const DEP: [Deporte, RegExp][] = [['monte', /senderis|trekking|monte\b|montana a
 const SALE = /\b(salgo|salir|salida|bici|ruta|entren\w*|rodar|ruedo|rodaje|marcha|puertos?|series|hacer|hago|hare|grupeta|etapa|rodillo|evento|competicion)\b/;
 /** «1.200» son mil doscientos; «1,5» y «7.5», decimales. */
 const n = (s: string) => Number(/^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s.replace(',', '.'));
+const U = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciseis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiuno', 'veintidos', 'veintitres', 'veinticuatro', 'veinticinco', 'veintiseis', 'veintisiete', 'veintiocho', 'veintinueve', 'treinta', 'treinta y uno'];
+/** «el día seis», «el seis de enero», «a las diez»: al dictar, los números llegan en letras. */
+export const enCifras = (q: string) => q.replace(new RegExp(`\\b(dia|a las?|al?|el|del|para el) (${[...U].reverse().join('|')}|primero)\\b(?! (?:km|kilometros|horas?|dias))`, 'g'), (_, a, b) => `${a} ${b === 'primero' ? 1 : U.indexOf(b)}`).replace(/\b(\d{1,2}) y media\b/g, '$1:30').replace(/\b(\d{1,2}) y cuarto\b/g, '$1:15');
 /** Los días que nombra un trozo de frase, y el trozo sin ellos. */
 export function diasDe(t: string, hoy: string): { dias: string[]; resto: string } {
   const h = num(hoy), ds: number[] = []; let r = ` ${t} `; const quita = (x: RegExp, f: (m: RegExpExecArray) => number[]) => { let m: RegExpExecArray | null; while ((m = x.exec(r))) { ds.push(...f(m)); r = r.slice(0, m.index) + ' ' + r.slice(m.index + m[0].length); } }, prox = (d: number, desde = h) => desde + (((d - sem(iso(desde)) + 7) % 7) || 7);
@@ -28,7 +32,7 @@ export function diasDe(t: string, hoy: string): { dias: string[]; resto: string 
   quita(/\bpasado manana\b/, () => [h + 2]); quita(/\b(?:esta|hoy por la) (?:manana|tarde|noche)\b/, () => [h]); quita(/\b(?:por|de) la manana\b/, () => []); quita(/\bmanana\b/, () => [h + 1]); quita(/\bhoy\b/, () => [h]); quita(/\b(?:dentro de|en) (\d+) dias\b/, (m) => [h + Number(m[1])]);
   quita(new RegExp(`\\b(?:${S} )?(?:el |dia )*(\\d{1,2}) de (${MES.join('|')})\\b`), (m) => { const y = Number(hoy.slice(0, 4)), k = (a: number) => num(new Date(Date.UTC(a, MES.indexOf(m[3]), Number(m[2]))).toISOString().slice(0, 10)); return [k(y) >= h ? k(y) : k(y + 1)]; });
   quita(new RegExp(`\\b(?:el |este |proximo )*${S}(?: que viene| proximo)?\\b`), (m) => [prox(q(m[1]))]);
-  quita(/\b(?:el dia|dia|el) (\d{1,2})\b(?! ?(?:km|kilometros|k|m|metros|h|horas?|min|%))/, (m) => { const d = Number(m[1]); for (let k = h; k < h + 32; k++) if (Number(iso(k).slice(8)) === d) return [k]; return []; });
+  quita(/\b(?:el dia|al dia|del dia|dia|el|al|del) (\d{1,2})\b(?! ?(?:km|kilometros|k|m|metros|h|horas?|min|%))/, (m) => { const d = Number(m[1]); for (let k = h; k < h + 32; k++) if (Number(iso(k).slice(8)) === d) return [k]; return []; });
   return { dias: [...new Set(ds)].sort((a, b) => a - b).map(iso), resto: r.replace(/\s+/g, ' ').trim() };
 }
 type Trozo = Omit<Idea, 'dia' | 'ritmo' | 'deporte'> & { ritmo?: Ritmo; deporte?: Deporte; sale?: boolean; /** La noche ya dormida. */ ya?: boolean };
@@ -46,7 +50,7 @@ function cuanto(r: string): Trozo {
 const dice = (t: Trozo) => t.km !== undefined || t.m !== undefined || t.min !== undefined || !!t.ritmo || !!t.descanso || !!t.deporte || t.duerme !== undefined;
 /** La frase, en días. `antes`: el plan de la pregunta anterior, para «¿y si lo hago el domingo?». */
 export function entiende(frase: string, hoy: string, antes: Idea[] = []): Idea[] {
-  const t = llano(frase).replace(/[¿?¡!()«»"]/g, ' ').replace(/\b(una|un|dos|tres|cuatro|cinco|seis|siete|ocho)(?= (?:horas?|dias)\b)/g, (x) => N[x]).replace(/ y media\b/g, '+media').replace(/ y pico\b/g, '');
+  const t = enCifras(llano(frase).replace(/[¿?¡!()«»"]/g, ' ')).replace(/\b(una|un|dos|tres|cuatro|cinco|seis|siete|ocho)(?= (?:horas?|dias)\b)/g, (x) => N[x]).replace(/ y media\b/g, '+media').replace(/ y pico\b/g, '');
   // Del pasado no se hace un plan.
   const pasado = /\b(ayer|hice|fue|fui|hicimos|he hecho|me (?:canso|costo)|pasad[oa]s?(?! manana)|ultim[oa]s?|llevo|subi|sali)\b/.test(t);
   const trozos = t.split(/(?<!\d)[.,;:]|[.,;:](?!\d)| y (?!\d+ ?min)| e | luego | despues | pero /).map((x) => x.trim()).filter(Boolean).map((x) => { const d = diasDe(x, hoy); return { dias: d.dias, q: cuanto(d.resto) }; }), sueno: Idea[] = [];
@@ -74,9 +78,9 @@ export function suRitmo(ss: Salida[], ahora: number): { km: number; m: number } 
 }
 export interface Base { ss: Salida[]; cs: Carga[]; evs: Evento[]; nivel: Nivel | null; hoy: string; ahora: number }
 export type Veredicto = 'adelante' | 'suave' | 'cambia' | 'descanso' | 'evento';
-export type Motivo = 'cuerpo' | 'cansado' | 'grande' | 'racha' | 'evento' | 'sueno' | 'fresco' | 'bien';
+export type Motivo = 'cuerpo' | 'cansado' | 'grande' | 'racha' | 'evento' | 'sueno' | 'tiempo' | 'fresco' | 'bien';
 export interface Hace { deporte: Deporte; min: number; km?: number; m?: number; ritmo: Ritmo; carga: number; evento?: { id: string; nombre: string } }
-export interface DiaSim { dia: string; hace: Hace[]; /** Lo ya hecho hoy. */ hecho: number; carga: number; /** Frescura al levantarse ese día y el siguiente. */ amanece: number; manana: number; forma: number; v: Veredicto; motivos: Motivo[]; /** Si conviene bajar: minutos en bici, suave. */ tope?: number; mejor?: string; duerme?: number }
+export interface DiaSim { dia: string; hace: Hace[]; /** Lo ya hecho hoy. */ hecho: number; carga: number; /** Frescura al levantarse ese día y el siguiente. */ amanece: number; manana: number; forma: number; v: Veredicto; motivos: Motivo[]; /** Si conviene bajar: minutos en bici, suave. */ tope?: number; mejor?: string; duerme?: number; /** El tiempo a la hora de salir. */ tiempo?: TiempoDia }
 export interface Simula { dias: DiaSim[]; /** Carga de un día suyo normal en bici, y la mayor de las últimas seis semanas. */ normal: number; maxima: number; /** Primer día en el que vuelve a amanecer con frescura de −10 o más. */ vuelve: string | null }
 export function estima(x: Idea, b: Base, porHora: number, normal: number, r = suRitmo(b.ss, b.ahora)): Hace {
   const bici = x.deporte === 'bici'; let h = x.min !== undefined ? x.min / 60 : 0; if (!h && (x.km || x.m)) h = bici ? (x.km ?? (x.m! / 1000) * 55) * r.km + (x.m ?? 0) * r.m : (x.km ?? 0) / (VEL[x.deporte] ?? 6) + (x.m ?? 0) / 600; if (!h) h = bici ? (porHora ? normal / porHora : 1.5) : 1; if (!bici && !x.min && !x.km) h = 1;

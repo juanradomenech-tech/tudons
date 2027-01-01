@@ -12,6 +12,7 @@ import { deducir, guardarPico, guardarTest, quitarTest } from '../lib/salidas';
 import type { DatosWhoop } from '../lib/whoop';
 import { ajustes, comidaDelDia, gramos, idealPorHora } from '../lib/comida';
 import { usePeso } from './Comida';
+import { alLlegar } from '../lib/cambios';
 import { Que } from './Duda';
 import type { Cargas } from './Forma';
 import { useAncho } from './Perfil';
@@ -19,7 +20,7 @@ const T = t.pico, DIA = 864e5, f = (d: string, o: Intl.DateTimeFormatOptions) =>
 /** El plan de carga hasta el día elegido, para la portada entera. */
 export function usePlan(c: Cargas, w?: DatosWhoop | null) {
   const { ss, cs, yo } = c, hoy = hoyIso(), [evs, setEvs] = useState<Evento[] | null>(null), [todos, setTodos] = useState<Evento[]>([]), pico = yo?.pico ?? null, porHora = useMemo(() => ritmo(c), [ss, cs]);
-  useEffect(() => { leerEventos().then(async (l) => { const r = (repartir(l.filter((e) => !e.ejemplo), hoyIso(), await hechosHoy(l)).proximos); setTodos(l); setEvs(r); }, () => setEvs([])); }, []);
+  useEffect(() => { const f = () => { leerEventos().then(async (l) => { const r = (repartir(l.filter((e) => !e.ejemplo), hoyIso(), await hechosHoy(l)).proximos); setTodos(l); setEvs(r); }, () => setEvs([])); }; f(); return alLlegar(f); }, []);
   const fijos = useMemo(() => fijosDe(todos, hoy, pico?.fecha, porHora), [todos, pico, porHora, hoy]);
   const sabe = useMemo(() => aprende(cs, yo?.tests ?? [], hoy), [cs, yo, hoy]);
   const plan = useMemo(() => (pico && evs && pico.fecha > hoy ? planear({ cs, porHora, usual: horasSem(c), hoy, pico, fijos, modelo: sabe.modelo, ultimoTest: yo?.tests?.at(-1)?.dia, meta: metaDe(evs, pico, ss) }) : null), [cs, ss, porHora, hoy, pico, fijos, evs, sabe, yo]);

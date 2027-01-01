@@ -49,7 +49,7 @@ async function trae(lat: number, lon: number, ele: number | null): Promise<Hora[
     try { for (const x of Object.keys(localStorage)) if (x.startsWith('tudons-meteo-') && x !== k && !((JSON.parse(localStorage.getItem(x) ?? 'null')?.hasta ?? 0) > Date.now() - DIA)) localStorage.removeItem(x); localStorage.setItem(k, JSON.stringify({ hasta, l })); } catch { /* sin espacio */ } return l;
   } catch (e) { if (ya && ya.hasta > Date.now() - DIA) return ya.l; throw e; } // sin conexión vale la de hace unas horas
 }
-const horas = (p: { lat: number; lon: number; ele: number | null }): Promise<Hora[]> => { const k = `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`; let q = memo.get(k); if (!q) { q = trae(p.lat, p.lon, p.ele); memo.set(k, q); const f = () => { memo.delete(k); }; q.then(() => setTimeout(f, 6e5), f); } return q; };
+export const horas = (p: { lat: number; lon: number; ele: number | null }): Promise<Hora[]> => { const k = `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`; let q = memo.get(k); if (!q) { q = trae(p.lat, p.lon, p.ele); memo.set(k, q); const f = () => { memo.delete(k); }; q.then(() => setTimeout(f, 6e5), f); } return q; };
 /** Previsión en cada paso. null donde todavía no llega. */
 export const prevision = (l: Paso[]): Promise<(Hora | null)[]> => Promise.all(l.map(async (p) => enHora(await horas(p), p.t)));
 
