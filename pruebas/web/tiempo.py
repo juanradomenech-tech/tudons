@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright, expect
 URL = "http://localhost:" + (sys.argv[2] if len(sys.argv) > 2 else "4173") + "/"; expect.set_options(timeout=15000); pedidas = []
 def previ(r):
     pedidas.append(r.request.url); h0 = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0); l = []
-    fin = (h0 + dt.timedelta(hours=60)).replace(hour=0); ts = []; t = h0
+    fin = (h0 + dt.timedelta(hours=60)).replace(hour=13); ts = []; t = h0
     while t < h0 + dt.timedelta(days=9): ts.append(t); t += dt.timedelta(hours=1 if t < fin else 6)
     for t in ts:
         h = (t.hour + 1) % 24; n = (t.date() - h0.date()).days; noche = "_night" if h < 8 or h > 17 else "_day"; llueve = n == 1 and 11 <= h <= 15; k = "next_1_hours" if t < fin else "next_6_hours"
@@ -24,6 +24,11 @@ with sync_playwright() as pw:
         if w < 800: p.touchscreen.tap(q["x"] + q["width"] / 2, q["y"] + 60)
         else: p.mouse.move(q["x"] + q["width"] / 2, q["y"] + 60)
         expect(ti.locator(".ti-r")).to_contain_text("A las 14:00"); expect(ti.locator(".ti-r")).to_contain_text("UV 7"); expect(ti.locator(".ti-a .alerta")).to_have_count(2); ti.screenshot(path=f"{sys.argv[1]}/ti-{n}-man.png")
-        expect(ti.locator(".ti-d .alerta")).to_have_count(1); ti.locator(".ti-d button").nth(2).click(); expect(ti.locator(".ti-a")).to_contain_text("Demasiado viento"); ti.screenshot(path=f"{sys.argv[1]}/ti-{n}-viento.png"); ti.locator(".ti-d button").last.click(); expect(ti).to_contain_text("cada seis horas"); expect(ti).to_contain_text("altura del sol"); assert not ancho(); ti.screenshot(path=f"{sys.argv[1]}/ti-{n}-fin.png")
+        expect(ti.locator(".ti-d .alerta")).to_have_count(1); ti.locator(".ti-d button").nth(2).click(); expect(ti.locator(".ti-a")).to_contain_text("Demasiado viento"); ti.screenshot(path=f"{sys.argv[1]}/ti-{n}-viento.png"); 
+        # Ningún rótulo pisa a otro, tampoco el día que mezcla datos cada hora y cada seis
+        for j in range(k):
+            ti.locator(".ti-d button").nth(j).click(); p.wait_for_timeout(60); mal = ti.evaluate("(e) => { const r = []; for (const c of ['.me-ho', '.uv', '.me-mm', '.fr-v', '.me-g']) { const b = [...e.querySelectorAll('.franja ' + c)].map((x) => x.getBoundingClientRect()).sort((a, z) => a.left - z.left); b.forEach((x, i) => { if (i && x.left - b[i - 1].right < 4) r.push([c, Math.round(x.left - b[i - 1].right)]); }); } return r; }"); assert not mal, (n, j, mal)
+            if "cada seis" in ti.inner_text() and "Desde las" in ti.inner_text(): ti.screenshot(path=f"{sys.argv[1]}/ti-{n}-mixto.png")
+        ti.locator(".ti-d button").last.click(); expect(ti).to_contain_text("cada seis horas"); expect(ti).to_contain_text("altura del sol"); assert not ancho(); ti.screenshot(path=f"{sys.argv[1]}/ti-{n}-fin.png")
         p.reload(); expect(ti).to_contain_text("Donde estás ahora"); expect(ti.get_by_role("button", name="Usar mi ubicación")).to_have_count(0); c.close()
     print("tiempo bien", fallos); assert not fallos

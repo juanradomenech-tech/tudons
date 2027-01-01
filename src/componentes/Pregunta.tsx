@@ -80,11 +80,11 @@ function Charla({ w, c, modo, mano, onCerrar: quita }: { w: DatosWhoop | null | 
       hanLlegado(); cierra(); dice([[M.hecho(a.nombre, new Intl.DateTimeFormat(t.local, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${a.fecha}T12:00Z`)), a.salida), conPico && M.pico, e.nube && M.directo, a.apunte && T.apunte.en(a.nombre, fechaCorta(a.fecha)), lim < 40 && T.apunte.viento(String(lim))].filter(Boolean).join(' ')], true);
     } catch { dice([M.fallo]); }
   };
-  const [oye, setOye] = useState(false), [malO, setMalO] = useState(''), para = useRef<(() => void) | null>(null); useEffect(() => () => para.current?.(), []);
-  /** Lo dicho se queda escrito, para repasarlo antes de enviarlo. */
+  const [oye, setOye] = useState(false), [malO, setMalO] = useState(''), para = useRef<(() => void) | null>(null), dentro = useRef(true), manda1 = useRef(pregunta); manda1.current = pregunta; useEffect(() => { dentro.current = true; return () => { dentro.current = false; para.current?.(); }; }, []);
+  /** Al callarse se cierra el micrófono y se envía lo dicho. Si se cierra la hoja, no se envía nada. */
   const micro = () => {
     if (oye) return para.current?.(); const antes = txt.trim(); setMalO(''); setOye(true);
-    para.current = escucha({ texto: (x) => setTxt(`${antes ? `${antes} ` : ''}${x}`.slice(0, 500)), fin: (e) => { para.current = null; setOye(false); if (e) setMalO(T.oido.mal[e]); } }, (d?.evs ?? []).map((e) => e.nombre));
+    para.current = escucha({ texto: (x) => setTxt(`${antes ? `${antes} ` : ''}${x}`.slice(0, 500)), fin: (x, e, a) => { para.current = null; if (!dentro.current) return; setOye(false); if (e) setMalO(`${T.oido.mal[e]}${a ? ` (${a})` : ''}`); else manda1.current(`${antes ? `${antes} ` : ''}${x}`.slice(0, 500)); } }, (d?.evs ?? []).map((e) => e.nombre));
   };
   const manda = (e: FormEvent) => { e.preventDefault(); if (!oye) pregunta(txt); };
   return <dialog ref={dlg} className="charla" tabIndex={-1} aria-labelledby="charla-t" onCancel={(e) => { e.preventDefault(); onCerrar(); }} onPointerDown={(e) => { if (e.target === e.currentTarget) onCerrar(); }}><div className="ch">

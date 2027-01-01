@@ -12,7 +12,7 @@ export const Icono = ({ c, noche, x, y, l }: { c: Cielo; noche?: boolean; x?: nu
 /** Triángulo: no conviene salir. Círculo: a tener en cuenta. */
 export const Alerta = ({ malo, tx }: { malo?: boolean; tx?: string }) => <svg viewBox="0 0 24 24" className="alerta" data-malo={malo || undefined} {...(tx ? { role: 'img', 'aria-label': tx } : { 'aria-hidden': true })}>{malo ? <path d="M12 2.6 22.8 21.4H1.2Z" /> : <circle cx={12} cy={12} r={10.4} />}<path className="al-s" d={malo ? 'M12 9.4v5.4M12 18.2v.1' : 'M12 6.6v6.6M12 17.2v.1'} /></svg>;
 /** El índice ultravioleta de una hora: un punto del color de su grado y el número. */
-export const Uv = ({ v, x, y }: { v: number; x: number; y: number }) => <g className="uv" data-g={gradoUv(v)}><circle cx={x - 18} cy={y - 5} r={4} /><text x={x + 6} y={y} textAnchor="middle">UV {ent(v)}</text></g>;
+export const Uv = ({ v, x, y }: { v: number; x: number; y: number }) => <g className="uv" data-g={gradoUv(v)}><circle cx={x - 17} cy={y - 4.5} r={3.5} /><text x={x + 5} y={y} textAnchor="middle">UV {ent(v)}</text></g>;
 /** El tiempo que hará a la hora de pasar por la salida, lo más alto y la meta. */
 export function Meteo({ ev }: { ev: Evento }) {
   const r = ev.recorrido, pasos = useMemo(() => pasosMeteo(ev), [ev]), [h, setH] = useState<(Hora | null)[] | 'mal' | null>(null), [uv, setUv] = useState<{ v: number; t: number } | null>(null), fin = pasos[pasos.length - 1].t, dias = (pasos[0].t - Date.now()) / 864e5, pasado = fin < Date.now(), lejos = dias > 10;
@@ -46,7 +46,7 @@ export function enElKm({ l, cuando }: PorZonas, km: number, zona: string): strin
 }
 /** Franja pegada al perfil, con su misma escala: cada dato cae en la zona por la que se va a esa hora. */
 export function Franja({ z, dist, zona, km, onKm }: { z: PorZonas; dist: number; zona: string; km: number | null; onKm: (km: number) => void }) {
-  const { l } = z, [ref, w] = useAncho(), X = (k: number) => (k / dist) * w, llueve = l.some((x) => x.mm >= 0.05), M = 23, D = w > 700 ? 64 : 52, n = l.length - 1, xs = l.map((x) => Math.max(M, Math.min(w - M, X(x.km))));
+  const { l } = z, [ref, w] = useAncho(), X = (k: number) => (k / dist) * w, llueve = l.some((x) => x.mm >= 0.05), M = 23, D = w > 700 ? 64 : 58, n = l.length - 1, xs = l.map((x) => Math.max(M, Math.min(w - M, X(x.km))));
   // Subiendo, media hora ocupa poco perfil. Se rotulan los datos que caben, siempre con la salida y la meta; el resto se lee al deslizar.
   const ve = [0]; for (let i = 1; i < n; i++) if (xs[i] - xs[ve[ve.length - 1]] >= D && xs[n] - xs[i] >= D) ve.push(i); ve.push(n);
   const ts = l.map((x) => x.temp), lo = Math.min(...ts), hi = Math.max(...ts), y0 = llueve ? 106 : 84, Y = (v: number) => y0 + (hi - lo < 1 ? 13 : ((hi - v) / (hi - lo)) * 26), base = y0 + 40, hayUv = l.some((x) => (x.uv ?? 0) >= 0.5), H = base + (hayUv ? 58 : 32), pts = l.map((x) => `${X(x.km).toFixed(1)},${Y(x.temp).toFixed(1)}`).join('L');

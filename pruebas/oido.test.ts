@@ -1,0 +1,14 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CALLA, ESPERA, escucha, une } from '../src/lib/oido';
+type R = { start(): void; stop(): void; abort(): void; onresult?: (e: unknown) => void; onerror?: (e: unknown) => void; onend?: () => void; onstart?: () => void; para?: boolean };
+let l: R[] = []; const g = globalThis as unknown as { window?: unknown }; const oye = () => { const t: string[] = [], f = vi.fn(); return { t, f, para: escucha({ texto: (x) => t.push(x), fin: f }) }; }, dice = (...x: string[]) => l.at(-1)!.onresult!({ results: x.map((y) => [{ transcript: y }]) });
+beforeEach(() => { vi.useFakeTimers(); l = []; g.window = { webkitSpeechRecognition: class { constructor() { l.push(this as unknown as R); } start() {} stop() { (this as unknown as R).para = true; } abort() {} } }; });
+afterEach(() => { vi.useRealTimers(); delete g.window; });
+describe('dictado en la web', () => {
+  it('al callarse acaba, aunque Safari no lo diga, y una sola vez', () => { const o = oye(); dice('mañana'); vi.advanceTimersByTime(CALLA - 100); dice('mañana 60 km'); vi.advanceTimersByTime(CALLA - 100); expect(o.f).not.toHaveBeenCalled(); vi.advanceTimersByTime(900); expect(l[0].para).toBe(true); expect(o.f).toHaveBeenCalledTimes(1); expect(o.f.mock.calls[0].slice(0, 2)).toEqual(['mañana 60 km', undefined]); vi.advanceTimersByTime(99999); expect(o.f).toHaveBeenCalledTimes(1); });
+  it('guarda lo oído si acaba de golpe o el último texto llega vacío', () => { const o = oye(); dice('cómo estoy'); dice(''); l[0].onend!(); expect(o.f.mock.calls[0][0]).toBe('cómo estoy'); });
+  it('si acaba sin oír nada, lo vuelve a intentar con un dictado nuevo', () => { const o = oye(); l[0].onerror!({ error: 'aborted' }); l[0].onend!(); vi.advanceTimersByTime(300); expect(l).toHaveLength(2); dice('hola'); l[1].onend!(); expect(o.f.mock.calls[0][0]).toBe('hola'); });
+  it('se rinde a los cuatro, con el motivo; sin permiso, a la primera', () => { const o = oye(); for (let k = 0; k < 4; k++) { l.at(-1)!.onerror!({ error: 'no-speech' }); l.at(-1)!.onend!(); vi.advanceTimersByTime(300); } expect(l).toHaveLength(4); expect(o.f).toHaveBeenCalledWith('', 'nada', 'no-speech'); const p = oye(); l.at(-1)!.onerror!({ error: 'service-not-allowed' }); l.at(-1)!.onend!(); expect(p.f).toHaveBeenCalledWith('', 'permiso', 'service-not-allowed'); });
+  it('en silencio o colgado, no se queda abierto', () => { const o = oye(); l[0].onstart!(); vi.advanceTimersByTime(ESPERA + 800); expect(o.f).toHaveBeenCalledWith('', 'nada', ''); const p = oye(); vi.advanceTimersByTime(26000); expect(p.f).toHaveBeenCalledTimes(1); });
+  it('no repite trozos', () => { expect(une(['mañana', 'mañana 60', 'mañana 60 km'])).toBe('mañana 60 km'); expect(une(['mañana 60 km', ' y el domingo descanso'])).toBe('mañana 60 km y el domingo descanso'); });
+});
