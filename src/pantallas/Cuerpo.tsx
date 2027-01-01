@@ -13,6 +13,7 @@ import { Intensidad } from '../componentes/Intensidad';
 import { Anillos } from '../componentes/Anillos';
 import { Latido } from '../componentes/Latido';
 import { TuDia } from '../componentes/TuDia';
+import { Preguntame } from '../componentes/Pregunta';
 import { PicoForma, usePlan } from '../componentes/PicoForma';
 import { Potencia } from '../componentes/Potencia';
 import { Reloj } from '../componentes/Reloj';
@@ -31,7 +32,7 @@ const T = t.cuerpo, W = t.whoop, DIA = 864e5;
 export function Cuerpo() {
   const { n, uid, cargando } = useSesion(), w = useWhoop(), c = useCargas(), p = usePlan(c, w);
   useEffect(() => { document.title = t.app; }, []);
-  return <main className="hoja cuerpo-p"><h1>{T.titulo}</h1><p className="entradilla">{T.intro}</p>{uid && w && <IndiceTudons w={w} c={c} />}<Indice /><Proximo /><Seguidos />
+  return <main className="hoja cuerpo-p"><h1>{T.titulo}</h1><p className="entradilla">{T.intro}</p>{uid && w && <IndiceTudons w={w} c={c} />}{!(uid && w) && !!c.ss?.length && <Preguntame w={w} c={c} />}<Indice /><Proximo /><Seguidos />
     {!uid ? !cargando && <div className="guardado"><div><p>{T.sinCuenta}</p></div><Link className="b" to="/entrar">{t.nube.registroB}</Link></div> : <>{w?.dias && Object.keys(w.dias).length > 0 ? <><Consejo w={w} c={c} hoyPlan={p.hoyPlan} /><TuDia c={c} w={w} p={p}><Cifras w={w} /></TuDia><Anillos /><Avisos c={c} w={w} /><Datos w={w} c={c} pico={<PicoForma c={c} w={w} p={p} />} /></> : <><TuDia c={c} w={w} p={p} /><Anillos /><Avisos c={c} /><Sueno />{w?.estado && <Healthspan />}<PicoForma c={c} w={w} p={p} /><Reloj /><Bici c={c} /></>}{w !== undefined && !w?.estado && <div className="guardado"><div><p>{T.conecta}</p></div><Link className="b" to="/conectores">{t.menu.conectores}</Link></div>}</>}
     {n === null && !cargando && <p className="error">{t.nube.sinConexion}</p>}</main>;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { diasDe, entiende, estima, simula, suRitmo, type Base, type Idea } from '../src/lib/planes';
-import { responde, type Datos } from '../src/lib/consulta';
+import { responde, saluda, type Datos } from '../src/lib/consulta';
 import type { Salida } from '../src/lib/salidas';
 import type { Evento } from '../src/lib/eventos';
 // Viernes
@@ -53,6 +53,12 @@ describe('responde', () => {
   it('evento, por su nombre o el próximo', () => { expect(r('¿Cómo llego a la Inventada?').tema).toBe('evento'); expect(tx('¿Cómo llego a mi próximo evento?')).toMatch(/dentro de 9 días.*frescura/); });
   it('salidas', () => { expect(r('¿Cuál fue mi salida más larga de diciembre?')).toMatchObject({ tema: 'salidas', salida: { nombre: expect.any(String) } }); expect(tx('¿Cuál fue mi salida más larga de diciembre?')).toMatch(/La más larga: .*80,0 km.*En diciembre/); expect(tx('¿Cuántos km hice en 2026?')).toMatch(/En 2026: 60 salidas/); expect(tx('¿Cuál fue mi última salida?')).toMatch(/Salida 2,/); });
   it('qué me toca, sin plan, lo dice', () => expect(tx('¿Qué me toca mañana?')).toMatch(/No tienes un pico/));
+  it('empieza con lo que hoy se sale de lo suyo y una pregunta', () => {
+    const m = (k: string, v: number, suele: number) => ({ k, v, suele }) as never, con = (datos: never[]) => saluda({ ...d, evs: [], idx: [{ ...d.idx[0], partes: { corazon: { v: 40, datos } } }] }), x = con([m('dur', 460, 420), m('rep', 54, 50), m('piel', 34.6, 34)]);
+    expect(x.parrafos.join(' ')).toMatch(/Hoy has dormido más de lo que sueles \(7:40 h\), pero tu pulso en reposo está más alto de lo tuyo \(54 lpm, sueles 50 lpm\) y tu piel está más caliente.*es 50.*¿Te encuentras bien\?/); expect(x.espera).toBe('bien'); expect(con([m('dur', 421, 420)]).parrafos.join(' ')).toMatch(/todo está en lo tuyo.*¿Qué tienes pensado hacer\?/);
+    const e1 = saluda({ ...d, evs: [ev('2027-01-02')] }); expect(e1.parrafos[1]).toMatch(/^Mañana tienes Gran Fondo Inventada/); const con2 = { ...d, evs: [ev('2027-01-02')] }; expect(responde('sí', con2, [], undefined, 'evento').tema).toBe('evento');
+    expect(responde('no mucho, estoy cansado', d, [], undefined, 'bien').tema).toBe('malito'); expect(responde('todo bien', d, [], undefined, 'bien').tema).toBe('toca'); expect(responde('¿por qué estoy cansado?', d, [], undefined, 'bien').tema).toBe('estado'); expect(responde('mañana 50 km', d, [], undefined, 'bien').tema).toBe('plan');
+  });
   it('con síntomas no aconseja entrenar y la IA no recibe nada', () => { for (const f of ['me duele el pecho, tengo dolor en el pecho', 'ayer me desmayé y mañana 50 km']) expect(r(f)).toMatchObject({ tema: 'alarma', contexto: '' }); expect(r('tengo fiebre, ¿salgo?').tema).toBe('malito'); });
   it('no cuenta la receta', () => { expect(r('¿Cómo se calcula el índice?').tema).toBe('secreto'); expect(r('¿Cómo estoy?').contexto).not.toMatch(/peso|s\d+\b/i); });
   it('la ficha cabe en la IA del iPhone', () => expect(r('¿Cuál fue la más dura de 2026?').contexto.length).toBeLessThan(5000));

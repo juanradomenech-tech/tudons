@@ -9,6 +9,7 @@ import { useSesion } from '../lib/sesion';
 import { diasOrdenados, type DatosWhoop } from '../lib/whoop';
 import { Duda } from './Duda';
 import type { Cargas } from './Forma';
+import { Preguntame } from './Pregunta';
 import { Tension } from './Tension';
 const T = t.indiceT;
 /** El círculo, girado un 10 % a la izquierda y otro 10 % hacia arriba: se desplaza y se estrecha como en una esfera. */
@@ -46,9 +47,9 @@ export function IndiceTudons({ w, c }: { w: DatosWhoop; c: Cargas }) {
   const cual = (e: PointerEvent<HTMLElement>) => { const q = e.currentTarget.getBoundingClientRect(); return l[Math.max(0, Math.min(l.length - 1, Math.floor(((e.clientX - q.left) / q.width) * l.length)))].dia; };
   // El ratón enseña el día por el que pasa y, al salir, vuelve al elegido. El dedo lo deja elegido.
   const mueve = (e: PointerEvent<HTMLElement>) => { if (e.pointerType === 'mouse') setSobre(cual(e)); else if (e.buttons) setSel(cual(e)); };
-  if (!ss || !q) return null; if (!l.length) return Object.keys(w.dias ?? {}).length ? <section className="itu"><h2>{T.titulo}</h2><div className="itu-c"><Bola v={null} /><p>{T.faltan}</p></div></section> : null;
+  if (!ss || !q) return null; if (!l.length) return Object.keys(w.dias ?? {}).length ? <section className="itu"><h2>{T.titulo}</h2><div className="itu-c"><Bola v={null} /><p>{T.faltan}</p></div><Preguntame w={w} c={c} /></section> : null;
   const x: IndiceDia = l.find((d) => d.dia === (sobre ?? sel)) ?? l[l.length - 1], hoyEs = x.dia === hoy, i = l.indexOf(x), ant = l[i - 1], dif = ant ? x.v - ant.v : null, b = banda(x.v), cu = (['corazon', 'recuperacion', 'constantes'] as const).flatMap((p) => (x.partes[p] ? [x.partes[p]!.v] : []));
-  return <section className="itu" data-b={b}><h2>{T.titulo} <Duda de={T.titulo}>{T.que}</Duda></h2><Link className="pre-a" to="/pregunta">{t.pregunta.abre}</Link>
+  return <section className="itu" data-b={b}><h2>{T.titulo} <Duda de={T.titulo}>{T.que}</Duda></h2><Preguntame w={w} c={c} />
     <div className="itu-c"><Bola v={x.v} capas={{ carga: x.partes.carga?.v, sueno: x.partes.sueno?.v, ...(cu.length ? { cuerpo: cu.reduce((a, q) => a + q, 0) / cu.length } : {}) }} /><div className="itu-n"><span className="fecha">{hoyEs ? (x.rodado ? T.tras : T.hoy) : corto(x.dia, { weekday: 'long', day: 'numeric', month: 'long' })}</span><strong className="oculto">{x.v}<small>/100</small></strong><b>{T.b[b]}</b>{dif !== null && <p>{T.dif(dif)}</p>}{hoyEs && w.estado?.ultima && <small className="itu-hora">{T.datos(corto(diaLocal(w.estado.ultima / 1000), { weekday: 'long', day: 'numeric', month: 'long' }), horaLocal(w.estado.ultima / 1000), !diasOrdenados(w).some((d) => d.s?.fin && diaLocal(d.s.fin / 1000) === hoy))}</small>}</div>
       <ul className="itu-p" ref={lista}>{PARTES.map((p) => { const y = x.partes[p]; return <li key={p} data-p={p} className={y ? '' : 'falta'}><span>{T.p[p]}</span><b>{y ? y.v : '–'}</b><i style={{ ['--v' as string]: `${y?.v ?? 0}%` }}><u style={{ left: `${HABITUAL}%` }} /></i><small>{y ? y.datos.map(tx).join('. ') : T.sinDato}</small></li>; })}</ul>
       {l.length > 1 && <ol className="itu-h" onPointerDown={mueve} onPointerMove={mueve} onPointerLeave={() => setSobre(null)} aria-label={T.dias} style={{ ['--h' as string]: HABITUAL / 100 }}>{l.map((d, k) => <li key={d.dia} className={(l.length - 1 - k) % 5 || (k !== i && Math.abs(k - i) < 4) ? undefined : 'quinto'}><button type="button" aria-pressed={d === x} aria-label={T.dia(corto(d.dia, { weekday: 'long', day: 'numeric', month: 'long' }), d.v)} onClick={() => setSel(d.dia)}><b>{d.v}</b><span><i style={{ height: `${d.v}%` }} /></span><small>{d.dia.endsWith('-01') ? corto(d.dia, { day: 'numeric', month: 'short' }) : <>{corto(d.dia, { day: 'numeric' })}<em> {corto(d.dia, { month: 'short' })}</em></>}</small></button></li>)}</ol>}</div>
