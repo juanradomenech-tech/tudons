@@ -5,7 +5,7 @@ import { ES_APP } from '../lib/nativo';
 import { Marca } from './Iconos';
 /** Cuánto hay que bajar el dedo, en píxeles, para que se actualice al soltar. */
 const TOPE = 90;
-/** Estirar la pantalla hacia abajo para actualizar. Solo en la app: Safari ya trae el suyo. */
+/** Estirar la pantalla hacia abajo para actualizar. Solo en la app: Safari ya trae el suyo. Solo la bola, en el hueco entre la cabecera y el título, para no tapar nada; el texto queda para VoiceOver. */
 export function Estirar() {
   const [y, setY] = useState(0), [va, setVa] = useState(false);
   useEffect(() => {
@@ -20,5 +20,5 @@ export function Estirar() {
     return () => { removeEventListener('touchstart', baja); removeEventListener('touchmove', mueve); removeEventListener('touchend', suelta); removeEventListener('touchcancel', anula); };
   }, []);
   if (!va && y < 12) return null;
-  return <div className={`estirar${va ? ' va' : ''}`} role="status" style={va ? undefined : { opacity: Math.min(1, y / TOPE), rotate: '0deg' }}><span style={va ? undefined : { rotate: `${y * 3}deg` }}><Marca /></span>{va ? t.estirar.va : y >= TOPE ? t.estirar.suelta : t.estirar.sigue}</div>;
+  return <div className={`estirar${va ? ' va' : ''}`} role="status" style={va ? undefined : { opacity: Math.min(1, y / TOPE), scale: String(0.6 + 0.4 * Math.min(1, y / TOPE)) }}><span style={va ? undefined : { rotate: `${y * 3}deg` }}><Marca /></span><em className="oculto">{va ? t.estirar.va : y >= TOPE ? t.estirar.suelta : t.estirar.sigue}</em></div>;
 }

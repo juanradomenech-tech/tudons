@@ -10,6 +10,6 @@ with sync_playwright() as pw:
         for y in range(200, 200 + d + 1, 20): p.evaluate(T, ["touchmove", y, None])
         if suelta: p.evaluate(T, ["touchend", 200 + d, None])
     tira(60); p.wait_for_timeout(200); assert p.evaluate("window.__n") == 0 and p.locator(".estirar").count() == 0
-    tira(120, False); p.wait_for_timeout(150); assert "Suelta" in p.locator(".estirar").inner_text(); p.screenshot(path=sys.argv[2] + "/estirar.png")
-    p.evaluate(T, ["touchend", 320, None]); p.wait_for_timeout(200); assert p.evaluate("window.__n") == 1 and "Actualizando" in p.locator(".estirar").inner_text()
+    tira(120, False); p.wait_for_timeout(150); assert "Suelta" in p.locator(".estirar").text_content(); p.screenshot(path=sys.argv[2] + "/estirar.png")
+    p.evaluate(T, ["touchend", 320, None]); p.wait_for_timeout(200); assert p.evaluate("window.__n") == 1 and "Actualizando" in p.locator(".estirar").text_content(); p.screenshot(path=sys.argv[2] + "/estirar-va.png")
     p.locator(".estirar").wait_for(state="detached", timeout=5000); print("estirar bien")
