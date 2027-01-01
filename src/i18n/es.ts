@@ -308,7 +308,7 @@ export const es = {
     peso: 'Peso (kg)', fcMax: 'Pulso máximo (lpm)', ftp: 'FTP (vatios)', ayudaFtp: 'Los vatios que puedes mantener durante una hora.', visto: (n: string) => `El más alto de tus salidas: ${n} lpm.`, estimado: (n: string) => `Estimado con tus salidas de los últimos 90 días: ${n} W.`, aparato: (n: string) => `En tu ciclocomputador: ${n}.`, usar: 'Usar este', guardado: 'Guardado.',
     e: { peso: 'Escribe un peso entre 30 y 200 kg.', fcMax: 'Escribe un pulso entre 120 y 230.', ftp: 'Escribe un FTP entre 50 y 600 W.', guardar: 'No se ha podido guardar en este dispositivo.' },
   },
-  indiceT: {
+  indiceT: { datos: (d: string, h: string, sinNoche: boolean) => `${d[0].toUpperCase()}${d.slice(1)}, ${h}.${sinNoche ? ' Aún sin tu última noche.' : ''}`,
     titulo: 'Índice Tudons', hoy: 'Ahora', tras: 'Ahora, tras tu salida', dias: 'Tus últimos días', dia: (d: string, v: number) => `${d}: ${v}`,
     que: 'Resume en un número, de 0 a 100, cómo estás frente a ti mismo. 70 es tu día habitual. Combina cómo ha descansado tu cuerpo, lo que has entrenado y lo que se sale de lo normal en ti. Aprende de ti cada noche.',
     b: { alto: 'Mejor que tu día habitual', habitual: 'Como un día habitual', bajo: 'Por debajo de lo habitual', muyBajo: 'Muy por debajo de lo habitual' },
