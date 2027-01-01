@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { banda, indices, recetaBuena, type Receta } from '../src/lib/indiceTudons';
-import { degradado, diasTension, diceTension, enEscala, leeTension, resumenTension, sueleTension, tramo, type Toma } from '../src/lib/tension';
+import { apuntaMedida, degradado, diasTension, diceTension, enEscala, leeTension, quitaMedida, resumenTension, sueleTension, tramo, type Toma } from '../src/lib/tension';
 import type { Carga } from '../src/lib/forma';
 import type { DatosWhoop, DiaWhoop } from '../src/lib/whoop';
 /** Inventada: la de verdad no está en el código. */
@@ -30,6 +30,13 @@ describe('tensión', () => {
     const l: Toma[] = [{ dia: '2026-12-31', s: 190, d: 99, de: 'whoop' }, { dia: '2027-01-04', s: 120, d: 70, de: 'whoop' }, { dia: '2027-01-05', s: 130, d: 80, de: 'whoop' }, { dia: '2027-01-05', s: 126, d: 76, de: 'brazo' }], m = resumenTension(l, '2027-01-01', '2027-01-31')!;
     expect(m.medias).toEqual([{ de: 'brazo', n: 1, s: 126, d: 76 }, { de: 'whoop', n: 2, s: 125, d: 75 }]); expect([m.alta.s, m.semanas, m.dias.length]).toEqual([130, false, 31]);
     const q = resumenTension(l, '2027-01-01', '2027-03-31')!; expect(q.semanas).toBe(true); expect(q.dias.filter((x) => x.x)).toEqual([{ dia: '2027-01-04', x: { dia: '2027-01-04', s: 123, d: 73, de: 'whoop' } }]); expect(resumenTension(l, '2027-02-01', '2027-02-28')).toBeNull();
+  });
+  it('varias medidas con tensiómetro hacen media; WHOOP sustituye', () => {
+    const x = (s: number, d: number, de: Toma['de'] = 'brazo') => ({ dia: '2027-01-05', s, d, de }); let l: Toma[] = [x(130, 80)];
+    l = apuntaMedida(l, x(120, 76), '08:10'); expect(l).toEqual([{ ...x(125, 78), v: [{ s: 130, d: 80 }, { s: 120, d: 76, h: '08:10' }] }]);
+    l = apuntaMedida(apuntaMedida(l, x(118, 70, 'whoop')), x(121, 71, 'whoop')); expect(l).toHaveLength(2); expect(l.find((q) => q.de === 'whoop')).toEqual(x(121, 71, 'whoop'));
+    l = quitaMedida(l, l[0], 0); expect(l[0]).toEqual({ ...x(120, 76), v: [{ s: 120, d: 76, h: '08:10' }] }); expect(quitaMedida(l, l[0], 0)).toHaveLength(1);
+    expect(tramo(apuntaMedida([x(120, 76)], x(185, 90), '21:00')[0])).toBe('urgente'); expect(tramo(apuntaMedida([x(185, 90)], x(119, 69), '21:00')[0])).toBe('hta');
   });
   it('lee números e intervalos', () => { expect(leeTension('118')).toBe(118); expect(leeTension('115-121')).toBe(118); expect(leeTension(' 70 – 76 ')).toBe(73); for (const x of ['', 'abc', '121-115', '999', '12']) expect(leeTension(x)).toBeNull(); });
   it('lo habitual no mezcla aparatos ni cuenta la última', () => { const l: Toma[] = Array.from({ length: 9 }, (_, k) => ({ dia: `d${k}`, s: k ? 120 : 150, d: 80, de: 'whoop' })); expect(sueleTension(l)).toEqual({ s: 120, d: 80 }); expect(sueleTension([{ ...l[0], de: 'brazo' }, ...l.slice(1)])).toBeNull(); });
