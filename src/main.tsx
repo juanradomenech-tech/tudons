@@ -16,7 +16,7 @@ import { arrancarVelo } from './lib/velo';
 import { Arriba } from './componentes/Arriba';
 import { Sincronia } from './componentes/Sincronia';
 import { Estirar } from './componentes/Estirar';
-import { ConSesion } from './lib/sesion';
+import { ConSesion, useSesion } from './lib/sesion';
 import { IconoMenu, Marca } from './componentes/Iconos';
 import { Informe } from './pantallas/Informe';
 import { Inicio } from './pantallas/Inicio';
@@ -34,8 +34,8 @@ import { Perfil } from './pantallas/Perfil';
 import { ConPlan } from './componentes/Suscripcion';
 
 function Menu() {
-  const { pathname: p } = useLocation(), a = p.startsWith('/salida') ? 'salidas' : p === '/perfil' ? 'perfil' : p === '/conectores' ? 'conectores' : HAY_NUBE && (p === '/' || p === '/legal' || p === '/entrar' || p.startsWith('/informe')) ? '' : 'eventos';
-  return <>{([['eventos', '/eventos'], ['salidas', '/salidas'], ['conectores', '/conectores'], ['perfil', '/perfil']] as const).filter(([k]) => k !== 'conectores' || HAY_NUBE).map(([k, r]) => <Link key={k} to={r} className={a === k ? 'active' : ''} aria-current={a === k ? 'page' : undefined}><IconoMenu k={k} />{t.menu[k]}</Link>)}</>;
+  const { yo } = useSesion(), nom = yo?.nombre.trim().split(/\s+/)[0], { pathname: p } = useLocation(), a = p.startsWith('/salida') ? 'salidas' : p === '/perfil' ? 'perfil' : p === '/conectores' ? 'conectores' : HAY_NUBE && (p === '/' || p === '/legal' || p === '/entrar' || p.startsWith('/informe')) ? '' : 'eventos';
+  return <>{([['eventos', '/eventos'], ['salidas', '/salidas'], ['conectores', '/conectores'], ['perfil', '/perfil']] as const).filter(([k]) => k !== 'conectores' || HAY_NUBE).map(([k, r]) => <Link key={k} to={r} className={a === k ? 'active' : ''} aria-current={a === k ? 'page' : undefined} aria-label={k === 'perfil' && nom ? t.menuPerfil(nom) : undefined}><IconoMenu k={k} /><span className="m-t">{(k === 'perfil' && nom) || t.menu[k]}</span></Link>)}</>;
 }
 arrancarTema(); recogerVuelta(); arrancarApp(vueltaApp); oirAviso();
 arrancarVelo(); vigilarVersion();

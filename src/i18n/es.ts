@@ -66,7 +66,7 @@ export const es = {
   },
   legal: { titulo: 'Condiciones y privacidad' },
   portada: 'Tudons, portada',
-  menu: { eventos: 'Eventos', salidas: 'Salidas', conectores: 'Conectores', perfil: 'Perfil' },
+  menu: { eventos: 'Eventos', salidas: 'Salidas', conectores: 'Conectores', perfil: 'Perfil' }, menuPerfil: (n: string) => `${n}, tu perfil`,
   bienvenida: {
     titulo: 'Primer paso: conecta tus aparatos', intro: (n: string) => `${n}, este es el paso más importante. Sin los datos de tus aparatos, Tudons no puede decirte cómo estás ni cuánto has entrenado.`, enApp: 'Se conecta en la app para iPhone.', luego: 'Ahora no', sensores: 'El potenciómetro, el pulso y la cadencia no se conectan aquí: llegan dentro de cada salida. Lo tienes todo en Conectores.',
     op: { whoop: ['WHOOP', 'Tu recuperación, tu sueño y tu esfuerzo. Hace falta para tu Índice Tudons.'], apple: ['Apple Salud', 'Tu Apple Watch y cualquier anillo, pulsera o reloj que guarde ahí sus datos.'], archivos: ['Garmin, Wahoo u otro ciclocomputador', 'Importa tus salidas, con sus vatios y su pulso.'], strava: ['Strava', 'Trae todo tu historial con el archivo que te entregan.'] } as Record<'whoop' | 'apple' | 'archivos' | 'strava', [string, string]>,
