@@ -3,11 +3,11 @@ import { entreHoras, type Cielo, type Hora } from './meteo';
 /** La previsión de donde está, repartida por días. MET Norway da cada hora unos dos días y medio, y después cada seis horas. */
 export interface DiaTiempo { dia: string; l: Hora[]; min: number; max: number; cielo: Cielo; mm: number; viento: number; de: number; /** Horas entre un dato y el siguiente. */ cada: number }
 const H = 36e5, PEOR: Cielo[] = ['tormenta', 'nieve', 'lluvia'], hora = (t: number) => new Date(t).getHours();
-/** De 6 a 22 h; hoy, desde este momento hasta medianoche. Un día con menos de dos datos no se enseña. */
+/** Las 24 horas de cada día; hoy, desde este momento hasta medianoche. Un día con menos de dos datos no se enseña. */
 export function porDias(l: Hora[], ahora: number): DiaTiempo[] {
   const hoy = diaLocal(ahora / 1000), g = new Map<string, Hora[]>();
   const ya = entreHoras(l, ahora), media = new Date(`${hoy}T00:00`), fin = media.setDate(media.getDate() + 1), ult = entreHoras(l, fin); if (ya) g.set(hoy, [ya]);
-  for (const x of l) { if (x.t <= ahora) continue; const d = diaLocal(x.t / 1000); if (d !== hoy && (hora(x.t) < 6 || hora(x.t) > 22)) continue; g.set(d, [...(g.get(d) ?? []), x]); }
+  for (const x of l) { if (x.t <= ahora) continue; const d = diaLocal(x.t / 1000); g.set(d, [...(g.get(d) ?? []), x]); }
   const h0 = g.get(hoy); if (h0 && ult && fin > ahora) h0.push({ ...ult, t: fin });
   return [...g].filter(([, q]) => q.length > 1).map(([dia, q]) => {
     const luz = q.filter((x) => hora(x.t) >= 8 && hora(x.t) <= 20), c = luz.length ? luz : q, n = new Map<Cielo, number>(), v = q.reduce((a, x) => (x.viento > a.viento ? x : a)), cada = Math.max(1, Math.round((q[q.length - 1].t - q[0].t) / (q.length - 1) / H)), ts = q.map((x) => x.temp);

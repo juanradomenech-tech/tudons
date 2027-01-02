@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Posicion } from '@tudons/core';
 import { t } from '../i18n/es';
 import { borrarMensaje, denunciar, escribir, oirPendientes, pendientes, textoError, type Mensaje, type Pendiente, type TipoMensaje, type Yo } from '../lib/directo';
+import { ofende } from '../lib/filtro';
 import { horaZona } from '../lib/formato';
 import type { Nube } from '../lib/nube';
 import { Dialogo } from './Dialogo';
@@ -17,7 +18,7 @@ export function Chat({ n, id, uid, yo, dueno, zona, abierto, enMarcha, pos }: Pr
   const lista = [...Object.entries(ms).filter(([k, m]) => !ocultos[m.uid] && !espera.has(k)).map(([k, m]) => ({ k, m, pend: false })), ...faltan.map((p) => ({ k: p.id, m: { ...p, env: 0 } as Mensaje, pend: true }))].sort((a, b) => (a.pend !== b.pend ? (a.pend ? 1 : -1) : a.m.env - b.m.env || (a.k < b.k ? -1 : 1)));
   const cuantos = lista.length; useEffect(() => { const c = caja.current; if (c) c.scrollTop = c.scrollHeight; }, [cuantos]);
   const manda = (x: string, tipo: TipoMensaje = 'texto', donde?: { lat: number; lon: number }) => { setE(''); escribir(n, id, uid, yo, x, tipo, donde).catch((y) => setE(textoError(y))); };
-  const enviar = (x: FormEvent) => { x.preventDefault(); if (!txt.trim()) return; manda(txt); setTxt(''); };
+  const enviar = (x: FormEvent) => { x.preventDefault(); if (!txt.trim()) return; if (ofende(txt)) return setE(T.ofende); manda(txt); setTxt(''); };
   const o = op ? ms[op] : null, hace = async (f: () => Promise<unknown>, dice = '') => { setOp(null); try { await f(); setAviso(dice); } catch (y) { setE(textoError(y)); } };
   return <section><h2>{T.titulo}</h2>
     {lista.length === 0 && <p>{T.vacio}</p>}

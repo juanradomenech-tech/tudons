@@ -45,9 +45,9 @@ function Hoja({ x }: { x: Datos }) {
 }
 /** La media de cada aparato, qué significa con siete días o más, y el gráfico. Cuenta más la del tensiómetro. */
 function Tension({ r }: { r: NonNullable<Datos['tension']> }) {
-  const E = t.tension, I = E.inf, m = r.medias.find((q) => q.n >= 7);
+  const valora = !!useSesion().plan.siempre, E = t.tension, I = E.inf, m = r.medias.find((q) => q.n >= 7);
   return <section className="bloque inf-ten"><h2>{I.titulo}</h2><dl className="datos">{r.medias.map((q) => <Dato key={q.de} n={I.media(E.de[q.de], q.n)} v={`${q.s}/${q.d}`} u="mmHg" />)}</dl>
-    <div className="inf-t"><p>{m ? I.que[tramo(m)] : I.pocas}{(r.medias.length > 1 || r.medias[0].n > 1) && ` ${I.alta(`${r.alta.s}/${r.alta.d}`, dm(r.alta.dia))}`}</p></div><TensionDias l={r.dias} semanas={r.semanas} titulo={r.semanas ? I.sem : I.dia} /><p className="ayuda">{E.fuente}</p></section>;
+    <div className="inf-t"><p>{valora && (m ? I.que[tramo(m)] : I.pocas)}{(r.medias.length > 1 || r.medias[0].n > 1) && ` ${I.alta(`${r.alta.s}/${r.alta.d}`, dm(r.alta.dia))}`}</p></div><TensionDias l={r.dias} semanas={r.semanas} titulo={r.semanas ? I.sem : I.dia} /><p className="ayuda">{valora ? E.fuente : E.notaNeutra}</p></section>;
 }
 /** El dedo recorre las barras y deja elegida la última; el ratón enseña la que pisa y, al salir, vuelve a la elegida. */
 function useRecorre(claves: string[], inicial: string) {

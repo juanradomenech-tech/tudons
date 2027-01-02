@@ -7,11 +7,11 @@ export const DIAS_GRATIS = 30, DIA = 864e5, EULA = 'https://www.apple.com/legal/
 export const MARGEN = DIA;
 export interface Ajustes { activa?: boolean; desde?: number }
 export interface Datos { alta?: number; siempre?: boolean; hasta?: number; producto?: string; renueva?: boolean; probar?: boolean }
-export interface Estado { tipo: 'apagada' | 'siempre' | 'pagada' | 'gratis' | 'fin' | 'sinCuenta'; hasta?: number; dias?: number; renueva?: boolean; plan?: Plan; puede: boolean }
+export interface Estado { tipo: 'apagada' | 'siempre' | 'pagada' | 'gratis' | 'fin' | 'sinCuenta'; hasta?: number; dias?: number; renueva?: boolean; plan?: Plan; puede: boolean; /** La cuenta de Juanra: ve también lo que no se enseña al público. */ siempre?: boolean }
 export function estadoDe(a: Ajustes | null, s: Datos | null, conCuenta: boolean, ahora: number): Estado {
-  if (!a?.activa && !s?.probar) return { tipo: 'apagada', puede: true };
+  if (!a?.activa && !s?.probar) return { tipo: 'apagada', puede: true, ...(s?.siempre ? { siempre: true } : {}) };
   if (!conCuenta) return { tipo: 'sinCuenta', puede: false };
-  if (s?.siempre) return { tipo: 'siempre', puede: true };
+  if (s?.siempre) return { tipo: 'siempre', puede: true, siempre: true };
   if (s?.hasta && s.hasta + MARGEN > ahora) return { tipo: 'pagada', hasta: s.hasta, renueva: s.renueva !== false, plan: s.producto === PRODUCTOS.anual ? 'anual' : 'mensual', puede: true };
   // Quien ya tenía cuenta cuando se encienda el cobro también tiene sus 30 días enteros.
   const fin = Math.max(s?.alta ?? ahora, a?.desde ?? 0) + DIAS_GRATIS * DIA;

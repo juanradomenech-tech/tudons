@@ -13,7 +13,7 @@ def probar(b, nombre, base, **ctx):
     fallos = []; opc = dict(locale="es-ES", timezone_id="Europe/Madrid", permissions=["clipboard-read", "clipboard-write"], **ctx)
     c1 = b.new_context(**opc); c2 = b.new_context(**opc) if EMU else c1
     def pag(c):
-        p = c.new_page(); p.route(re.compile("openfreemap"), lambda r: r.abort()); p.add_init_script("delete Navigator.prototype.share; window.dicho = []; if (window.speechSynthesis) window.speechSynthesis.speak = (u) => { window.dicho.push(u.text); };")
+        p = c.new_page(); p.add_init_script("{ const g = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return String(k).startsWith('tudons-bienvenida-') ? '1' : g.call(this, k); }; }"); p.route(re.compile("openfreemap"), lambda r: r.abort()); p.add_init_script("delete Navigator.prototype.share; window.dicho = []; if (window.speechSynthesis) window.speechSynthesis.speak = (u) => { window.dicho.push(u.text); };")
         p.on("console", lambda m: fallos.append(m.text) if m.type == "error" and "ERR_FAILED" not in m.text and not (EMU and re.search(ESPERADOS, m.text)) else None); p.on("pageerror", lambda e: fallos.append(str(e))); return p
     def foto(p, n):
         p.wait_for_timeout(500); assert not p.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{n} se sale de lado"; p.screenshot(path=str(CAP / f"{nombre}-d{n}.png"), full_page=True)

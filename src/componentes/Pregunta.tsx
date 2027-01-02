@@ -68,9 +68,9 @@ function Charla({ w, c, modo, mano, onCerrar: quita }: { w: DatosWhoop | null | 
     const y = await cuenta(q, r, antes.filter((z) => z.r).map((z) => ({ q: z.q, r: z.ia || z.r!.parrafos.join(' ') }))); queda({ r, ia: y ?? '', fallo: y === null });
   };
   const olvida = async (x: Turno) => { const { a, t: k } = x.g!; try { await (a.tipo === 'salida' ? quitarComentarioSalida(a.id, k) : quitarComentarioEvento(a.id, k)); hanLlegado(); pon(charla.map((z) => (z.id === x.id ? { ...z, g: { ...z.g!, como: 'quitado' } } : z))); } catch { /* sigue guardado */ } };
-  const apunta = async (x: Turno, de: 'whoop' | 'brazo' | null) => {
+  const valora = !!useSesion().plan.siempre, apunta = async (x: Turno, de: 'whoop' | 'brazo' | null) => {
     const v = x.r!.tension!, y = `${v.s}/${v.d}`, dice = (parrafos: string[]) => pon([...charla.map((z) => (z.id === x.id ? { ...z, cerrada: true } : z)), { id: ++n, q: de ? t.tension.de[de] : t.tension.no, r: { tema: 'tension', parrafos, plan: [], sim: null, contexto: '' }, ia: '' }]);
-    if (!de) return dice([T.mover.nada]); try { const z = await guardarTension({ dia: hoyIso(), ...v, de }), n2 = medidas(z).length; c.cargar(); const q = t.tension.que[tramo(z)]; dice([t.tension.hecho(y), ...(n2 > 1 ? [t.tension.van(n2, `${z.s}/${z.d}`)] : []), `${q[0]}. ${q[1]}`, t.tension.fuente]); } catch { dice([t.tension.fallo]); }
+    if (!de) return dice([T.mover.nada]); try { const z = await guardarTension({ dia: hoyIso(), ...v, de }), n2 = medidas(z).length; c.cargar(); const q = t.tension.que[tramo(z)]; dice([t.tension.hecho(y), ...(n2 > 1 ? [t.tension.van(n2, `${z.s}/${z.d}`)] : []), ...(valora ? [`${q[0]}. ${q[1]}`, t.tension.fuente] : [t.tension.notaNeutra])]); } catch { dice([t.tension.fallo]); }
   };
   /** Solo aquí se cambia un evento, y solo porque la persona ha pulsado. */
   const resuelve = async (x: Turno, si: boolean) => {

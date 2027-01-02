@@ -1,0 +1,4 @@
+import { llano } from './llano';
+/** Filtro previo del chat (norma 1.2 de Apple): insultos graves, amenazas y odio no llegan a enviarse. Palabras enteras, para no tocar nombres ni pueblos. Lo demás se denuncia, se borra o se oculta. */
+const MAL = /\b(hij[oa]s? de (?:la gran )?put[ao]|hijoputas?|(?:eres|sois|vaya|menud[oa]) (?:un |una |unos |unas )?put[ao]s?|gilipollas|cabron(?:es|a|as|azo)?|maric(?:on|ones|onazo)|maricas?|bollera|travelo|subnormal(?:es)?|retrasad[oa] mental|sudaca|mor[oa] de mierda|negr[oa]s? de mierda|gitan[oa]s? de mierda|zorra|guarra|follar(?:te|la|lo)?|chupame(?:la)?|te (?:voy a|vamos a) (?:matar|rajar|reventar|violar)|os (?:voy a|vamos a) matar|ojala te mueras|matate|suicidate|heil hitler|fuck(?:ing)?|nigg\w+|faggot|whore|bitch)\b/;
+export const ofende = (x: string) => MAL.test(llano(x));
