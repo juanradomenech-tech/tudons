@@ -29,6 +29,12 @@ describe('compras de Apple', () => {
     await av(tx({ revocationDate: T0 + 3000, signedDate: T0 + 3000 }), null, 'REFUND'); expect(b.d['suscripciones/ana']).toMatchObject({ hasta: T0 + 3000, renueva: false });
   });
   it('conserva lo que puso Juanra a mano y no guarda nada de cuentas borradas', async () => { const b = base({ 'suscripciones/ana': { siempre: true } }); await activar(b, 'ana', await firma(tx())); expect(b.d['suscripciones/ana'].siempre).toBe(true); const c = base({ 'servidor/compras/200': 'borrada' }); expect(await avisoApple(c, { signedPayload: await firma({ notificationType: 'DID_RENEW', data: { signedTransactionInfo: await firma(tx()) } }) })).toEqual({ tipo: 'DID_RENEW', hecho: false }); expect(c.d['suscripciones/borrada']).toBeUndefined(); expect(await avisoApple(c, { signedPayload: await firma({ notificationType: 'TEST', data: {} }) })).toEqual({ tipo: 'TEST', hecho: false }); });
+  it('los días ganados no se pierden al suscribirse ni se cuentan dos veces', async () => {
+    const b = base({ 'suscripciones/ana': { alta: 1, extra: T0 + 20 * DIA } }); await activar(b, 'ana', await firma(tx())); expect(b.d['suscripciones/ana']).toMatchObject({ guardado: 20 }); expect(b.d['suscripciones/ana'].extra).toBeUndefined();
+    const c = base({ 'suscripciones/ana': { alta: 1, hasta: T0 - 12 * DIA, guardado: 30 } }); await activar(c, 'ana', await firma(tx({ purchaseDate: T0 }))); expect(c.d['suscripciones/ana'].guardado).toBe(18);
+    await activar(c, 'ana', await firma(tx({ purchaseDate: T0, signedDate: T0 + 5 }))); expect(c.d['suscripciones/ana'].guardado).toBe(18);
+    const v = base({ 'suscripciones/ana': { alta: 1, extra: T0 + 20 * DIA } }); await activar(v, 'ana', await firma(tx({ expiresDate: T0 - DIA }))); expect(v.d['suscripciones/ana']).toMatchObject({ extra: T0 + 20 * DIA }); expect(v.d['suscripciones/ana'].guardado).toBeUndefined();
+  });
   it('la app y el servidor calculan la misma marca', async () => { expect(await marcaApp('ana')).toBe(marcaDe('ana')); expect(marcaDe('ana')).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/); });
 });
 describe('quién puede usar Tudons', () => {

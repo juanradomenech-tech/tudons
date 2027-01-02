@@ -67,6 +67,15 @@ export const es = {
   legal: { titulo: 'Condiciones y privacidad' },
   portada: 'Tudons, portada',
   menu: { eventos: 'Eventos', salidas: 'Salidas', conectores: 'Conectores', perfil: 'Perfil' }, menuPerfil: (n: string) => `${n}, tu perfil`,
+  amigos: {
+    titulo: 'Invita a un amigo', intro: 'Por cada amigo que empiece a usar Tudons gracias a ti, ganas 30 días gratis.', codigo: 'Tu código:', invitar: 'Invitar', creando: 'Creando tu código', fallo: 'No se ha podido crear tu código. Vuelve a entrar en un rato.',
+    mensaje: (c: string) => `Prueba Tudons, la app con la que preparo y analizo mis salidas en bici. Tienes 30 días gratis, sin tarjeta. Mi código: ${c}.`,
+    van: (n: number) => (n === 1 ? 'Has ganado 1 mes' : `Has ganado ${n} meses`), dias: (d: number) => `${d} días`, sinDias: 'Sin premio: ya tenías 6 este año', guardados: (d: number) => `Tienes ${d} días gratis guardados por recomendar Tudons. Empezarán a contar si dejas la suscripción. Mientras tanto, Apple te sigue cobrando como siempre.`, falta: (q: string) => `Te ha invitado ${q}. Cuando confirmes tu correo o tu móvil e importes tu primera salida, ganará su mes.`,
+    letra: 'El mes se gana cuando tu amigo, con una cuenta nueva, confirma su correo o su móvil e importa su primera salida. Verás su primer nombre. Como mucho, 6 meses cada 12.',
+    gracias: (q: string[]) => (q.length === 1 ? `${q[0]} ya usa Tudons gracias a ti.` : `${q.slice(0, -1).join(', ')} y ${q[q.length - 1]} ya usan Tudons gracias a ti.`), sumado: (d: number) => `Has ganado ${d} días gratis.`, guardado: (d: number) => `Has ganado ${d} días gratis, que se guardan para cuando dejes la suscripción.`, tope: 'Ya has ganado los 6 meses de este año.',
+    campo: 'Código de un amigo (opcional)', campoAyuda: 'Si te lo ha recomendado alguien, ganará un mes gratis. Sabrá que has empezado a usar Tudons y verá tu primer nombre.',
+    llegaT: 'Te han invitado a Tudons', llega: 'Prepara tu marcha, sigue tu forma y deja que los tuyos te vean en directo. Al registrarte tienes 30 días gratis con todo, sin tarjeta.', yaTienes: 'Ya tienes cuenta en Tudons. Las invitaciones son para cuentas nuevas.', abrir: 'Abrir Tudons', mirar: 'Echar un vistazo', e: { codigo: 'Ese código no existe. Revísalo o déjalo en blanco.' },
+  },
   bienvenida: {
     titulo: 'Primer paso: conecta tus aparatos', intro: (n: string) => `${n}, este es el paso más importante. Sin los datos de tus aparatos, Tudons no puede decirte cómo estás ni cuánto has entrenado.`, enApp: 'Se conecta en la app para iPhone.', luego: 'Ahora no', sensores: 'El potenciómetro, el pulso y la cadencia no se conectan aquí: llegan dentro de cada salida. Lo tienes todo en Conectores.',
     op: { whoop: ['WHOOP', 'Tu recuperación, tu sueño y tu esfuerzo. Hace falta para tu Índice Tudons.'], apple: ['Apple Salud', 'Tu Apple Watch y cualquier anillo, pulsera o reloj que guarde ahí sus datos.'], archivos: ['Garmin, Wahoo u otro ciclocomputador', 'Importa tus salidas, con sus vatios y su pulso.'], strava: ['Strava', 'Trae todo tu historial con el archivo que te entregan.'] } as Record<'whoop' | 'apple' | 'archivos' | 'strava', [string, string]>,

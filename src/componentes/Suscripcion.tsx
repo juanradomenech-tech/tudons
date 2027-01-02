@@ -24,6 +24,7 @@ export function Suscripcion() {
   const { plan: s } = useSesion(), [e, setE] = useState(''); if (s.tipo === 'apagada' || s.tipo === 'sinCuenta') return null;
   return <section className="cuenta" id="suscripcion"><h2>{T.titulo}</h2>
     <p>{s.tipo === 'siempre' ? T.siempre : s.tipo === 'pagada' ? (s.renueva ? T.renueva : T.termina)(T.plan[s.plan!], diaLargo(s.hasta!)) : s.tipo === 'gratis' ? T.gratis(s.dias!, diaLargo(s.hasta!)) : T.fin}</p>
+    {s.tipo === 'pagada' && !!s.guardado && <p>{t.amigos.guardados(s.guardado)}</p>}
     {s.tipo === 'pagada' ? ES_APP ? <div><button className="b sec" onClick={() => gestionar().catch(() => setE(T.e.gestionar))}>{T.gestionar}</button>{e && <p className="error" role="alert">{e}</p>}</div> : <p>{T.gestionarWeb}</p> : s.tipo !== 'siempre' && <Planes />}</section>;
 }
 /** Enseña el contenido si la persona puede usarlo; si no, explica qué hacer. */

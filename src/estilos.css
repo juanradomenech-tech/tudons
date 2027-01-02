@@ -339,3 +339,7 @@ dialog.charla, dialog.charla:focus-visible { outline: 0; } dialog.charla { posit
 .eq-l { margin-top: 10px; } .eq-g + .eq-l, div + .eq-l { margin-top: 4px; } .eq-r + .eq-l { margin-top: 14px; }
 .ten-c li button[data-k=sin] { background: var(--naranja); }
 .ti .ti-h { display: block; margin-inline: -22px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; cursor: grab; border-radius: 0; } .ti-h::-webkit-scrollbar { display: none; } .ti .ti-h svg { display: block; max-width: none; touch-action: auto; } .ti-h:active { cursor: grabbing; } .ti-s { fill: rgb(var(--tin) / .1); } @media (max-width: 420px) { .ti .ti-h { margin-inline: -16px; } } @media (min-width: 860px) { .ti .ti-h { margin-inline: 0; } }
+
+.amigos-c { font-size: 1.1rem; } .amigos-c b { font-family: var(--cond); font-size: 1.7rem; letter-spacing: .12em; margin-left: 6px; }
+.amigos-l { list-style: none; padding: 0; margin: 0; } .amigos-l li { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--b10); } .amigos-l li span:last-child { margin-left: auto; } .amigos-l span { color: var(--b70); }
+.amigos-av { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 26px 0 28px; padding: 18px 20px; border-left: 4px solid var(--naranja); border-radius: 14px; background: var(--tarjeta); } .amigos-av p { margin: 0; flex: 1 1 240px; }

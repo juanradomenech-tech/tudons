@@ -38,7 +38,10 @@ async function aplicar({ cambia }, uid, tr, ren) {
   return cambia(`suscripciones/${uid}`, (v) => {
     // Los avisos de Apple pueden llegar desordenados: uno antiguo no pisa a uno nuevo.
     if (v?.firmada > firmada) return v;
-    return { ...(v ?? {}), hasta, producto: tr.productId, renueva: devuelta ? false : ren ? ren.autoRenewStatus === 1 : v?.original === tr.originalTransactionId ? v.renueva ?? true : true, entorno: tr.environment === 'Production' ? 'real' : 'prueba', original: tr.originalTransactionId, firmada };
+    const { extra, ...resto } = v ?? {}; let g = resto.guardado ?? 0; delete resto.guardado;
+    // Meses ganados por recomendar: al volver a pagar se descuenta lo ya disfrutado, y lo que quedaba gratis se guarda.
+    if (hasta > firmada) { const compra = Number(tr.purchaseDate) || firmada; if (g && v.hasta && compra > v.hasta + 864e5) g = Math.max(0, g - Math.ceil((compra - v.hasta) / 864e5)); if (extra > firmada) g += Math.floor((extra - firmada) / 864e5); }
+    return { ...resto, ...(extra && hasta <= firmada ? { extra } : {}), ...(g ? { guardado: g } : {}), hasta, producto: tr.productId, renueva: devuelta ? false : ren ? ren.autoRenewStatus === 1 : v?.original === tr.originalTransactionId ? v.renueva ?? true : true, entorno: tr.environment === 'Production' ? 'real' : 'prueba', original: tr.originalTransactionId, firmada };
   });
 }
 /** Compra o restauración desde la app. */

@@ -25,8 +25,15 @@ export const nube: Nube = {
     for (const [ruta, v] of Object.entries(r)) { const p = ruta.split('/'), u = p.pop()!; let o = a; for (const k of p) o = o[k] ??= {}; if (v === null) delete o[u]; else o[u] = JSON.parse(JSON.stringify(v), (_, x) => (x && x['.ahora'] ? t : x)); }
     localStorage.setItem(K, JSON.stringify(a)); canal.postMessage(1); avisa();
   },
-  llamar: async (_n, d) => {
-    const u = sessionStorage.getItem(S)!, a = arbol(), H = 36e5, h0 = new Date().setHours(0, 0, 0, 0);
+  llamar: async (fn, d) => {
+    const u = sessionStorage.getItem(S)!, a = arbol(), H = 36e5, fin = (r: object) => { localStorage.setItem(K, JSON.stringify(a)); canal.postMessage(1); avisa(); return r as never; };
+    if (fn === 'amigo') { // versión mínima de functions/amigos.js
+      const cs = ((a.servidor ??= {}).codigos ??= {}), ps = (a.servidor.padrinos ??= {}), am = (x: string) => ((a.amigos ??= {})[x] ??= {}), de = cs[d.codigo as string];
+      if (d.accion === 'codigo') { const c = `ANA${Object.keys(cs).length + 222}`; cs[c] = u; am(u).codigo = c; return fin({ codigo: c }); }
+      if (d.accion !== 'premio') { if (!a.usuarios?.[de]) return { error: 'codigo' } as never; const por = a.usuarios[de].nombre.split(' ')[0]; if (d.accion === 'mirar') return { nombre: por } as never; if (de === u) return { error: 'propio' } as never; ps[u] = de; am(u).invitado = { por }; return fin({}); }
+      if (!ps[u] || am(u).invitado.hecho) return {} as never; am(u).invitado.hecho = true; (am(ps[u]).premios ??= {})[`p${Date.now()}`] = { t: Date.now(), nombre: a.usuarios[u].nombre.split(' ')[0], dias: 30 }; const s = ((a.suscripciones ??= {})[ps[u]] ??= {}); s.extra = (s.alta ?? Date.now()) + 60 * 864e5; return fin({ hecho: true });
+    }
+    const h0 = new Date().setHours(0, 0, 0, 0);
     if (d.accion === 'empezar' && localStorage.getItem('tudons-whoop-lleno')) return { error: 'lleno' } as never;
     if (d.accion === 'empezar') return { url: `${location.pathname}?code=bueno&state=${d.estado}` } as never;
     if (d.accion === 'desconectar') delete a.whoop?.[u];

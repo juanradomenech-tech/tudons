@@ -6,15 +6,15 @@ export const DIAS_GRATIS = 30, DIA = 864e5, EULA = 'https://www.apple.com/legal/
 /** Un día de margen por si el aviso de renovación de Apple llega tarde. */
 export const MARGEN = DIA;
 export interface Ajustes { activa?: boolean; desde?: number }
-export interface Datos { alta?: number; siempre?: boolean; hasta?: number; producto?: string; renueva?: boolean; probar?: boolean }
-export interface Estado { tipo: 'apagada' | 'siempre' | 'pagada' | 'gratis' | 'fin' | 'sinCuenta'; hasta?: number; dias?: number; renueva?: boolean; plan?: Plan; puede: boolean; /** La cuenta de Juanra: ve también lo que no se enseña al público. */ siempre?: boolean }
+export interface Datos { alta?: number; siempre?: boolean; hasta?: number; producto?: string; renueva?: boolean; probar?: boolean; /** Gratis hasta esta fecha, por recomendar. */ extra?: number; /** Días ganados mientras paga: cuentan cuando deje de pagar. */ guardado?: number }
+export interface Estado { tipo: 'apagada' | 'siempre' | 'pagada' | 'gratis' | 'fin' | 'sinCuenta'; hasta?: number; dias?: number; renueva?: boolean; plan?: Plan; puede: boolean; guardado?: number; /** La cuenta de Juanra: ve también lo que no se enseña al público. */ siempre?: boolean }
 export function estadoDe(a: Ajustes | null, s: Datos | null, conCuenta: boolean, ahora: number): Estado {
   if (!a?.activa && !s?.probar) return { tipo: 'apagada', puede: true, ...(s?.siempre ? { siempre: true } : {}) };
   if (!conCuenta) return { tipo: 'sinCuenta', puede: false };
   if (s?.siempre) return { tipo: 'siempre', puede: true, siempre: true };
-  if (s?.hasta && s.hasta + MARGEN > ahora) return { tipo: 'pagada', hasta: s.hasta, renueva: s.renueva !== false, plan: s.producto === PRODUCTOS.anual ? 'anual' : 'mensual', puede: true };
+  if (s?.hasta && s.hasta + MARGEN > ahora) return { tipo: 'pagada', hasta: s.hasta, renueva: s.renueva !== false, plan: s.producto === PRODUCTOS.anual ? 'anual' : 'mensual', puede: true, ...(s.guardado ? { guardado: s.guardado } : {}) };
   // Quien ya tenía cuenta cuando se encienda el cobro también tiene sus 30 días enteros.
-  const fin = Math.max(s?.alta ?? ahora, a?.desde ?? 0) + DIAS_GRATIS * DIA;
+  const fin = Math.max(Math.max(s?.alta ?? ahora, a?.desde ?? 0) + DIAS_GRATIS * DIA, s?.extra ?? 0, s?.guardado && s.hasta ? s.hasta + s.guardado * DIA : 0);
   return fin > ahora ? { tipo: 'gratis', hasta: fin, dias: Math.ceil((fin - ahora) / DIA), puede: true } : { tipo: 'fin', puede: false };
 }
 /** Identificador que lleva la compra. Igual que en functions/suscripcion.js. */

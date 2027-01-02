@@ -32,6 +32,7 @@ import { oirAviso } from './lib/avisoNoche';
 import { Conectores } from './pantallas/Conectores';
 import { Perfil } from './pantallas/Perfil';
 import { ConPlan } from './componentes/Suscripcion';
+import { Amigo, SincroAmigos } from './componentes/Amigos';
 
 function Menu() {
   const { yo } = useSesion(), nom = yo?.nombre.trim().split(/\s+/)[0], { pathname: p } = useLocation(), a = p.startsWith('/salida') ? 'salidas' : p === '/perfil' ? 'perfil' : p === '/conectores' ? 'conectores' : HAY_NUBE && (p === '/' || p === '/legal' || p === '/entrar' || p.startsWith('/informe')) ? '' : 'eventos';
@@ -39,7 +40,7 @@ function Menu() {
 }
 arrancarTema(); recogerVuelta(); arrancarApp(vueltaApp); oirAviso();
 arrancarVelo(); vigilarVersion();
-createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><ConSesion><Arriba /><Sincronia /><Estirar />
+createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><ConSesion><Arriba /><Sincronia /><SincroAmigos /><Estirar />
   <nav className="barra"><Link to="/" className="logo" aria-label={t.portada}><Marca /><span>Tudons</span></Link><span className="menu"><Menu /></span></nav>
-  <Routes><Route path="/" element={HAY_NUBE ? <Cuerpo /> : <Inicio />} /><Route path="/eventos" element={<Inicio />} /><Route path="/nuevo" element={<ConPlan que="crear"><Formulario key="nuevo" /></ConPlan>} /><Route path="/evento/:id" element={<Detalle />} /><Route path="/evento/:id/editar" element={<Formulario />} />{HAY_NUBE && <Route path="/conectores" element={<Conectores />} />}<Route path="/salidas" element={<Salidas />} /><Route path="/salida/:id" element={<Analisis />} /><Route path="/evento/:id/directo" element={<Publicar />} /><Route path="/directo/:id" element={<Directo />} /><Route path="/seguir/:id/:codigo" element={<Seguir />} /><Route path="/entrar" element={<Entrar />} /><Route path="/legal" element={<Legal />} /><Route path="/cuerpo" element={<Navigate to="/" replace />} /><Route path="/informe" element={<Informe />} /><Route path="/informe/:id" element={<Informe />} /><Route path="/perfil" element={<Perfil />} /><Route path="*" element={<Inicio />} /></Routes>
+  <Routes><Route path="/" element={HAY_NUBE ? <Cuerpo /> : <Inicio />} /><Route path="/eventos" element={<Inicio />} /><Route path="/nuevo" element={<ConPlan que="crear"><Formulario key="nuevo" /></ConPlan>} /><Route path="/evento/:id" element={<Detalle />} /><Route path="/evento/:id/editar" element={<Formulario />} />{HAY_NUBE && <Route path="/conectores" element={<Conectores />} />}<Route path="/salidas" element={<Salidas />} /><Route path="/salida/:id" element={<Analisis />} /><Route path="/evento/:id/directo" element={<Publicar />} /><Route path="/directo/:id" element={<Directo />} /><Route path="/seguir/:id/:codigo" element={<Seguir />} /><Route path="/entrar" element={<Entrar />} /><Route path="/amigo/:codigo" element={<Amigo />} /><Route path="/legal" element={<Legal />} /><Route path="/cuerpo" element={<Navigate to="/" replace />} /><Route path="/informe" element={<Informe />} /><Route path="/informe/:id" element={<Informe />} /><Route path="/perfil" element={<Perfil />} /><Route path="*" element={<Inicio />} /></Routes>
 </ConSesion></HashRouter></StrictMode>);

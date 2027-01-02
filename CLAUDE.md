@@ -216,3 +216,10 @@
 - **Próxima versión (pedido por Juanra, 2-1-2027):** avisos push del tiempo, por ejemplo para su próximo evento (viento, lluvia, calor, cambios de previsión).
 - **El día que salga a la tienda (aprobado por Juanra, 2-1-2027):** en juanradomenech (rama `fuente`, `contenido.json`, `apps.tudons`), poner `app_store`, `apple_app_id`, `menu: "Tudons"`, `indexar: true` y quitar «Muy pronto». GitHub publica la web sola.
 - Menú: con sesión, el primer nombre del usuario sustituye a «Perfil» (pedido por Juanra, 2-1-2027); el nombre accesible es «Nombre, tu perfil».
+
+## Recomendar Tudons (2-1-2027, apagado)
+- Pedido por Juanra: el nuevo usuario tiene sus 30 días de siempre; **quien lo recomienda gana 30 días** cuando el amigo, con la cuenta confirmada (correo, móvil, Google o Apple), importa su primera salida. Tope: 6 cada 12 meses.
+- Interruptor: `ajustes/amigos` = true (solo servidor). Sin él no se ve nada. Servidor: `functions/amigos.js`, función `amigo` (mirar, codigo, usar, premio). App: `lib/amigos.ts`, `Amigos.tsx`, ruta `/amigo/CODIGO`, campo en el registro.
+- `suscripciones/{uid}`: `extra` (gratis hasta) y `guardado` (días ganados mientras paga: cuentan al dejar de pagar, y se descuentan si vuelve a suscribirse). El cálculo está en tres sitios: `functions/amigos.js`, `src/lib/suscripcion.ts` y `database.rules.json`.
+- `servidor/padrinos`, `servidor/codigos`, `servidor/huellas`: cada archivo de salida vale para una sola cuenta. El código no desbloquea nada a quien lo escribe (norma 3.1.1 de Apple).
+- Para encenderlo: desplegar permisos y funciones (`functions/desplegar.sh`, Cloud Shell), publicar la web y poner `ajustes/amigos`.

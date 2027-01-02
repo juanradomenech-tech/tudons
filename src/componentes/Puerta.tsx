@@ -6,6 +6,7 @@ import { textoError, type Yo } from '../lib/directo';
 import { ES_APP } from '../lib/nativo';
 import { HAY_NUBE, type Nube, type Verificar } from '../lib/nube';
 import { useSesion } from '../lib/sesion';
+import { codigoBien, codigoPendiente, limpiaCodigo, ponPendiente, type ErrorAmigo } from '../lib/amigos';
 const T = t.nube;
 
 /** Pide entrar y, la primera vez, el nombre. Al terminar enseña el contenido. */
@@ -59,8 +60,12 @@ export function PorMovil({ pedirCodigo, alTerminar }: { pedirCodigo: (tel: strin
     <div ref={robot} /></>;
 }
 function Nombre({ n, uid, datos }: { n: Nube; uid: string; datos: boolean }) {
-  const [guarda, setGuarda] = useState(false), [nombre, setNombre] = useState(''), [ok, setOk] = useState(false), [e, setE] = useState('');
-  const enviar = async (x: FormEvent) => { x.preventDefault(); if (!nombre.trim()) return setE(T.faltaNombre); if (!ok) return setE(T.faltaAcepto); try { await n.poner({ [`usuarios/${uid}`]: { nombre: nombre.trim(), condiciones: n.AHORA, ...(datos && guarda ? { datos: n.AHORA } : {}) } }); } catch (y) { setE(textoError(y)); } };
+  const [guarda, setGuarda] = useState(false), [nombre, setNombre] = useState(''), [ok, setOk] = useState(false), [e, setE] = useState(''), [hay, setHay] = useState(false), [cod, setCod] = useState(codigoPendiente), [ocupa, setOcupa] = useState(false);
+  useEffect(() => n.oir<boolean>('ajustes/amigos', (v) => setHay(v === true), () => setHay(false)), [n]);
+  const enviar = async (x: FormEvent) => { x.preventDefault(); if (!nombre.trim()) return setE(T.faltaNombre); if (!ok) return setE(T.faltaAcepto);
+    // Se comprueba antes de crear la cuenta. Si no hay conexión, se queda apuntado y se intenta después.
+    if (hay) { if (cod && !codigoBien(cod)) return setE(t.amigos.e.codigo); if (cod) { setOcupa(true); try { const r = await n.llamar<{ error?: ErrorAmigo }>('amigo', { accion: 'mirar', codigo: cod }); if (r.error === 'codigo') { setOcupa(false); return setE(t.amigos.e.codigo); } } catch { /* después */ } setOcupa(false); } ponPendiente(cod || null); }
+    try { await n.poner({ [`usuarios/${uid}`]: { nombre: nombre.trim(), condiciones: n.AHORA, ...(datos && guarda ? { datos: n.AHORA } : {}) } }); } catch (y) { setE(textoError(y)); } };
   return <><h1>{T.nombre}</h1><p className="entradilla">{T.nombreAyuda}</p><form onSubmit={enviar} noValidate><label className="campo">{t.form.nombre}<input autoComplete="given-name" autoFocus maxLength={40} value={nombre} onChange={(x) => { setNombre(x.target.value); setE(''); }} /></label>
-    <label className="casilla"><input type="checkbox" checked={ok} onChange={(x) => { setOk(x.target.checked); setE(''); }} /><span>{T.acepto} <Link to="/legal" target={ES_APP ? undefined : '_blank'}>{T.condiciones}</Link>.</span></label>{datos && <label className="casilla"><input type="checkbox" checked={guarda} onChange={(x) => setGuarda(x.target.checked)} /><span>{T.aceptoDatos}</span></label>}{e && <span className="error" role="alert">{e}</span>}<div className="acciones izq"><button className="b">{T.seguir}</button></div></form></>;
+    <label className="casilla"><input type="checkbox" checked={ok} onChange={(x) => { setOk(x.target.checked); setE(''); }} /><span>{T.acepto} <Link to="/legal" target={ES_APP ? undefined : '_blank'}>{T.condiciones}</Link>.</span></label>{datos && <label className="casilla"><input type="checkbox" checked={guarda} onChange={(x) => setGuarda(x.target.checked)} /><span>{T.aceptoDatos}</span></label>}{hay && <label className="campo">{t.amigos.campo}<input autoComplete="off" autoCapitalize="characters" maxLength={8} value={cod} onChange={(x) => { setCod(limpiaCodigo(x.target.value)); setE(''); }} /><span className="ayuda">{t.amigos.campoAyuda}</span></label>}{e && <span className="error" role="alert">{e}</span>}<div className="acciones izq"><button className="b" disabled={ocupa}>{T.seguir}</button></div></form></>;
 }

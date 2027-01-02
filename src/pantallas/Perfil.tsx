@@ -6,6 +6,7 @@ import { Cuenta } from '../componentes/Cuenta';
 import { MedidasWhoop } from '../componentes/MedidasWhoop';
 import { Que } from '../componentes/Duda';
 import { Suscripcion } from '../componentes/Suscripcion';
+import { Amigos } from '../componentes/Amigos';
 import { HAY_NUBE } from '../lib/nube';
 import { t } from '../i18n/es';
 import { aNumero, ent } from '../lib/formato';
@@ -39,7 +40,7 @@ export function Perfil() {
         {e.guardar && <span className="error" role="alert">{e.guardar}</span>}
         <div className="acciones"><span role="status">{ok && t.perfil.guardado}</span><button className="b">{t.comun.guardar}</button></div></form>
       <Aspecto /><AvisoNoche />
-      {HAY_NUBE && <><MedidasWhoop /><Suscripcion /><Cuenta /></>}
+      {HAY_NUBE && <><MedidasWhoop /><Suscripcion /><Amigos /><Cuenta /></>}
       <Copias alRecuperar={cargar} />
     </main>);
 }

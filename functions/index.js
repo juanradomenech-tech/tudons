@@ -1,8 +1,10 @@
 import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { getDatabase } from 'firebase-admin/database';
 import { defineSecret } from 'firebase-functions/params';
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { codigo, ErrorAmigo, mirar, premio, usar } from './amigos.js';
 import { traer } from './garmin.js';
 import { activar, avisoApple, ErrorCompra, raizApple } from './suscripcion.js';
 import { desconectar, direccion, sinPlaza, terminar, traerWhoop } from './whoop.js';
@@ -72,3 +74,20 @@ export const avisosApple = onRequest({ region: 'europe-west1', timeoutSeconds: 6
   try { console.log(JSON.stringify(await avisoApple(conCompras(), req.body))); res.status(200).end(); }
   catch (e) { console.warn('aviso', e instanceof ErrorCompra ? e.codigo : 'otro'); res.status(e instanceof ErrorCompra ? 400 : 500).end(); }
 });
+
+/** Recomendar Tudons. Apagado mientras `ajustes/amigos` no sea true. */
+export const amigo = onCall(
+  { region: 'europe-west1', cors: ['https://tudons.juanradomenech.com', 'capacitor://localhost'], timeoutSeconds: 60, memory: '256MiB', maxInstances: 5 },
+  async (p) => {
+    const uid = p.auth?.uid, d = p.data ?? {}; if (!uid) throw new HttpsError('unauthenticated', 'sesion');
+    const o = conCompras(); if ((await o.leer('ajustes/amigos')) !== true) return { error: 'apagado' };
+    try {
+      if (d.accion === 'mirar') return await mirar(o, d.codigo);
+      if (!(await o.leer(`usuarios/${uid}/nombre`))) return { error: 'espera' };
+      if (d.accion === 'codigo') return await codigo(o, uid);
+      if (d.accion === 'usar') return await usar(o, uid, d.codigo);
+      if (d.accion === 'premio') { const u = await getAuth().getUser(uid); return await premio(o, uid, d.salida, u.emailVerified || !!u.phoneNumber || u.providerData.some((x) => x.providerId === 'google.com' || x.providerId === 'apple.com')); }
+    } catch (e) { console.warn('amigo', e instanceof ErrorAmigo ? e.codigo : 'otro'); return { error: e instanceof ErrorAmigo ? e.codigo : 'otro' }; }
+    throw new HttpsError('invalid-argument', 'accion');
+  },
+);
