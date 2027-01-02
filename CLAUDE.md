@@ -212,3 +212,5 @@
 - Al cerrar sesión o borrar la cuenta se va a la entrada (`/entrar`), no al perfil vacío (pedido por Juanra, 2-1-2027). Compra de prueba hecha y comprobada en TestFlight el 2-1-2027.
 - **Enviada a revisión el 2-1-2027 a las 9:49**: 1.0 (32) con las dos suscripciones. Sale sola a la tienda al aprobarse. Apple exige un precio en cada país aunque solo se venda en España (`precios.mjs`, rama `tudons` de personal-health). Falta encender el cobro general, con el ok de Juanra.
 - No tocar la cuenta del revisor ni su `probar` mientras dure la revisión.
+- Cobro general encendido el 2-1-2027 con el ok de Juanra (`ajustes/suscripcion`: `activa`, `desde`); comprobado en la web sin sesión.
+- **Próxima versión (pedido por Juanra, 2-1-2027):** avisos push del tiempo, por ejemplo para su próximo evento (viento, lluvia, calor, cambios de previsión).
