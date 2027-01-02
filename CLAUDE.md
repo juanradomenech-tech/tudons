@@ -216,3 +216,4 @@
 - **Próxima versión (pedido por Juanra, 2-1-2027):** avisos push del tiempo, por ejemplo para su próximo evento (viento, lluvia, calor, cambios de previsión).
 - **El día que salga a la tienda (aprobado por Juanra, 2-1-2027):** en juanradomenech (rama `fuente`, `contenido.json`, `apps.tudons`), poner `app_store`, `apple_app_id`, `menu: "Tudons"`, `indexar: true` y quitar «Muy pronto». GitHub publica la web sola.
 - Menú: con sesión, el primer nombre del usuario sustituye a «Perfil» (pedido por Juanra, 2-1-2027); el nombre accesible es «Nombre, tu perfil».
+- **Recomendar Tudons** (30 días para quien invita) está hecho y probado en la rama `amigos`, sin publicar. Juanra aprobó el 2-1-2027 encenderlo en la web **el día que Apple apruebe la 1.0**: traer `amigos` a `main`, desplegar permisos y funciones (`functions/desplegar.sh`, Cloud Shell), publicar, poner `ajustes/amigos` = true y probarlo. En el iPhone, con la versión siguiente.
