@@ -214,3 +214,4 @@
 - No tocar la cuenta del revisor ni su `probar` mientras dure la revisión.
 - Cobro general encendido el 2-1-2027 con el ok de Juanra (`ajustes/suscripcion`: `activa`, `desde`); comprobado en la web sin sesión.
 - **Próxima versión (pedido por Juanra, 2-1-2027):** avisos push del tiempo, por ejemplo para su próximo evento (viento, lluvia, calor, cambios de previsión).
+- **El día que salga a la tienda (aprobado por Juanra, 2-1-2027):** en juanradomenech (rama `fuente`, `contenido.json`, `apps.tudons`), poner `app_store`, `apple_app_id`, `menu: "Tudons"`, `indexar: true` y quitar «Muy pronto». GitHub publica la web sola.
