@@ -210,3 +210,5 @@
 - El Índice Tudons va en la última captura y con «Plazas limitadas», porque WHOOP solo admite 10 personas: no prometerlo a todos.
 - Al revisor se le enseña la suscripción con `probar` en su cuenta. El cobro general (`ajustes/suscripcion.activa`) se enciende al publicarse, con el ok de Juanra.
 - Al cerrar sesión o borrar la cuenta se va a la entrada (`/entrar`), no al perfil vacío (pedido por Juanra, 2-1-2027). Compra de prueba hecha y comprobada en TestFlight el 2-1-2027.
+- **Enviada a revisión el 2-1-2027 a las 9:49**: 1.0 (32) con las dos suscripciones. Sale sola a la tienda al aprobarse. Apple exige un precio en cada país aunque solo se venda en España (`precios.mjs`, rama `tudons` de personal-health). Falta encender el cobro general, con el ok de Juanra.
+- No tocar la cuenta del revisor ni su `probar` mientras dure la revisión.
