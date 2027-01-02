@@ -53,7 +53,7 @@ def probar(b, nombre, base, **ctx):
     if EMU: # solo el servidor real aplica permisos
         expect(s.get_by_text("no tienes acceso")).to_be_visible(); s.goto(URL); s.goto(link); expect(s.get_by_text("Este enlace ya no sirve")).to_be_visible(); s.goto(URL.replace("#/", "#/perfil")); s.reload()
     else: s.goto(URL + "perfil")
-    expect(s.get_by_text("Has entrado como Marta")).to_be_visible(); s.get_by_role("button", name="Borrar mi cuenta").click(); s.get_by_role("dialog").get_by_role("button", name="Borrar").click(); expect(s.get_by_role("link", name="Entrar o registrarme")).to_be_visible(); foto(s, "6-perfil")
+    expect(s.get_by_text("Has entrado como Marta")).to_be_visible(); s.get_by_role("button", name="Borrar mi cuenta").click(); s.get_by_role("dialog").get_by_role("button", name="Borrar").click(); expect(s.get_by_role("button", name="Continuar con Google")).to_be_visible(); foto(s, "6-perfil")
     a.get_by_role("button", name="Dejar de compartir").click(); a.get_by_role("dialog").get_by_role("button", name="Borrar").click(); a.get_by_text("Marcha de las Torcaces").click(); expect(a.get_by_role("link", name="Compartir en directo")).to_be_visible()
     a.goto(URL + "legal"); expect(a.get_by_text("Quién responde")).to_be_visible(); foto(a, "7-legal")
     assert not fallos, fallos; print(nombre, "bien"); c1.close(); c2.close() if EMU else None

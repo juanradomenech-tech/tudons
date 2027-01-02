@@ -209,3 +209,4 @@
 - Ficha guardada con la API desde la rama `tudons` de personal-health (`ficha.mjs`, `ficha/`): cambiar `ficha.mjs` la vuelve a guardar. Precios, 2,99 € al mes y 29,99 € al año; solo España; Deportes, y Salud y forma física.
 - El Índice Tudons va en la última captura y con «Plazas limitadas», porque WHOOP solo admite 10 personas: no prometerlo a todos.
 - Al revisor se le enseña la suscripción con `probar` en su cuenta. El cobro general (`ajustes/suscripcion.activa`) se enciende al publicarse, con el ok de Juanra.
+- Al cerrar sesión o borrar la cuenta se va a la entrada (`/entrar`), no al perfil vacío (pedido por Juanra, 2-1-2027). Compra de prueba hecha y comprobada en TestFlight el 2-1-2027.
